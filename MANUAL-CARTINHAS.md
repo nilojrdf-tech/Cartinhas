@@ -89,7 +89,7 @@ Abra o Cartinhas pelo seu atalho habitual. No cabeçalho desta edição ficam **
 
 **Termos de busca** — offline, sem rede, internet, PDF branco, a rede caiu posso usar, wifi fora do ar, preciso estar conectado para abrir, usar em casa sem wifi, funciona desconectado da rede, caiu a conexão e parou de ler, leitor de pdf não carregou, espelho abre vazio sem conexão, depende de servidor para funcionar, sem sinal o programa abre, página indexhtml não lê o relatório, o link caiu na agência, intranet fora consigo usar, roda só no meu micro.
 
-No `Cartinhas.html` da instalação, o painel, o plano de férias, a Ajuda e o leitor de PDF funcionam no navegador mesmo sem internet. A página de desenvolvimento (`index.html`) carrega o leitor de PDF pela rede. Nessa página, se o leitor não carregar, copie o texto de dentro do relatório e use **Ler texto colado**.
+No `Cartinhas.html` da instalação, o painel, o plano de férias, a Ajuda e o leitor de PDF funcionam no navegador mesmo sem internet. A página de desenvolvimento (`index.html`) carrega o leitor de PDF pela rede; sem internet, use o `Cartinhas.html` da instalação.
 
 <a id="desinstalar"></a>
 
@@ -111,11 +111,11 @@ No SRP, abra **Meu Espelho Ponto**, escolha o mês e gere o **Relatório Espelho
 
 <a id="colar-texto"></a>
 
-### Qual texto eu posso colar?
+### Posso colar o texto do relatório em vez do PDF?
 
 **Termos de busca** — ler texto colado, texto da tela, Ctrl+C, copiar PDF, erro no PDF, o pdf não abre posso copiar, selecionei tudo e colei, colei e não aceitou, onde colo o conteúdo do relatório, ctrl v no cartinhas, copiei da tela do sistema e recusou, o pdf é só uma foto, não consigo selecionar as letras, relatório veio como imagem, colar o espelho em vez de anexar, o que copio de dentro do relatório, a caixa para colar fica onde, o que colei veio em formato errado, copiar e colar o ponto.
 
-Abra o PDF, copie o texto de dentro dele, cole no espaço ao lado da caixa de PDF e clique em **Ler texto colado**. O texto copiado diretamente da tela do SRP tem outro formato e pode ser recusado. Se o PDF for apenas uma imagem sem texto selecionável, tente gerar novamente o relatório com texto no SRP.
+Não. O Cartinhas importa o ponto só pelo PDF do **Relatório Espelho de Ponto**: arraste o arquivo para a caixa de importação ou clique nela para escolher. Se o PDF não for lido, gere o relatório de novo no SRP. Se ele for apenas uma imagem, sem texto selecionável, o Cartinhas não consegue ler as batidas.
 
 <a id="sem-data"></a>
 

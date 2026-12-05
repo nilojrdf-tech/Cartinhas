@@ -41,8 +41,7 @@ function abrePagina(relatorio) {
   const w = dom.window;
   const d = w.document;
   if (relatorio) {
-    d.getElementById('txt').value = relatorio;
-    d.getElementById('btnTxt').click();
+    w.cartinhasTeste.importaTexto(relatorio);
   }
   return {
     w, d,

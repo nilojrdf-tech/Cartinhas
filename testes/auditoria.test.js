@@ -17,7 +17,7 @@ function abre(hoje,antes){const html=hoje?BASE.replace(`let todayISO='${HOJE}';`
     if(antes)antes(win)}});const w=dom.window;JANELAS.push(()=>{observadores.forEach(o=>o.disconnect());w.close()});
   const d=w.document;const T=id=>(d.getElementById(id)||{textContent:''}).textContent.replace(/\s+/g,' ').trim();
   const api={w,d,erros,T,
-    importa(txt){d.getElementById('txt').value=txt;d.getElementById('btnTxt').click()},
+    importa(txt){w.cartinhasTeste.importaTexto(txt)},
     est(){return JSON.parse(w.localStorage.getItem('cartinhas.v4')||'{}')},
     mes(ym){const s=d.getElementById('mesSel');s.value=ym;s.dispatchEvent(new w.Event('change'))},
     linha(dd){return [...d.querySelectorAll('#tb tr')].find(tr=>tr.querySelector('td')&&tr.querySelector('td').textContent.startsWith(dd))},
@@ -1453,6 +1453,33 @@ caso('Ajuda','Perguntar pela versão ("qual versão estou usando") leva à respo
   const r=perguntaAjuda(p,'qual versão estou usando'),s=perguntaAjuda(p,'saber se atualizou');panel.close();
   const alvo='Como vejo qual versão do Cartinhas estou usando?';
   return {ok:r.titulos[0]===alvo&&s.titulos.includes(alvo),obs:`"qual versão estou usando": ${r.tipo}, ${r.titulos.join(' | ')} · "saber se atualizou": ${s.titulos.join(' | ')}`}});
+
+// ---------- AJUSTES DE 04/12/2026: relatórios do ciclo e períodos menores que o saldo ----------
+caso('Importar','A importação é só pelo PDF: não há caixa para colar texto nem botão "Ler texto colado"; "Apagar tudo" continua',()=>{const p=abre();
+  const caixa=!!p.d.querySelector('#importar ~ .imp textarea'),botao=[...p.d.querySelectorAll('button')].some(b=>/Ler texto colado/.test(b.textContent));
+  const pdf=!!p.d.getElementById('drop')&&!!p.d.getElementById('file'),apagar=!!p.d.getElementById('btnClear');
+  return {ok:!caixa&&!botao&&pdf&&apagar,obs:`caixa de texto: ${caixa} · botão de texto: ${botao} · caixa do PDF: ${pdf} · Apagar tudo: ${apagar}`}});
+const mesesRel=p=>[...p.d.querySelectorAll('[data-fimporta]')].map(b=>b.dataset.fimporta);
+const pedidosNoSel=p=>[...p.d.getElementById('mesSel').options].filter(o=>/falta o relatório/.test(o.text)).map(o=>o.value);
+caso('Férias — relatórios','Logo depois da admissão, pede os relatórios do SRP do mês seguinte ao da admissão até o mês passado (admissão em julho, hoje em dezembro: agosto a novembro), e os meses aparecem na caixa "Mês"',()=>{const p=abre('2026-12-04');comPlano(p,'2019-07-10');
+  const rel=mesesRel(p),sel=pedidosNoSel(p),esperado='2026-08,2026-09,2026-10,2026-11';
+  const aviso=/Importe os relatórios do SRP dos meses anteriores/.test(p.T('ferias'));
+  return {ok:aviso&&rel.join()===esperado&&sel.slice().sort().join()===esperado,obs:`aviso: ${aviso} · pedidos: ${rel.join(', ')} · na caixa Mês: ${sel.join(', ')}`}});
+caso('Férias — relatórios','Conta pelo MÊS da admissão, não pelo ano: admissão em outubro, hoje em março, pede novembro, dezembro, janeiro e fevereiro',()=>{const p=abre('2027-03-10');comPlano(p,'2015-10-05');
+  const rel=mesesRel(p),esperado='2026-11,2026-12,2027-01,2027-02';
+  return {ok:rel.join()===esperado,obs:`pedidos: ${rel.join(', ')}`}});
+caso('Férias — relatórios','O botão do mês pedido leva ao ponto, no mês certo, com a importação à vista; mês com dias lançados sai da lista',()=>{const p=abre('2026-12-04');comPlano(p,'2019-07-10');
+  clica(p,'[data-fimporta="2026-09"]');const foi=!V(p).modo()&&p.d.getElementById('mesSel').value==='2026-09'&&p.d.activeElement===p.d.getElementById('importar');
+  p.marcas('03/09','08:00 12:00 13:00 17:00');V(p).abre();const depois=mesesRel(p);
+  return {ok:foi&&!depois.includes('2026-09')&&depois.length===3,obs:`foi ao ponto em setembro com foco na importação: ${foi} · pedidos depois: ${depois.join(', ')}`}});
+caso('Férias — marcação','Marcar 20 dias sem concordância nem venda: em vez de só recusar, oferece dividir ou vender 10 dias, e cada botão marca o período',()=>{
+  const p=abre('2026-12-04');comPlano(p);marca(p,'2027-01-11','2027-01-30');
+  const bts=[...p.d.querySelectorAll('[data-fajuste]')].map(b=>b.textContent);
+  clica(p,'[data-fajuste="1"]');const c1=cicloDe(p,'2025-03-15'),vendeu=c1.abono===10&&c1.periodos.some(x=>x.ini==='2027-01-11'&&x.fim==='2027-01-30');
+  const q=abre('2026-12-04');comPlano(q);marca(q,'2027-01-11','2027-01-25');
+  const bq=[...q.d.querySelectorAll('[data-fajuste]')].map(b=>b.textContent);clica(q,'[data-fajuste="0"]');
+  const c2=cicloDe(q,'2025-03-15'),dividiu=c2.concordaFracionar===true&&c2.periodos.some(x=>x.ini==='2027-01-11'&&x.fim==='2027-01-25');
+  return {ok:bts.length===2&&/dividir/.test(bts[0])&&/vender 10/.test(bts[1])&&vendeu&&bq.length===1&&dividiu,obs:`20 dias: ${bts.join(' | ')} · vendeu e marcou: ${vendeu} · 15 dias: ${bq.join(' | ')} · dividiu e marcou: ${dividiu}`}});
 
 // ---------- SAÍDA ----------
 (async()=>{

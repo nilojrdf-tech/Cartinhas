@@ -144,8 +144,7 @@ async function roda() {
   for (const r of RELATORIOS) {
     caso('Mesma leitura: ' + r.nome, () => {
       const p = abrePagina();
-      p.document.getElementById('txt').value = r.txt;
-      p.document.getElementById('btnTxt').click();
+      p.document.defaultView.cartinhasTeste.importaTexto(r.txt);
       const est = JSON.parse(p.localStorage.getItem('cartinhas.v4') || '{}');
       const doModulo = regras.parseReport(r.txt);
       const fora = [];
@@ -198,8 +197,7 @@ async function roda() {
     const achados = [];
     for (const mes of [4, 11, 12]) {
       const p = abrePagina();
-      p.document.getElementById('txt').value = L(1, mes, '08:00 12:00 13:00 17:00');
-      p.document.getElementById('btnTxt').click();
+      p.document.defaultView.cartinhasTeste.importaTexto(L(1, mes, '08:00 12:00 13:00 17:00'));
       const ym = `2026-${String(mes).padStart(2, '0')}`;
       const est = JSON.parse(p.localStorage.getItem('cartinhas.v4') || '{}');
       const dias = ((est.months && est.months[ym] && est.months[ym].days) || []);
