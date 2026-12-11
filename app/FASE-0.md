@@ -37,8 +37,8 @@ importa em 1 vCPU. **Se a memória livre estiver apertada, pare aqui e fale com 
 No EasyPanel:
 
 - Projeto `cartinhas`, serviço `cartinhas` do tipo **App**.
-- **Source:** o repositório do Cartinhas, branch de implantação, **Build path `publico/app`**
-  (é onde está o `Dockerfile`).
+- **Source:** o repositório do Cartinhas no GitHub, branch `main`, **Build path `/app`** (é onde está o
+  `Dockerfile`; no GitHub a raiz do repositório já é a pasta `publico`). O repositório é público: não precisa de chave.
 - **Build:** Dockerfile.
 - Uma instância só, para começar.
 
