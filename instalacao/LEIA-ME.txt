@@ -45,7 +45,7 @@ DICAS
 - Use o PDF do relatório; o texto copiado da tela do SRP não é aceito.
 
 VERSÃO DESTE PACOTE
-Cartinhas 3.1.2, de 09/12/2026. O número aparece no rodapé da página. O que mudou em cada versão está no arquivo VERSOES.md do repositório.
+Cartinhas 3.1.3, de 11/12/2026. O número aparece no rodapé da página. O que mudou em cada versão está no arquivo VERSOES.md do repositório.
 
 QUANDO SAIR VERSÃO NOVA
 Este pacote é para instalar pela primeira vez; ele já vem com a versão do dia.

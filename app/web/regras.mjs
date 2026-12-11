@@ -2,7 +2,7 @@
    a proxima montagem apaga qualquer mudanca feita aqui. Para mudar uma regra de
    calculo, mude no index.html e rode "node montar-regras.cjs" de novo.
 
-   Origem: index.html (leitor de PDF 5.4.149) · montado em 2026-12-09 */
+   Origem: index.html (leitor de PDF 5.4.149) · montado em 2026-12-11 */
 
 /* O dia de hoje e a lista do mes vivem fora destas funcoes no Cartinhas do computador.
    Aqui elas entram pelos dois ajustes abaixo, que o aplicativo chama ao abrir e na virada. */
