@@ -89,7 +89,10 @@ async function envia(aMao) {
   }
 }
 
-const paraEnvio = (x) => ({
+/* Os campos que o servidor guarda como "extra" (os que so o Cartinhas do computador usa, como o
+   ponto facultativo) vao de volta como vieram: editar o dia aqui nao pode apaga-los. */
+const paraEnvio = ({ salvoEm, ...x }) => ({
+  ...x,
   d: x.d, rev: x.rev || 0, marcas: x.marcas || '', srpMarcas: x.srpMarcas || '',
   tipo: x.tipo || 'util', tipoManual: !!x.tipoManual,
   abono: x.abono == null || x.abono === '' ? null : String(x.abono),

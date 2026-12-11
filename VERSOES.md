@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.2.0 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.3.0 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,21 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.3.0 — 11/12/2026
+
+O Cartinhas completo passa a poder gravar no servidor, na mesma conta do celular:
+
+- **`/computador` no servidor**: a mesma página do computador, com Ponto e Férias, pede a entrada com matrícula e
+  senha e usa a conta no lugar do arquivo de dados. O ponto vai dia a dia, no mesmo banco do celular; o plano de
+  férias vai inteiro, com revisão.
+- **Virada pela página**: com a conta vazia, ela oferece trazer o `cartinhas-dados.json`, manda tudo, lê de volta e
+  confere dia a dia e o saldo de cada mês, com o plano de férias junto.
+- **Junção**: dia mudado só num lado vale o desse lado; mudado nos dois, vale o do servidor e o outro fica guardado,
+  com o botão "usar só os meus". Sem conexão, o que mudou espera no navegador.
+- **Nada se perde no caminho**: os campos do dia que só o computador usa (ponto facultativo, batidas digitadas campo
+  a campo) ficam guardados no servidor e o celular os devolve iguais.
+- **Cartinhas de um arquivo só**: continua igual, gravando no navegador e no arquivo de dados.
 
 ### 3.2.0 — 11/12/2026
 

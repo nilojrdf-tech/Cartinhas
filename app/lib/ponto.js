@@ -12,6 +12,12 @@ const { emTransacao, anota } = require('./banco');
 const { Recusa } = require('./contas');
 
 const TIPOS = ['util', 'folga', 'feriado', 'ferias'];
+/* Campos do dia que o servidor conhece. Qualquer outro (o Cartinhas do computador usa "fac", do
+   ponto facultativo, e "campos", das batidas digitadas campo a campo) e guardado como veio em
+   "extra" e volta igual: um campo que so um dos lados conhece nunca se perde no caminho. */
+const CONHECIDOS = new Set(['d', 'rev', 'futuro', 'marcas', 'srpMarcas', 'tipo', 'tipoManual', 'abono', 'obs', 'carga', 'srp', 'salvoEm']);
+const RE_CAMPO = /^[A-Za-z][A-Za-z0-9_]{0,31}$/;
+const EXTRA_MAX = 4096;
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const RE_YM = /^\d{4}-\d{2}$/;
 
@@ -47,6 +53,13 @@ function limpaDia(x) {
     if (typeof x.srp !== 'object' || Array.isArray(x.srp)) throw new Recusa('formato', `Totais do SRP invalidos em ${x.d}.`);
     srp = x.srp;
   }
+  let extra = null;
+  for (const k of Object.keys(x)) {
+    if (CONHECIDOS.has(k) || x[k] === undefined) continue;
+    if (!RE_CAMPO.test(k)) throw new Recusa('formato', `Campo de dia desconhecido em ${x.d}.`);
+    (extra || (extra = {}))[k] = x[k];
+  }
+  if (extra && JSON.stringify(extra).length > EXTRA_MAX) throw new Recusa('formato', `Dados demais no dia ${x.d}.`);
   const rev = x.rev == null ? 0 : Number(x.rev);
   if (!Number.isInteger(rev) || rev < 0) throw new Recusa('formato', `Revisao invalida em ${x.d}.`);
   return {
@@ -61,11 +74,13 @@ function limpaDia(x) {
     obs: texto(x.obs, 200),
     carga,
     srp,
+    extra,
   };
 }
 
 function paraFora(l) {
   return {
+    ...(l.extra ? JSON.parse(l.extra) : {}),
     d: l.data,
     rev: l.rev,
     marcas: l.marcas,
@@ -153,13 +168,13 @@ function grava(db, conta, corpo) {
     const t = Date.now();
     const pega = db.prepare('SELECT * FROM dias WHERE conta_id = ? AND data = ?');
     const poe = db.prepare(
-      `INSERT INTO dias (conta_id, data, rev, marcas, srp_marcas, tipo, tipo_manual, abono, obs, carga, srp, futuro, salvo_em)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `INSERT INTO dias (conta_id, data, rev, marcas, srp_marcas, tipo, tipo_manual, abono, obs, carga, srp, futuro, extra, salvo_em)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
        ON CONFLICT(conta_id, data) DO UPDATE SET
          rev = excluded.rev, marcas = excluded.marcas, srp_marcas = excluded.srp_marcas,
          tipo = excluded.tipo, tipo_manual = excluded.tipo_manual, abono = excluded.abono,
          obs = excluded.obs, carga = excluded.carga, srp = excluded.srp,
-         futuro = excluded.futuro, salvo_em = excluded.salvo_em`
+         futuro = excluded.futuro, extra = excluded.extra, salvo_em = excluded.salvo_em`
     );
 
     const salvos = [];
@@ -174,7 +189,8 @@ function grava(db, conta, corpo) {
       const nova = revAtual + 1;
       poe.run(
         conta.id, x.d, nova, x.marcas, x.srpMarcas, x.tipo, x.tipoManual ? 1 : 0,
-        x.abono, x.obs, x.carga, x.srp ? JSON.stringify(x.srp) : null, x.futuro ? 1 : 0, t
+        x.abono, x.obs, x.carga, x.srp ? JSON.stringify(x.srp) : null, x.futuro ? 1 : 0,
+        x.extra ? JSON.stringify(x.extra) : null, t
       );
       salvos.push({ d: x.d, rev: nova });
     }
@@ -194,6 +210,49 @@ function grava(db, conta, corpo) {
   });
 }
 
+/* ---------- documentos por conta ----------
+   Um documento inteiro com revisao, como os dias: quem grava diz sobre qual revisao editou.
+   Revisao atrasada nao grava e devolve a versao do servidor, para quem gravou decidir. */
+
+const CHAVES_DOC = ['ferias'];
+const DOC_MAX = 256 * 1024;
+
+function confereChave(chave) {
+  if (!CHAVES_DOC.includes(chave)) throw new Recusa('nao_achei', 'Documento desconhecido.', 404);
+}
+
+function doc(db, contaId, chave) {
+  confereChave(chave);
+  const l = db.prepare('SELECT rev, valor, salvo_em FROM documentos WHERE conta_id = ? AND chave = ?').get(contaId, chave);
+  if (!l) return { chave, rev: 0, valor: null, salvoEm: null };
+  return { chave, rev: l.rev, valor: l.valor == null ? null : JSON.parse(l.valor), salvoEm: l.salvo_em };
+}
+
+function gravaDoc(db, conta, chave, corpo) {
+  confereChave(chave);
+  if (!corpo || typeof corpo !== 'object') throw new Recusa('formato', 'Nada para gravar.');
+  const rev = Number(corpo.rev);
+  if (!Number.isInteger(rev) || rev < 0) throw new Recusa('formato', 'Revisao invalida.');
+  const valor = corpo.valor;
+  if (valor !== null && (typeof valor !== 'object' || Array.isArray(valor))) throw new Recusa('formato', 'Documento fora do formato.');
+  const txt = valor === null ? null : JSON.stringify(valor);
+  if (txt && txt.length > DOC_MAX) throw new Recusa('formato', 'Documento grande demais.');
+  return emTransacao(db, () => {
+    const atual = doc(db, conta.id, chave);
+    if (rev !== atual.rev) {
+      anota(db, conta.id, 'doc.conflito', chave);
+      return { conflito: true, dele: atual };
+    }
+    const nova = atual.rev + 1;
+    const t = Date.now();
+    db.prepare(
+      `INSERT INTO documentos (conta_id, chave, rev, valor, salvo_em) VALUES (?,?,?,?,?)
+       ON CONFLICT(conta_id, chave) DO UPDATE SET rev = excluded.rev, valor = excluded.valor, salvo_em = excluded.salvo_em`
+    ).run(conta.id, chave, nova, txt, t);
+    return { conflito: false, chave, rev: nova, salvoEm: t };
+  });
+}
+
 function feriados(db) {
   return db.prepare('SELECT data, nome, tipo FROM feriados ORDER BY data').all();
 }
@@ -209,4 +268,4 @@ function poeFeriado(db, quem, data, nome, tipo) {
   return { data, nome, tipo: t };
 }
 
-module.exports = { TIPOS, limpaDia, paraFora, meses, mes, umDia, grava, feriados, poeFeriado, confereTitular };
+module.exports = { TIPOS, CONHECIDOS, limpaDia, paraFora, meses, mes, umDia, grava, feriados, poeFeriado, confereTitular, doc, gravaDoc, CHAVES_DOC };

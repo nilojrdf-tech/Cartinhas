@@ -25,6 +25,8 @@ for (const f of ['regras.mjs', 'vendor/pdf.min.mjs']) {
 
 fs.rmSync(saida, { recursive: true, force: true });
 fs.cpSync(WEB, saida, { recursive: true });
+// o Cartinhas completo (/computador) só funciona com o servidor próprio: fica fora da publicação no GitHub Pages
+fs.rmSync(path.join(saida, 'computador.html'), { force: true });
 
 function troca(arquivo, fn) {
   const p = path.join(saida, arquivo);

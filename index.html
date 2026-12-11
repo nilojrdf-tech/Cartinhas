@@ -371,9 +371,14 @@ const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const KEY='cartinhas.v3';
 const SAMPLE_TXT="";
 let days=[],meta=null,undo=null,months={},cur=null;
+/* true só na cópia que o servidor do aplicativo entrega em /computador (app/montar-computador.cjs) */
+const NO_SERVIDOR=false;
 let FH=null,pronto=false,fila=null,gravando=false,ultMod=0,ultJS='',ultTxt=null;/* ultTxt: o arquivo como esta janela o viu por último */
 let ferias=null,extrasArq={},modoFerias=false;/* Programação de Férias: ver o bloco PROGRAMAÇÃO DE FÉRIAS, mais abaixo */
 const KEYM='cartinhas.v4';
+/* estado da conta no servidor (só usado quando NO_SERVIDOR): ver o bloco Cartinhas no servidor, mais abaixo */
+const KSRV=KEYM+'.servidor';
+const srv={eu:null,base:null,revs:{},revF:0,cru:'',enviando:false,sinc:false,fila:null,titular:false};
 const PV=6; /* versão da leitura do relatório: ao mudar, os meses com relatório guardado são relidos (4: ponto facultativo identificado; 5: legenda "SITUACAO nnn:" não é ocorrência do último dia; 6: dia sem a marca de crédito do SRP) */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1017,7 +1022,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.2.0',VERSAO_DATA='2026-12-11';
+const VERSAO='3.3.0',VERSAO_DATA='2026-12-11';
 {const t='Cartinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o Cartinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */
@@ -2547,7 +2552,7 @@ const idb=(modo,fn)=>new Promise((ok,er)=>{const q=indexedDB.open('cartinhas',1)
 const pacote=()=>({...extrasArq,app:'Cartinhas',versao:ferias?VERSAO_ARQ:1,salvoEm:new Date().toISOString(),cur,months,calc:['cE1','cS1','cE2','cS2','cJ','cAlvo'].map(i=>$(i).value),tema:document.documentElement.dataset.mode||'',...(ferias?{ferias}:{})});
 /* gravar no arquivo é o normal: não aparece nada na tela. Só aparece o que pede atenção (dados só no navegador, erro, conflito). */
 let gravouOk=false;
-function nuvemAgenda(){if(!pronto||!FH)return;clearTimeout(fila);status('');fila=setTimeout(gravaArq,600)}
+function nuvemAgenda(){if(NO_SERVIDOR){if(typeof srvAgenda==='function')srvAgenda();return}if(!pronto||!FH)return;clearTimeout(fila);status('');fila=setTimeout(gravaArq,600)}
 async function gravaArq(){if(gravando){fila=setTimeout(gravaArq,300);return}gravando=true;gravouOk=false;
   let aviso='';
   try{
@@ -2759,7 +2764,179 @@ async function confereArq(){if(!FH||!pronto||gravando)return;try{
   if(!n&&!rf.n)confereFeriasDoArquivo();if(modoFerias)renderFerias();
 }catch(e){}}
 window.addEventListener('focus',confereArq);document.addEventListener('visibilitychange',()=>{if(!document.hidden)confereArq()});
+/* ===== Cartinhas no servidor =====
+   Na cópia que o servidor do aplicativo entrega em /computador (montar-computador.cjs), NO_SERVIDOR vale true e a
+   conta no servidor faz o papel do arquivo de dados: o ponto vai dia a dia, no mesmo banco do celular, e o plano de
+   férias vai inteiro, com revisão. Este navegador guarda uma cópia e o que ainda não foi enviado.
+   A junção segue as regras do arquivo: dia mexido só aqui vale o daqui; mexido aqui e em outro aparelho, vale o do
+   servidor, e o daqui fica guardado com o botão "usar só os meus". */
+const copiaJ=o=>o==null?o:JSON.parse(JSON.stringify(o));
+async function srvApi(metodo,caminho,corpo){const op={method:metodo,credentials:'same-origin',headers:{'x-cartinhas':'1'}};
+  if(corpo!==undefined){op.headers['content-type']='application/json';op.body=JSON.stringify(corpo)}
+  let r;try{r=await fetch(caminho,op)}catch(e){return {status:0,ok:false,dado:{}}}
+  let dado=null;try{dado=await r.json()}catch(e){}
+  return {status:r.status,ok:r.ok,dado:dado||{}}}
+/* dia como o servidor devolve → dia desta página (sem a revisão e sem os campos que vieram vazios) */
+function srvDia(x){const o={};if(!x)return x;for(const [k,v] of Object.entries(x)){if(k==='rev'||k==='salvoEm')continue;
+    if((k==='futuro'||k==='tipoManual')&&!v)continue;if((k==='abono'||k==='carga'||k==='srp')&&v==null)continue;o[k]=v}
+  o.marcas=o.marcas||'';o.srpMarcas=o.srpMarcas||'';o.obs=o.obs||'';o.tipo=o.tipo||'util';return o}
+async function srvBaixa(){
+  const r=await srvApi('GET','/api/meses');if(!r.ok)return {erro:r.status};
+  const months={},revs={};
+  for(const m of r.dado.meses||[]){const x=await srvApi('GET','/api/mes/'+m.ym);if(!x.ok)return {erro:x.status};
+    months[m.ym]={days:(x.dado.dias||[]).map(d=>{revs[d.d]=d.rev;return srvDia(d)}),meta:x.dado.meta||null}}
+  const f=await srvApi('GET','/api/doc/ferias');if(!f.ok)return {erro:f.status};
+  return {o:{app:'Cartinhas',versao:VERSAO_ARQ,months,...(f.dado.valor?{ferias:f.dado.valor}:{})},revs,revF:f.dado.rev||0}}
+/* o servidor guarda só os dias que existem; aqui o mês fica completo, como o desta página sempre fica */
+function completaMeses(){const salva={cur,days,meta};
+  for(const k of Object.keys(months)){cur=k;days=months[k].days;meta=months[k].meta||null;fillMonth();months[k]={days,meta}}
+  ({cur,days,meta}=salva);if(cur&&months[cur]){days=months[cur].days;meta=months[cur].meta||null}}
+const srvFoto=()=>({months:copiaJ(months),ferias:copiaJ(ferias||null)});
+function srvGuarda(){try{localStorage.setItem(KSRV,JSON.stringify({conta:srv.eu&&srv.eu.matricula,base:srv.base,revs:srv.revs,revF:srv.revF}))}catch(e){}}
+function srvLido(){try{return JSON.parse(localStorage.getItem(KSRV))}catch(e){return null}}
+/* o que mudou aqui desde a última vez que esta página e o servidor concordaram */
+function srvMudancas(){if(cur&&months[cur])months[cur]={days,meta};const b=srv.base||{months:{},ferias:null},porMes={};
+  for(const ym of Object.keys(months)){const bm=b.months[ym],bd=new Map(((bm&&bm.days)||[]).map(x=>[x.d,x]));
+    const ds=(months[ym].days||[]).filter(x=>{const y=bd.get(x.d);
+      if(!y&&x.futuro&&!temDia(x)&&!x.srp)return false;/* dia que a página completou sozinha: não precisa ir */
+      return !mesmoDia(x,y)});
+    const metaMudou=canonJ((months[ym]&&months[ym].meta)||null)!==canonJ((bm&&bm.meta)||null)&&!!(months[ym]&&months[ym].meta);
+    if(ds.length||metaMudou)porMes[ym]={dias:ds,meta:metaMudou?months[ym].meta:undefined}}
+  return {porMes,f:canonJ(ferias||null)!==canonJ(b.ferias||null)}}
+const srvPendente=()=>{if(!srv.base)return false;const m=srvMudancas();return Object.keys(m.porMes).length>0||m.f};
+function srvAgenda(ms){clearTimeout(srv.fila);srv.fila=setTimeout(srvEnvia,ms==null?600:ms)}
+const SRV_SEM_SINAL='Sem conexão com o servidor. O que você mudou está guardado neste navegador e vai quando a conexão voltar.';
+async function srvEnvia(){if(!srv.eu||!srv.base)return;if(srv.enviando||srv.sinc){srvAgenda(800);return}
+  srv.enviando=true;let falhou=false,recusa='',titular=null,meu=null,dc=0,fc=false;
+  try{const {porMes,f}=srvMudancas();
+    for(const ym of Object.keys(porMes).sort()){const pm=porMes[ym];
+      const corpo={ym,meta:pm.meta||undefined,dias:pm.dias.map(x=>({...x,rev:srv.revs[x.d]||0})),confirmaTitular:srv.titular||undefined};
+      const r=await srvApi('POST','/api/dias',corpo);
+      if(r.status===401){srv.enviando=false;srvSaiu();return}
+      if(r.status===0){falhou=true;break}
+      if(r.status===409&&r.dado.erro==='titular_diferente'){titular=r.dado;break}
+      if(!r.ok&&r.status!==409){recusa='O servidor recusou a gravação de '+nomeMes(ym)+' ('+(r.dado.recado||'erro '+r.status)+'). Seus dados continuam neste navegador.';break}
+      const bm=srv.base.months[ym]||(srv.base.months[ym]={days:[],meta:null});
+      const poe=(arr,x)=>{const i=arr.findIndex(z=>z.d===x.d);if(i<0)arr.push(x);else arr[i]=x};
+      const porD=new Map(pm.dias.map(x=>[x.d,x]));
+      for(const s of r.dado.salvos||[]){srv.revs[s.d]=s.rev;poe(bm.days,copiaJ(porD.get(s.d)))}
+      if(pm.meta)bm.meta=copiaJ(pm.meta);
+      for(const c of r.dado.conflitos||[]){if(!meu)meu=copiaJ(pacote());dc++;srv.revs[c.d]=c.dele?c.dele.rev:0;
+        const dele=c.dele?srvDia(c.dele):null;if(dele){poe(months[ym].days,dele);poe(bm.days,copiaJ(dele))}}
+      months[ym].days.sort((a,b)=>a.d<b.d?-1:1)}
+    if(!falhou&&!titular&&!recusa)srv.titular=false;
+    if(!falhou&&!titular&&!recusa&&f){const r=await srvApi('POST','/api/doc/ferias',{rev:srv.revF,valor:ferias||null});
+      if(r.status===401){srv.enviando=false;srvSaiu();return}
+      if(r.status===0)falhou=true;
+      else if(r.status===409&&r.dado.dele){if(!meu)meu=copiaJ(pacote());fc=true;srv.revF=r.dado.dele.rev;ferias=copiaJ(r.dado.dele.valor);srv.base.ferias=copiaJ(ferias)}
+      else if(r.ok){srv.revF=r.dado.rev;srv.base.ferias=copiaJ(ferias||null)}
+      else recusa='O servidor recusou a gravação do plano de férias ('+(r.dado.recado||'erro '+r.status)+'). Ele continua neste navegador.'}
+  }finally{srv.enviando=false}
+  srvGuarda();
+  if(meu){guardaConflito(meu);if(months[cur]){days=months[cur].days;meta=months[cur].meta||null}
+    try{localStorage.setItem(KEYM,JSON.stringify({cur,months}))}catch(e){}if(ferias)gravaCopiaNavegador(ferias);
+    renderMeses();render();if(modoFerias)renderFerias();
+    status((dc?'O mesmo dia foi alterado aqui e em outro aparelho ('+dc+'). Ficou valendo o do servidor; o daqui está guardado.':'')
+      +(fc?' O plano de férias foi alterado aqui e em outro aparelho; ficou valendo o do servidor, e o daqui está guardado.':'')
+      +' <button id="btnMeu" type="button">usar só os meus</button>',true);ligaMeu()}
+  else if(titular){status('Um mês daqui tem relatório em nome de '+esc(titular.doArquivo||'')+', e a sua conta é de '+esc(titular.daConta||'')+'. Nada desse mês foi gravado, para não misturar o ponto de duas pessoas. <button id="srvTitSim" type="button">Gravar mesmo assim</button>',true);
+    $('srvTitSim').onclick=()=>{srv.titular=true;status('');srvAgenda(0)}}
+  else if(recusa)status(esc(recusa),true);
+  else if(falhou)status(SRV_SEM_SINAL);
+  if(falhou)srvAgenda(30000)}
+/* traz o que está no servidor e junta com o que mudou aqui (ao abrir e quando a janela volta ao foco) */
+async function srvSincroniza(semMeus){if(!srv.eu||srv.sinc)return;if(srv.enviando){setTimeout(()=>srvSincroniza(semMeus),800);return}
+  srv.sinc=true;let depois=null;
+  try{const b=await srvBaixa();
+    if(b.erro===401){depois=srvSaiu;return}
+    if(b.erro!=null){status(b.erro===0?SRV_SEM_SINAL:'O servidor não respondeu direito (erro '+b.erro+'). Seus dados continuam neste navegador.');return}
+    const cru=canonJ({o:b.o,revs:b.revs,revF:b.revF});
+    if(cru===srv.cru&&srv.base&&!semMeus){depois=srvPendente()?()=>srvAgenda(0):null;return}/* nada novo no servidor */
+    const vazio=!Object.values(b.o.months).some(m=>m.days.some(x=>temDia(x)||x.srp))&&!b.o.ferias;
+    if(vazio&&!srv.base){depois=srvOfereceImportar;return}
+    if(!Object.keys(b.o.months).length)b.o.months[todayISO.slice(0,7)]={days:[],meta:null};
+    const base=semMeus?null:srv.base,meu=base?copiaJ(pacote()):null;
+    if(!aplicaArq(b.o))return;
+    completaMeses();
+    const nova=srvFoto();let txt='';
+    if(base){const {n,conflitos}=reaplicaMinhas(base,meu),rf=reaplicaFerias(base,meu);
+      if(months[cur]){days=months[cur].days;meta=months[cur].meta||null}
+      if(n||conflitos||rf.n||rf.conflitos){guardaConflito(meu);try{localStorage.setItem(KEYM,JSON.stringify({cur,months}))}catch(e){}renderMeses();render()}
+      if(conflitos||rf.conflitos)txt=(conflitos?'O mesmo dia foi alterado aqui e em outro aparelho ('+conflitos+'). Ficou valendo o do servidor; o daqui está guardado.':'')
+        +(rf.conflitos?' O plano de férias foi alterado aqui e em outro aparelho; ficou valendo o do servidor, e o daqui está guardado.':'')+' <button id="btnMeu" type="button">usar só os meus</button>'}
+    srv.base=nova;srv.revs=b.revs;srv.revF=b.revF;srv.cru=cru;srvGuarda();
+    if(ferias)gravaCopiaNavegador(ferias);
+    if(txt){status(txt,true);ligaMeu()}else status('');
+    if(modoFerias)renderFerias();
+    if(srvPendente())depois=()=>srvAgenda(0);
+  }finally{srv.sinc=false;if(depois)depois()}}
+function srvOfereceImportar(){
+  status('A sua conta no servidor ainda está vazia. Para trazer o que você já tem no Cartinhas do computador, escolha o arquivo de dados (cartinhas-dados.json, normalmente em Documentos). <button id="srvImp" type="button">Escolher o arquivo de dados</button> <button id="srvZero" type="button">Começar do zero</button>',true);
+  $('srvImp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+    i.onchange=async()=>{const a=i.files&&i.files[0];if(a)srvLeImportacao(await a.text())};i.click()};
+  $('srvZero').onclick=()=>{srv.base={months:{},ferias:null};srvSincroniza(true)}}
+function srvLeImportacao(tx){let o=null;try{o=JSON.parse(tx)}catch(e){}
+  const erro=!o?'não é um JSON legível':validaArq(o);
+  if(erro){status('Esse arquivo não serve ('+esc(erro)+'); nada foi enviado. <button id="srvImp2" type="button">Escolher outro</button>',true);$('srvImp2').onclick=srvOfereceImportar;return}
+  status('No arquivo: '+esc(resumoDados(o.months,o.salvoEm))+(o.ferias?', e o plano de férias':'')+'. Enviar tudo para a sua conta? <button id="srvImpSim" type="button">Enviar</button> <button id="srvImpNao" type="button">Cancelar</button>',true);
+  $('srvImpSim').onclick=()=>srvImporta(o);$('srvImpNao').onclick=srvOfereceImportar}
+/* manda o arquivo inteiro, lê de volta do servidor e confere dia a dia e o saldo de cada mês */
+async function srvImporta(o){const orig=copiaJ(o);status('Enviando os seus dados…');
+  if(!aplicaArq(o))return;
+  srv.base={months:{},ferias:null};srv.revs={};srv.revF=0;srv.cru='';
+  await srvEnvia();
+  if(srvPendente()){status('Nem tudo foi enviado. Seus dados continuam neste navegador; tente de novo quando a conexão voltar. <button id="srvImpDeNovo" type="button">Tentar de novo</button>',true);$('srvImpDeNovo').onclick=()=>srvImporta(orig);return}
+  await srvSincroniza(true);
+  const difs=[],norm=x=>srvDia(x);
+  for(const ym of Object.keys(orig.months)){const lado=new Map(((months[ym]&&months[ym].days)||[]).map(x=>[x.d,x]));
+    for(const x of orig.months[ym].days){if(!(temDia(x)||x.srp||x.tipoManual))continue;if(!mesmoDia(norm(x),norm(lado.get(x.d))))difs.push(x.d)}
+    const a=totals(true,false,orig.months[ym].days),b=totals(true,false,(months[ym]&&months[ym].days)||[]);
+    if(a.saldo!==b.saldo)difs.push('saldo de '+nomeMes(ym))}
+  if(orig.ferias&&canonJ(orig.ferias)!==canonJ(ferias))difs.push('plano de férias');
+  if(difs.length)status('Enviei, mas a conferência achou diferença em: '+esc(difs.slice(0,8).join(', '))+(difs.length>8?' e mais '+(difs.length-8):'')+'. Guarde o arquivo de dados e me avise antes de seguir.',true);
+  else status('Pronto: '+esc(resumoDados(orig.months))+(orig.ferias?' e o plano de férias':'')+' estão na sua conta, conferidos dia a dia e no saldo de cada mês.')}
+function srvConta(){let c=$('srvConta');if(!c){c=document.createElement('div');c.id='srvConta';c.className='srv-conta';document.body.prepend(c)}
+  c.innerHTML='Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+' <button id="srvSair" type="button">Sair</button>';
+  $('srvSair').onclick=srvSair}
+async function srvSair(){if(srvPendente()&&!confirm('Há mudanças que ainda não foram para o servidor. Se sair agora, elas se perdem. Sair assim mesmo?'))return;
+  await srvApi('POST','/api/sair');
+  for(const k of [KEYM,KEYM+'.conflito',KEYM+'.backup',KEYM+'.arqAnterior',KF,KFC,KSRV])try{localStorage.removeItem(k)}catch(e){}
+  location.reload()}
+function srvSaiu(){srvEntrar('A sessão terminou. Entre de novo: o que você mudou está guardado neste navegador.')}
+function srvEntrar(msg){let c=$('srvEntrar');
+  if(!c){c=document.createElement('div');c.id='srvEntrar';c.className='srv-entrar';
+    c.innerHTML='<form class="srv-caixa" id="srvForm"><h2>Cartinhas</h2><p>Entre com a sua conta para ver e gravar o seu ponto e as suas férias.</p>'
+      +'<label for="srvMat">Matrícula</label><input id="srvMat" inputmode="numeric" maxlength="8" autocomplete="username" required>'
+      +'<label for="srvSenha">Senha</label><input id="srvSenha" type="password" autocomplete="current-password" required>'
+      +'<p><button type="submit" class="pri">Entrar</button> <button type="button" id="srvEsqueci">Esqueci minha senha</button></p><p id="srvAviso" role="status"></p></form>';
+    document.body.appendChild(c);
+    $('srvForm').onsubmit=async e=>{e.preventDefault();const m=$('srvMat').value.trim();
+      const r=await srvApi('POST','/api/entrar',{matricula:m,senha:$('srvSenha').value});
+      if(!r.ok){$('srvAviso').textContent=r.status===0?'Sem conexão com o servidor.':(r.dado.recado||'Matrícula ou senha não conferem.');return}
+      $('srvSenha').value='';c.remove();const eu=await srvApi('GET','/api/eu');if(eu.ok&&eu.dado.entrou)srvComeca(eu.dado.conta);else srvEntrar('Não consegui abrir a sua conta. Tente de novo.')};
+    $('srvEsqueci').onclick=async()=>{const m=$('srvMat').value.trim();
+      if(!/^[0-9]{8}$/.test(m)){$('srvAviso').textContent='Digite a sua matrícula (oito algarismos) e clique de novo em Esqueci minha senha.';return}
+      await srvApi('POST','/api/recuperar',{matricula:m});$('srvAviso').textContent='Se essa matrícula tiver conta aqui, o link para criar uma senha nova chega no e-mail cadastrado.'}}
+  $('srvAviso').textContent=msg||'';$('srvMat').focus()}
+async function srvComeca(eu){const g=srvLido();srv.eu=eu;srv.cru='';
+  if(g&&g.conta===eu.matricula&&g.base){srv.base=g.base;srv.revs=g.revs||{};srv.revF=g.revF||0}else{srv.base=null;srv.revs={};srv.revF=0}
+  srvConta();await srvSincroniza()}
+async function srvInicia(){
+  const css=document.createElement('style');css.textContent='.srv-conta{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 14px;font-size:13px;color:var(--mut)}.srv-conta button{min-height:32px;margin:0}'
+    +'.srv-entrar{position:fixed;inset:0;z-index:100;background:#0009;display:grid;place-items:center;padding:16px}.srv-caixa{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;max-width:380px;width:100%;display:grid;gap:8px}.srv-caixa h2,.srv-caixa p{margin:0}.srv-caixa input{min-height:40px;font-size:16px}';
+  document.head.appendChild(css);
+  status('Abrindo a sua conta…');
+  const r=await srvApi('GET','/api/eu');
+  if(r.status===0){const g=srvLido();if(g&&g.conta){srv.eu={matricula:g.conta};srv.base=g.base;srv.revs=g.revs||{};srv.revF=g.revF||0;srvConta()}status(SRV_SEM_SINAL);return}
+  if(!r.ok||!r.dado.entrou){status('');srvEntrar();return}
+  await srvComeca(r.dado.conta)}
+if(NO_SERVIDOR){
+  let ult=0;const volta=()=>{if(document.hidden||!srv.eu||Date.now()-ult<3000)return;ult=Date.now();srvSincroniza()};
+  window.addEventListener('focus',volta);document.addEventListener('visibilitychange',volta);
+  window.addEventListener('online',()=>{if(srv.eu)srvAgenda(0)})}
+window.cartinhasTeste.srv={estado:()=>srv,sincroniza:s=>srvSincroniza(s),envia:()=>srvEnvia(),leImportacao:tx=>srvLeImportacao(tx),importa:o=>srvImporta(o),pendente:()=>srvPendente()};
 (async()=>{
+  if(NO_SERVIDOR){srvInicia();return}
   if(!('showOpenFilePicker' in window)){status('Use o Chrome ou o Edge para salvar no arquivo de dados');return}
   let h=null;try{h=await idb('readonly',st=>st.get('arq'))}catch(e){}
   if(h){await conecta(h,false);return}

@@ -6,6 +6,10 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-11',
+    itens: ['No computador, abra o endereço do Cartinhas com /computador no fim: é o Cartinhas completo, com Ponto e Férias, gravando na mesma conta do celular. Na primeira vez, ele traz os dados que você já tinha no computador.'],
+  },
+  {
     data: '2026-12-10',
     itens: ['Agora dá para escolher o tema: Automático, Claro ou Escuro. Os botões ficam no fim da tela, e a escolha fica guardada no aparelho.'],
   },

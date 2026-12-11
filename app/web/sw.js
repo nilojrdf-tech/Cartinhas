@@ -6,7 +6,7 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-11';
+const CASCA = 'cartinhas-casca-12';
 const ARQUIVOS = [
   '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',

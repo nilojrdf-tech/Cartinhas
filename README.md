@@ -68,11 +68,12 @@ As regras seguem a CLT e as orientações internas conhecidas; a confirmação v
 - Trabalho em folga ou feriado, e hora extra autorizada, é hora extra paga e fica fora do banco.
 - Ponto facultativo no relatório = dia sem carga, mostrado na tabela como "Ponto facultativo"; afastamento ou licença = dia abonado.
 
-## Aplicativo para celular (suspenso)
+## Aplicativo e servidor
 
-O desenvolvimento do aplicativo está parado por enquanto; o foco é a versão para computador.
 A pasta [`app`](app) tem a versão com conta por pessoa e os dados num servidor, para abrir
-no celular e no computador. É um aplicativo web instalável (PWA), em Node.js com SQLite, sem
+no celular e no computador. No computador, o servidor entrega em `/computador` o Cartinhas
+completo (Ponto e Férias), gravando na mesma conta do celular; na primeira vez, a própria
+página traz o `cartinhas-dados.json` e confere dia a dia. É um aplicativo web instalável (PWA), em Node.js com SQLite, sem
 nenhuma dependência de npm. O Cartinhas de um arquivo só, descrito acima, continua
 funcionando igual e não depende dele.
 
@@ -83,7 +84,7 @@ lado a lado. Veja [`app/LEIA-ME.md`](app/LEIA-ME.md).
 ## Versões
 
 A versão em uso aparece no rodapé da página. O número segue `MAIOR.MENOR.CORREÇÃO`, e o histórico
-está em [`VERSOES.md`](VERSOES.md). A versão atual é a **3.2.0**.
+está em [`VERSOES.md`](VERSOES.md). A versão atual é a **3.3.0**.
 
 ## Testes
 
@@ -97,7 +98,7 @@ node auditoria.test.js ../index.html
 
 Termina com código de erro se algum caso falhar, e grava o detalhe em `testes/resultado.json`.
 
-Para rodar tudo, use o comando abaixo. Ele soma as 267 verificações do computador às 131 das outras suítes, com 398 ao todo.
+Para rodar tudo, use o comando abaixo. Ele soma as 267 verificações do computador às 144 das outras suítes, com 411 ao todo.
 
 ```
 cd app

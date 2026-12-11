@@ -141,9 +141,16 @@ Nunca por cima do banco em uso.
    e conferir as contas e os saldos de um mês conhecido.
 5. Só depois de conferir, trocar o banco em uso. **Registrar de qual cópia veio.**
 
-## 6. Migrar os meses do administrador (fase 3)
+## 6. Trazer os dados do computador
 
-Com a conta já ativa, de dentro do contêiner (ou com o banco copiado para o computador):
+O caminho normal é pela própria página: com a conta já ativa, abra `https://cartinhas.seu-dominio.exemplo/computador`
+no computador, entre, clique em **Escolher o arquivo de dados**, escolha o `cartinhas-dados.json` e clique em
+**Enviar**. A página manda o ponto e o plano de férias, lê de volta e confere dia a dia e o saldo de cada mês.
+Só siga se aparecer **Pronto**. Daí em diante, use o `/computador` no lugar do Cartinhas de um arquivo só, para
+os dados não ficarem em dois lugares.
+
+Pela linha de comando, só os meses (sem o plano de férias), de dentro do contêiner (ou com o banco copiado
+para o computador):
 
 ```
 node migrar.cjs --arquivo cartinhas-dados.json --matricula <matrícula> --banco /dados/cartinhas.sqlite

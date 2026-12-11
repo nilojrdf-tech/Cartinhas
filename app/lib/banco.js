@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS dias (
   carga       INTEGER,
   srp         TEXT,                     -- JSON com os totais do proprio relatorio
   futuro      INTEGER NOT NULL DEFAULT 0, -- dia que o aplicativo preencheu sozinho: ainda nao veio em relatorio nenhum
+  extra       TEXT,                     -- JSON com os campos do dia que so o Cartinhas do computador usa (ex.: fac, campos)
   salvo_em    INTEGER NOT NULL,
   PRIMARY KEY (conta_id, data)
 );
@@ -79,6 +80,17 @@ CREATE TABLE IF NOT EXISTS meses (
   meta       TEXT,                      -- JSON com nome do titular e totais do SRP
   salvo_em   INTEGER NOT NULL,
   PRIMARY KEY (conta_id, ym)
+);
+
+/* Documentos inteiros por conta, com revisao, para o que nao e dia de ponto: hoje, a
+   Programacao de Ferias do Cartinhas do computador (chave 'ferias'). */
+CREATE TABLE IF NOT EXISTS documentos (
+  conta_id   INTEGER NOT NULL,
+  chave      TEXT NOT NULL,
+  rev        INTEGER NOT NULL,
+  valor      TEXT,                      -- JSON
+  salvo_em   INTEGER NOT NULL,
+  PRIMARY KEY (conta_id, chave)
 );
 
 CREATE TABLE IF NOT EXISTS feriados (
@@ -113,6 +125,9 @@ function abre(arquivo) {
   db.exec('PRAGMA busy_timeout = 5000');
   db.exec('PRAGMA synchronous = FULL');
   db.exec(ESQUEMA);
+  /* banco criado antes da coluna extra (11/12/2026): acrescenta sem mexer no que ja existe */
+  const cols = db.prepare('PRAGMA table_info(dias)').all().map((c) => c.name);
+  if (!cols.includes('extra')) db.exec('ALTER TABLE dias ADD COLUMN extra TEXT');
   return db;
 }
 

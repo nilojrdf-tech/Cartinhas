@@ -17,6 +17,27 @@ celular e no computador. O Cartinhas de um arquivo só (`../index.html` e
 | 4 | Testes | 187 verificações ao todo, incluindo as 69 do Cartinhas do computador |
 | 5 | Ícone nos celulares e endereço nos favoritos | Depende da fase 0 |
 | 6 | Backup diário, retenção de 30 dias e restauração | Pronto, com 6 verificações (`backup.cjs`) |
+| 7 | O Cartinhas completo (Ponto e Férias) em `/computador`, gravando na mesma conta do celular, e a virada dos dados do computador pela própria página | Pronto, com 13 verificações (`testes/computador.test.js`) |
+
+## O Cartinhas completo no servidor (`/computador`)
+
+O servidor entrega em `/computador` o mesmo `../index.html`, montado por `montar-computador.cjs` com
+duas trocas: `NO_SERVIDOR` vale `true` e o leitor de PDF vem de `/vendor/`. Nesse modo a página pede
+a entrada e usa a conta no lugar do arquivo de dados:
+
+- o ponto vai dia a dia, no mesmo banco do celular, com a revisão de cada dia;
+- o plano de férias vai inteiro, como documento da conta (`/api/doc/ferias`), também com revisão;
+- os campos do dia que só o computador usa (ponto facultativo, batidas digitadas campo a campo) ficam
+  guardados como vieram, e o celular os devolve iguais quando edita o dia;
+- a junção segue as regras do arquivo: dia mudado só aqui vale o daqui; mudado aqui e em outro
+  aparelho, vale o do servidor e o daqui fica guardado, com o botão **usar só os meus**;
+- sem conexão, o que mudou fica no navegador e vai quando a conexão volta;
+- com a conta vazia, a página oferece **trazer o arquivo de dados** (`cartinhas-dados.json`): manda
+  tudo, lê de volta e confere dia a dia e o saldo de cada mês, com o plano de férias junto;
+- **Sair** apaga deste navegador os dados da conta.
+
+Mudou o `../index.html`? Rode `node montar-computador.cjs`: o teste confere se o arquivo montado está
+em dia.
 
 ## Rodar aqui no computador
 
@@ -26,6 +47,7 @@ Precisa de **Node 22.5 ou mais novo** (o SQLite vem dentro do Node; não há `np
 cd publico/app
 node montar-regras.cjs          # extrai as regras de cálculo do ../index.html
 node montar-pdfjs.cjs           # baixa o leitor de PDF para web/vendor (uma vez)
+node montar-computador.cjs      # monta web/computador.html, o Cartinhas completo do servidor
 CARTINHAS_ADMIN_MATRICULA=12345678 CARTINHAS_ADMIN_EMAIL=voce@exemplo.test node servidor.js
 ```
 
@@ -78,7 +100,8 @@ Mudou uma regra no `index.html`? Rode `node montar-regras.cjs` e `node testes/to
 | `web/fila.mjs` | As edições que ainda não foram enviadas, por conta |
 | `web/sw.js` | Service worker: guarda a casca do aplicativo, nunca o ponto |
 | `web/vendor/` | **Baixado** pelo `montar-pdfjs.cjs`: o pdf.js, na versão do `index.html` |
-| `migrar.cjs` | Fase 3: traz os meses do `cartinhas-dados.json` para uma conta |
+| `web/computador.html` | **Gerado** do `../index.html` por `montar-computador.cjs`: o Cartinhas completo em `/computador`. Não editar à mão |
+| `migrar.cjs` | Fase 3: traz os meses do `cartinhas-dados.json` para uma conta, pela linha de comando (a página `/computador` faz isso com o plano de férias junto) |
 | `backup.cjs` | Fase 6: cópia diária, retenção e conferência |
 | `Dockerfile` | A imagem para o EasyPanel |
 | `FASE-0.md` | O roteiro de publicação na VPS |

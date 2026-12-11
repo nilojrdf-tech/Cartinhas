@@ -156,6 +156,8 @@ function cria(op = {}) {
 
   async function estatico(req, res, caminho) {
     let rel = caminho === '/' ? 'index.html' : caminho.replace(/^\/+/, '');
+    // o Cartinhas completo, o mesmo do computador, gravando nesta conta (montar-computador.cjs)
+    if (rel.replace(/\/+$/, '') === 'computador') rel = 'computador.html';
     // telas do aplicativo: todas abrem a mesma pagina
     if (['entrar', 'senha-nova', 'convite', 'usuarios', 'mes'].includes(rel.split('/')[0])) rel = 'index.html';
     const alvo = path.join(WEB, rel);
@@ -347,6 +349,21 @@ function cria(op = {}) {
       const b = await corpoJson(req, 4 * 1024 * 1024);
       const r = ponto.grava(db, eu, b);
       return responde(res, r.conflitos.length ? 409 : 200, r);
+    }
+
+    /* ----- documentos da conta (hoje: a Programacao de Ferias do computador) ----- */
+
+    mm = /^\/api\/doc\/([a-z]+)$/.exec(p);
+    if (mm && GET) {
+      const eu = exigeConta(req);
+      return responde(res, 200, ponto.doc(db, eu.id, mm[1]));
+    }
+    if (mm && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const b = await corpoJson(req, 512 * 1024);
+      const r = ponto.gravaDoc(db, eu, mm[1], b);
+      return responde(res, r.conflito ? 409 : 200, r);
     }
 
     if (p === '/api/feriados' && GET) {
