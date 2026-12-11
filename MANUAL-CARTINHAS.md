@@ -67,11 +67,11 @@ Guarde uma cópia de `cartinhas-dados.json` e, se já usar férias, salve també
 
 **Passos**
 1. Role a página até o fim.
-2. Leia o número no rodapé, no formato `Cartinhas 3.1.3 · 11/12/2026`.
+2. Leia o número no rodapé, no formato `Cartinhas 3.2.0 · 11/12/2026`.
 
 **Resultado esperado** — Você vê a versão e a data da edição aberta.
 
-O número aparece no rodapé da página, por exemplo `Cartinhas 3.1.3 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada. Se o rodapé não mostrar número, a sua edição é anterior à 2.1.0. Depois de atualizar, se o número não mudar, aperte **Ctrl+F5**. O que mudou em cada versão está no arquivo `VERSOES.md` do repositório.
+O número aparece no rodapé da página, por exemplo `Cartinhas 3.2.0 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada. Se o rodapé não mostrar número, a sua edição é anterior à 2.1.0. Depois de atualizar, se o número não mudar, aperte **Ctrl+F5**. O que mudou em cada versão está no arquivo `VERSOES.md` do repositório.
 
 <a id="falta-botao"></a>
 

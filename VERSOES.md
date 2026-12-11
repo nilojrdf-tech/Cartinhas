@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.1.3 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.2.0 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,19 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.2.0 — 11/12/2026
+
+Junta o aplicativo do celular que Marcos levou adiante no repositório dele (cartinhas-app):
+
+- **Aplicativo do celular**: versão visível ao lado do nome, aviso "Nova versão disponível" com o botão
+  Atualizar e a tela "O que mudou"; tema Automático, Claro ou Escuro; correção do link de convite que dava
+  "Esse link não vale mais".
+- **Dois jeitos de publicar o aplicativo**: no servidor próprio (VPS, como antes, com e-mail) ou como página no
+  GitHub Pages com os dados no Supabase, sem e-mail (veja `app/PAGES-SUPABASE.md`). A tela é a mesma; muda só
+  o arquivo que fala com os dados (`web/backend.mjs` ou `pages/backend.mjs`).
+- **Documentação**: mapa do aplicativo em uma folha (`docs/MAPA-DO-CARTINHAS.html` e `.pdf`) e `CLAUDE.md`.
+- **Cartinhas do computador**: nada muda nas contas nem nas telas.
 
 ### 3.1.3 — 11/12/2026
 
