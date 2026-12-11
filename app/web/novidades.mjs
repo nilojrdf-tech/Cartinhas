@@ -1,0 +1,61 @@
+/* O que mudou em cada versão do aplicativo do Cartinhas, na tela "O que mudou".
+   Mudou algo que quem usa vê: acrescente uma entrada NO ALTO, no mesmo commit, em palavras simples
+   (sem termo técnico), e rode `node montar-versao.cjs`. A data é a do dia, nunca uma futura; no mesmo
+   dia pode haver várias entradas (a de cima é a mais nova). Quem ainda não viu a de cima vê a tela
+   depois de tocar em Atualizar. */
+
+export const MUDANCAS = [
+  {
+    data: '2026-12-10',
+    itens: ['Agora dá para escolher o tema: Automático, Claro ou Escuro. Os botões ficam no fim da tela, e a escolha fica guardada no aparelho.'],
+  },
+  {
+    data: '2026-12-10',
+    itens: ['Corrigido: em alguns links de convite, ao salvar a senha aparecia “Esse link não vale mais”.'],
+  },
+  {
+    data: '2026-12-09',
+    itens: [
+      'A versão do aplicativo aparece ao lado do nome. Quando sai uma versão nova, surge o aviso “Nova versão disponível” com o botão Atualizar, e depois você vê aqui o que mudou.',
+    ],
+  },
+  {
+    data: '2026-12-09',
+    itens: [
+      'O Cartinhas ganhou endereço novo e agora você entra com a matrícula e a senha em qualquer aparelho.',
+      'O administrador convida pelo WhatsApp: a pessoa abre o link, informa a matrícula e escolhe a própria senha. Se alguém esquecer a senha, o administrador gera um link de senha nova.',
+    ],
+  },
+  {
+    data: '2026-12-09',
+    itens: [
+      'As horas aceitam digitar sem os dois pontos: 0800 vira 08:00 ao sair do campo.',
+      'Os botões ficaram maiores e mais fáceis de tocar, e os dias do mês abrem também pelo teclado.',
+    ],
+  },
+  {
+    data: '2026-12-09',
+    itens: [
+      'Sem sinal, o Cartinhas avisa no alto da tela. O que você editar fica guardado e vai para o servidor quando o sinal voltar.',
+      'Se o servidor não responder ao abrir, aparece “Sem conexão” com o botão Tentar de novo, em vez da tela de entrada.',
+    ],
+  },
+  {
+    data: '2026-12-09',
+    itens: [
+      'Novo ícone na tela inicial e opção de instalar o Cartinhas como aplicativo no celular.',
+      'Atalhos no ícone: Calcular saída e Importar PDF.',
+      'Funciona no modo escuro e respeita as áreas do celular (entalhe e barra de baixo).',
+    ],
+  },
+];
+
+/** "2026-12-04.02": a data e quantas entradas há naquele dia até esta (a de cima tem o maior número). */
+export function chaveDaMudanca(i) {
+  const { data } = MUDANCAS[i];
+  const n = MUDANCAS.slice(i).filter((x) => x.data === data).length;
+  return `${data}.${String(n).padStart(2, '0')}`;
+}
+
+/** "2026-12-04.03" vira "2026.12.04.3". */
+export const VERSAO_APP = chaveDaMudanca(0).replace(/\.0?(\d+)$/, '.$1').replaceAll('-', '.');

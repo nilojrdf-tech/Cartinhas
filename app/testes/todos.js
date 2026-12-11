@@ -17,6 +17,9 @@ const SUITES = [
   { nome: 'Calculadora igual nos dois', cwd: APP, arquivo: 'testes/calculadora.test.js' },
   { nome: 'Fase 1 — contas, convites e gravação', cwd: APP, arquivo: 'testes/fase1.test.js' },
   { nome: 'Fase 2 — tela do celular', cwd: APP, arquivo: 'testes/fase2.test.js' },
+  { nome: 'Link de convite no Supabase', cwd: APP, arquivo: 'testes/convite.test.js' },
+  { nome: 'Tema claro e escuro', cwd: APP, arquivo: 'testes/tema.test.js' },
+  { nome: 'Versão e O que mudou', cwd: APP, arquivo: 'testes/novidades.test.js' },
   { nome: 'Fase 3 — migração dos meses', cwd: APP, arquivo: 'testes/fase3.test.js' },
   { nome: 'Fase 6 — backup e restauração', cwd: APP, arquivo: 'testes/fase6.test.js' },
 ];

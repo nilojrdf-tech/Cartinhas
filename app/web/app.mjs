@@ -7,6 +7,13 @@
 import * as R from './regras.mjs';
 import { horaDeSaida, parseAlvo } from './calculo.mjs';
 import { criaFila } from './fila.mjs';
+import { api, DIRETO } from './backend.mjs';
+import { MUDANCAS, chaveDaMudanca, VERSAO_APP } from './novidades.mjs';
+
+/* Endereço-base da página: '' no servidor próprio, '/Cartinhas' no GitHub Pages. */
+const BASE = new URL('.', document.baseURI).pathname.replace(/\/$/, '');
+const ROTA = () => location.pathname.slice(BASE.length).replace(/\/+$/, '') || '/';
+if (DIRETO) document.documentElement.classList.add('direto');   // sem e-mail: ver backend.mjs
 
 /* ---------- atalhos ---------- */
 
@@ -23,20 +30,6 @@ let conflitos = [];
 let aberto = null;          // data do cartao expandido
 
 /* ---------- API ---------- */
-
-async function api(metodo, caminho, corpo) {
-  const op = { method: metodo, headers: { 'x-cartinhas': '1' } };
-  if (corpo !== undefined) {
-    op.headers['content-type'] = 'application/json';
-    op.body = JSON.stringify(corpo);
-  }
-  let res;
-  try { res = await fetch(caminho, op); }
-  catch (_) { return { status: 0, ok: false, dado: {} }; }   // sem sinal: quem chamou decide o que mostrar
-  let dado = null;
-  try { dado = await res.json(); } catch (_) {}
-  return { status: res.status, ok: res.ok, dado: dado || {} };
-}
 
 const recado = (r, padrao) => (r.dado && r.dado.recado) || padrao || 'Não consegui falar com o servidor.';
 
@@ -192,6 +185,7 @@ $('btnEsqueci').addEventListener('click', async () => {
   const m = $('mat').value.trim();
   if (!/^[0-9]{8}$/.test(m)) return avisa('avisoEntrar', 'Digite a sua matrícula (oito algarismos) e toque de novo em “Esqueci minha senha”.', 'ruim');
   await api('POST', '/api/recuperar', { matricula: m });
+  if (DIRETO) return avisa('avisoEntrar', 'Peça ao administrador um link de senha nova. Ele gera o link no Cartinhas e manda para você pelo WhatsApp.', 'bom');
   avisa('avisoEntrar', 'Se essa matrícula tiver conta aqui, o link para criar uma senha nova chega no e-mail cadastrado. Ele vale 20 minutos.', 'bom');
 });
 
@@ -201,8 +195,8 @@ $('btnSair').addEventListener('click', async () => {
   paraEntrar();
 });
 
-$('btnUsuarios').addEventListener('click', () => { history.pushState({}, '', '/usuarios'); rota(); });
-$('btnVoltaApp').addEventListener('click', () => { history.pushState({}, '', '/'); rota(); });
+$('btnUsuarios').addEventListener('click', () => { history.pushState({}, '', BASE + '/usuarios'); rota(); });
+$('btnVoltaApp').addEventListener('click', () => { history.pushState({}, '', BASE + '/'); rota(); });
 
 /* ---------- convite ---------- */
 
@@ -210,6 +204,19 @@ $('formConvite').addEventListener('submit', async (e) => {
   e.preventDefault();
   avisa('avisoConvite', '');
   const token = location.hash.slice(1);
+  if (DIRETO) {
+    const mat = $('matConvite').value.trim(), senha = $('senhaConvite').value;
+    if (senha !== $('senhaConvite2').value) return avisa('avisoConvite', 'As duas senhas estão diferentes.', 'ruim');
+    $('btnConvite').disabled = true;
+    const c = await api('POST', '/api/convite/abrir', { token, matricula: mat, senha });
+    $('btnConvite').disabled = false;
+    if (!c.ok) return avisa('avisoConvite', esc(recado(c)), 'ruim');
+    const e = await api('POST', '/api/entrar', { matricula: mat, senha });
+    $('senhaConvite').value = $('senhaConvite2').value = '';
+    history.replaceState({}, '', BASE + '/');   // tira o código do convite do endereço
+    if (!e.ok) return avisa('avisoConvite', 'Conta criada. Volte à tela de entrada e entre com a matrícula e a senha.', 'bom');
+    return comeca();
+  }
   const r = await api('POST', '/api/convite/abrir', { token, matricula: $('matConvite').value.trim() });
   if (!r.ok) return avisa('avisoConvite', esc(recado(r)), 'ruim');
   avisa('avisoConvite',
@@ -227,7 +234,7 @@ $('formSenha').addEventListener('submit', async (e) => {
   const r = await api('POST', '/api/senha-nova', { token, senha: $('senha1').value });
   if (!r.ok) return avisa('avisoSenha', esc(recado(r)), 'ruim');
   avisa('avisoSenha', 'Senha salva. Pode entrar com a sua matrícula e essa senha.', 'bom');
-  setTimeout(() => { history.pushState({}, '', '/'); location.hash = ''; rota(); }, 1200);
+  setTimeout(() => { history.pushState({}, '', BASE + '/'); location.hash = ''; rota(); }, 1200);
 });
 
 /* ---------- usuarios (administrador) ---------- */
@@ -235,7 +242,7 @@ $('formSenha').addEventListener('submit', async (e) => {
 $('formConvidar').addEventListener('submit', async (e) => {
   e.preventDefault();
   avisa('avisoConvidar', '');
-  const r = await api('POST', '/api/convites', { matricula: $('convMat').value.trim(), email: $('convEmail').value.trim() });
+  const r = await api('POST', '/api/convites', { matricula: $('convMat').value.trim(), email: DIRETO ? undefined : $('convEmail').value.trim() });
   if (!r.ok) return avisa('avisoConvidar', esc(recado(r)), 'ruim');
   $('convMat').value = ''; $('convEmail').value = '';
   avisa('avisoConvidar',
@@ -243,8 +250,8 @@ $('formConvidar').addEventListener('submit', async (e) => {
     `<div class="linha" style="margin-top:8px">` +
     `<a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a>` +
     `<button type="button" class="leve" id="btnCopia">Copiar link</button></div>` +
-    `<p class="mut" style="margin-top:8px">O convite vale 48 horas. A pessoa informa a matrícula, ` +
-    `recebe um e-mail e só por ele cria a senha.</p>`, 'bom');
+    `<p class="mut" style="margin-top:8px">O convite vale 48 horas. ` +
+    (DIRETO ? 'A pessoa abre o link, informa a matrícula e escolhe a própria senha.' : 'A pessoa informa a matrícula, recebe um e-mail e só por ele cria a senha.') + `</p>`, 'bom');
   const copia = $('btnCopia');
   if (copia) copia.onclick = async () => {
     try { await navigator.clipboard.writeText(r.dado.link); copia.textContent = 'Link copiado'; }
@@ -264,7 +271,7 @@ async function carregaUsuarios() {
     <div class="dia">
       <div class="cab"><span class="data">${esc(x.matricula)}</span>
         <span class="sem">${esc(x.email)}</span></div>
-      <div class="nota">${x.estado === 'confirmando' ? 'e-mail de confirmação enviado' : 'esperando a matrícula'} ·
+      <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : x.estado === 'confirmando' ? 'e-mail de confirmação enviado' : 'esperando a matrícula'} ·
         vale até ${esc(new Date(x.expira_em).toLocaleString('pt-BR'))}</div>
       <div class="linha" style="margin-top:8px">
         <button type="button" class="leve" data-ren="${x.id}">Renovar</button>
@@ -295,7 +302,20 @@ async function carregaUsuarios() {
         <span class="sem">${esc(x.email)}</span>
         <span class="vale">${x.admin ? 'administrador' : ''}</span></div>
       <div class="nota">${x.ativa ? 'ativa' : 'ainda não ativada'} desde ${esc(new Date(x.criada_em).toLocaleDateString('pt-BR'))}</div>
+      ${DIRETO ? `<div class="linha" style="margin-top:8px"><button type="button" class="leve" data-senha="${esc(x.id)}">Gerar link de senha nova</button></div>` : ''}
     </div>`).join('');
+  for (const b of $('listaContas').querySelectorAll('[data-senha]')) {
+    b.onclick = async () => {
+      const r = await api('POST', `/api/contas/${b.dataset.senha}/link-senha`);
+      if (!r.ok) return avisa('avisoConvidar', esc(recado(r)), 'ruim');
+      avisa('avisoConvidar', `Link de senha nova para a matrícula ${esc(r.dado.matricula)}. Vale 60 minutos e só funciona uma vez.` +
+        `<div class="linha" style="margin-top:8px"><a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a>` +
+        `<button type="button" class="leve" id="btnCopiaSenha">Copiar link</button></div>`, 'bom');
+      const c = $('btnCopiaSenha');
+      if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(r.dado.link); c.textContent = 'Link copiado'; } catch (_) { prompt('Copie o link:', r.dado.link); } };
+      scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  }
 }
 
 /* ---------- meses ---------- */
@@ -659,7 +679,7 @@ window.addEventListener('offline', pintaFila);
 /* ---------- rotas ---------- */
 
 async function rota() {
-  const p = location.pathname.replace(/\/+$/, '') || '/';
+  const p = ROTA();
   if (p === '/convite') { mostra('telaConvite'); return; }
   if (p === '/senha-nova') {
     const token = location.hash.slice(1);
@@ -710,6 +730,7 @@ async function comeca(silencioso) {
   } catch (_) {}
   if (!$('cJ').value) $('btnHoje').click();
   envia();
+  aposAbrir();
   const atalho = new URLSearchParams(location.search).get('atalho');   // atalhos do ícone (manifesto)
   const alvo = atalho && $({ calculo: 'calculo', importar: 'importar' }[atalho] || '_');
   if (alvo) alvo.scrollIntoView({ block: 'start' });
@@ -724,7 +745,67 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // o SW novo assume sozinho; a pessoa escolhe quando recarregar, para não perder o que digitava
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinha) $('novaVersao').hidden = false; });
 }
-$('btnAtualizar').addEventListener('click', () => location.reload());
+
+/* ---------- versão e "O que mudou" ---------- */
+
+const CH_VISTA = 'cartinhas.app.vista';
+const lerVista = () => { try { return localStorage.getItem(CH_VISTA) || ''; } catch (_) { return ''; } };
+
+for (const id of ['btnVersao', 'btnVersaoRodape']) {
+  $(id).textContent = 'Versão ' + VERSAO_APP;
+  $(id).addEventListener('click', () => abreMudou(true));
+}
+
+/* todas=true: aberta pelo toque na versão; mostra as últimas, mesmo as já vistas. */
+function abreMudou(todas) {
+  const vista = lerVista();
+  const itens = MUDANCAS.slice(0, 5).map((m, i) => ({ ...m, chave: chaveDaMudanca(i) })).filter((m) => todas || m.chave > vista);
+  if (!itens.length) return;
+  $('listaMudou').innerHTML = [...new Set(itens.map((m) => m.data))].map((d) =>
+    `<section><h3>${esc(d.split('-').reverse().join('/'))}</h3><ul>` +
+    itens.filter((m) => m.data === d).flatMap((m) => m.itens).map((t) => `<li>${esc(t)}</li>`).join('') +
+    '</ul></section>').join('');
+  $('oQueMudou').hidden = false;
+  $('btnEntendi').focus({ preventScroll: true });
+}
+$('btnEntendi').addEventListener('click', () => {
+  try { localStorage.setItem(CH_VISTA, chaveDaMudanca(0)); } catch (_) {}
+  $('oQueMudou').hidden = true;
+});
+
+/* Ao abrir: quem acabou de tocar em Atualizar vê o que mudou. Quem abre pela primeira vez neste
+   aparelho não vê nada: só fica anotado que já está na versão de cima. */
+function aposAbrir() {
+  if (!lerVista()) { try { localStorage.setItem(CH_VISTA, chaveDaMudanca(0)); } catch (_) {} return; }
+  abreMudou(false);
+}
+
+/* Depois de uma publicação o app aberto continua com o código antigo: confere versao.json a cada
+   5 minutos e ao voltar para o app. Só avisa; nunca atualiza sozinho (a pessoa perderia o que digitava). */
+async function conferiVersao() {
+  try {
+    const r = await fetch('versao.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const { versao } = await r.json();
+    if (versao && versao !== VERSAO_APP) $('novaVersao').hidden = false;
+  } catch (_) { /* sem sinal: confere na próxima */ }
+}
+setInterval(conferiVersao, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferiVersao(); });
+conferiVersao();
+
+/* Atualizar de verdade: o service worker guarda a casca no aparelho, e recarregar simples ainda abriria a velha. */
+$('btnAtualizar').addEventListener('click', async () => {
+  $('btnAtualizar').disabled = true;
+  $('btnAtualizar').textContent = 'Atualizando…';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.update();
+    for (const k of await caches.keys()) await caches.delete(k);
+  } catch (_) {}
+  location.reload();
+});
+$('btnFechaAviso').addEventListener('click', () => { $('novaVersao').hidden = true; });
 
 /* ---------- instalar no celular ---------- */
 
@@ -764,7 +845,7 @@ pintaSinal();
 $('btnTentar').addEventListener('click', () => { mostra('telaCarrega'); rota(); });
 
 api('GET', '/api/saude').then((r) => {
-  $('versao').textContent = r.ok ? `versão ${r.dado.versao} · ${r.dado.vagas.ativas} de ${r.dado.vagas.total} vagas em uso` : '';
+  $('versao').textContent = r.ok ? `${r.dado.vagas.ativas} de ${r.dado.vagas.total} vagas em uso` : '';
 });
 
 rota();

@@ -299,6 +299,25 @@ caso('PWA', 'O manifesto tem ícone 192, 512 e maskable, e os atalhos apontam pa
   } finally { await c.fecha(); }
 });
 
+caso('PWA', 'A montagem do GitHub Pages sai relativa, com Supabase e sem placeholder', () => {
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'cartinhas-pages-'));
+  try {
+    const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'montar-pages.cjs'), out], { encoding: 'utf8' });
+    if (r.status !== 0) return { ok: false, obs: 'montagem falhou: ' + (r.stderr || r.stdout).slice(0, 200) };
+    const ler = (f) => fs.readFileSync(path.join(out, f), 'utf8');
+    const sw = /const ARQUIVOS = \[([\s\S]*?)\]/.exec(ler('sw.js'))[1];
+    const m = JSON.parse(ler('manifest.webmanifest'));
+    const be = ler('backend.mjs');
+    const ok = !/'\//.test(sw) && ler('index.html').includes('<base href="' + require('../pages/config.json').caminho + '">') &&
+      /connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co/.test(ler('index.html')) &&
+      m.start_url === './' && m.scope === './' && !/__SUPABASE/.test(be) && /DIRETO = true/.test(be) &&
+      fs.existsSync(path.join(out, '404.html')) && !/service_role/i.test(be);
+    return { ok, obs: ok ? 'sw e manifesto relativos, <base>, CSP só com o Supabase do projeto, 404.html e nenhuma chave de serviço' : 'montagem fora do esperado' };
+  } finally { fs.rmSync(out, { recursive: true, force: true }); }
+});
+
 caso('PWA', 'O service worker nunca guarda dado de ponto', () => {
   const sw = fs.readFileSync(path.join(WEB, 'sw.js'), 'utf8');
   const temGuarda = /pathname\.startsWith\('\/api\/'\)\s*\)\s*return/.test(sw);
