@@ -6,6 +6,14 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-12',
+    itens: [
+      'No computador, o endereço do Cartinhas agora abre direto o Cartinhas completo, com Ponto e Férias. No celular continua a tela de celular.',
+      'Corrigido: ao abrir o link para criar a senha, a tela às vezes pulava sozinha para a tela de entrada, antes de dar tempo de salvar a senha.',
+      'Corrigido: ao importar o PDF do espelho pelo celular, a data de admissão era lida como um dia de ponto e o mês do relatório não entrava. Agora o celular lê o PDF igual ao computador.',
+    ],
+  },
+  {
     data: '2026-12-11',
     itens: ['No computador, abra o endereço do Cartinhas com /computador no fim: é o Cartinhas completo, com Ponto e Férias, gravando na mesma conta do celular. Na primeira vez, ele traz os dados que você já tinha no computador.'],
   },

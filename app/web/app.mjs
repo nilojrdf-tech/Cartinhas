@@ -15,6 +15,14 @@ const BASE = new URL('.', document.baseURI).pathname.replace(/\/$/, '');
 const ROTA = () => location.pathname.slice(BASE.length).replace(/\/+$/, '') || '/';
 if (DIRETO) document.documentElement.classList.add('direto');   // sem e-mail: ver backend.mjs
 
+/* No computador, o endereço principal abre o Cartinhas completo (/computador), que é o de sempre:
+   esta tela é a do celular. Vale para tela larga com mouse; celular e tablet ficam aqui. Quem quiser
+   esta tela no computador abre /?celular. Os atalhos do ícone (?atalho=) e as outras rotas
+   (/usuarios, /senha-nova, /convite) não mudam. Só no servidor próprio: nas Pages não há /computador. */
+const NO_COMPUTADOR = !DIRETO && ROTA() === '/' && !/[?&](celular|atalho)\b/.test(location.search) &&
+  typeof matchMedia === 'function' && matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
+if (NO_COMPUTADOR) location.replace(BASE + '/computador');
+
 /* ---------- atalhos ---------- */
 
 const $ = (id) => document.getElementById(id);
@@ -611,19 +619,25 @@ async function lePdf(file) {
   lib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
   /* isEvalSupported:false: o PDF nao executa script na pagina (CVE-2024-4367) */
   const doc = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
-  let txt = '';
+  /* As linhas são montadas como no Cartinhas do computador (index.html, readPdf): os pedaços de
+     texto juntos por altura e, em cada linha, da esquerda para a direita. Na ordem em que o PDF
+     guarda os pedaços, o valor vem antes do rótulo ("29/07/2013 Admissão:") e a data de admissão
+     virava um dia de ponto. */
+  const linhas = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const pag = await doc.getPage(p);
     const c = await pag.getTextContent();
-    let linha = null, y = null;
+    const porAltura = new Map();
     for (const it of c.items) {
-      const ny = Math.round(it.transform[5]);
-      if (y === null || Math.abs(ny - y) > 3) { if (linha !== null) txt += linha + '\n'; linha = ''; y = ny; }
-      linha += it.str + ' ';
+      if (!it.str.trim()) continue;
+      const y = Math.round(it.transform[5] / 3) * 3;
+      if (!porAltura.has(y)) porAltura.set(y, []);
+      porAltura.get(y).push([it.transform[4], it.str]);
     }
-    if (linha !== null) txt += linha + '\n';
+    [...porAltura.entries()].sort((a, b) => b[0] - a[0])
+      .forEach(([, r]) => linhas.push(r.sort((a, b) => a[0] - b[0]).map((v) => v[1]).join(' ')));
   }
-  return txt;
+  return linhas.join('\n');
 }
 
 async function importa(texto) {
@@ -632,41 +646,50 @@ async function importa(texto) {
     return avisa('avisoImp', 'Não encontrei nenhuma linha com data (dd/mm/aaaa) nesse arquivo. Use o PDF do Relatório Espelho de Ponto.', 'ruim');
   }
   const info = R.parseMeta(texto);
-  const ym = ymDe(novos[0].d);
-  if (!months[ym]) await carregaMes(ym);
-  const antigos = (months[ym] && months[ym].dias) || [];
-  const u = R.uneDias(antigos, novos, ym);
-  const porData = new Map(antigos.map((x) => [x.d, x]));
-  const paraMandar = u.days
-    .filter((x) => u.vindos.has(x.d))
-    .map((x) => ({ ...x, rev: (porData.get(x.d) || {}).rev || 0 }));
+  /* Todos os meses que vieram no relatório, como no computador. Antes valia só o mês da primeira
+     data: um relatório de dois meses perdia o segundo, e uma data solta no cabeçalho levava tudo
+     para o mês errado. */
+  const meses = [...new Set(novos.map((x) => ymDe(x.d)))].sort();
+  let n = 0, confirmaTitular = false;
+  const comConflito = [];
+  for (const ym of meses) {
+    if (!months[ym]) await carregaMes(ym);
+    const antigos = (months[ym] && months[ym].dias) || [];
+    const u = R.uneDias(antigos, novos, ym);
+    const porData = new Map(antigos.map((x) => [x.d, x]));
+    const paraMandar = u.days
+      .filter((x) => u.vindos.has(x.d))
+      .map((x) => ({ ...x, rev: (porData.get(x.d) || {}).rev || 0 }));
 
-  const corpo = { ym, meta: info && info.nome ? { nome: info.nome.trim(), periodo: info.periodo } : undefined, dias: paraMandar.map(paraEnvio) };
-  let r = await api('POST', '/api/dias', corpo);
+    const corpo = { ym, meta: info && info.nome ? { nome: info.nome.trim(), periodo: info.periodo } : undefined, dias: paraMandar.map(paraEnvio) };
+    let r = await api('POST', '/api/dias', confirmaTitular ? { ...corpo, confirmaTitular: true } : corpo);
 
-  if (r.status === 409 && r.dado.erro === 'titular_diferente') {
-    const vai = confirm(`Este relatório está em nome de ${r.dado.doArquivo}, e esta conta é de ${r.dado.daConta}. ` +
-      `Não importei nada, para não misturar o ponto de duas pessoas.\n\nImportar mesmo assim?`);
-    if (!vai) return avisa('avisoImp', `Não importei nada: o relatório é de ${esc(r.dado.doArquivo)} e a conta é de ${esc(r.dado.daConta)}.`, 'ruim');
-    r = await api('POST', '/api/dias', { ...corpo, confirmaTitular: true });
+    if (r.status === 409 && r.dado.erro === 'titular_diferente') {
+      const vai = confirm(`Este relatório está em nome de ${r.dado.doArquivo}, e esta conta é de ${r.dado.daConta}. ` +
+        `Não importei nada, para não misturar o ponto de duas pessoas.\n\nImportar mesmo assim?`);
+      if (!vai) return avisa('avisoImp', `Não importei nada: o relatório é de ${esc(r.dado.doArquivo)} e a conta é de ${esc(r.dado.daConta)}.`, 'ruim');
+      confirmaTitular = true;
+      r = await api('POST', '/api/dias', { ...corpo, confirmaTitular: true });
+    }
+    if (r.status === 401) return paraEntrar();
+    if (!r.ok && r.status !== 409) return avisa('avisoImp', esc(recado(r)), 'ruim');
+
+    await carregaMes(ym);
+    n += (r.dado.salvos || []).length;
+    for (const c of (r.dado.conflitos || [])) comConflito.push({ ...c, meu: paraMandar.find((x) => x.d === c.d) });
   }
-  if (r.status === 401) return paraEntrar();
-  if (!r.ok && r.status !== 409) return avisa('avisoImp', esc(recado(r)), 'ruim');
-
-  await carregaMes(ym);
-  usaMes(ym);
-  const n = (r.dado.salvos || []).length;
-  if (r.dado.conflitos && r.dado.conflitos.length) {
-    conflitos = r.dado.conflitos.map((c) => ({ ...c, meu: paraMandar.find((x) => x.d === c.d) }));
-    pintaConflitos();
-  }
-  avisa('avisoImp', `Importei ${n} dia(s) de ${esc(R.nomeMes(ym))}.` +
-    (r.dado.conflitos && r.dado.conflitos.length ? ` ${r.dado.conflitos.length} dia(s) mudaram em outro aparelho e estão esperando você escolher.` : ''), 'bom');
+  usaMes(meses[meses.length - 1]);
+  if (comConflito.length) { conflitos = comConflito; pintaConflitos(); }
+  avisa('avisoImp', `Importei ${n} dia(s) de ${esc(meses.map(R.nomeMes).join(' e '))}.` +
+    (comConflito.length ? ` ${comConflito.length} dia(s) mudaram em outro aparelho e estão esperando você escolher.` : ''), 'bom');
 }
 
 /* ---------- virada do dia ---------- */
 
 function conferiaDia() {
+  // Sem conta aberta (tela de senha, convite ou entrada) não há mês para recarregar: buscar daria
+  // 401 e jogaria a pessoa para a tela de entrada no meio da criação da senha.
+  if (!eu) return false;
   const h = R.iso(new Date());
   if (h === R.hoje()) return false;
   R.defineHoje(h);
