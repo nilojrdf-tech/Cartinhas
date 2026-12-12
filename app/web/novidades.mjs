@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['No celular, a lista de dias do mês agora vem logo abaixo do saldo, como no computador. O Cálculo do dia e o Importar ficaram embaixo.'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['Corrigido: no computador, o mês que tinha sido importado em outro aparelho aparecia só até o último dia gravado. Agora a tabela mostra o mês inteiro, como sempre.'],
   },
   {
