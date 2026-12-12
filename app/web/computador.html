@@ -2857,7 +2857,9 @@ async function srvSincroniza(semMeus){if(!srv.eu||srv.sinc)return;if(srv.enviand
     if(!Object.keys(b.o.months).length)b.o.months[todayISO.slice(0,7)]={days:[],meta:null};
     const base=semMeus?null:srv.base,meu=base?copiaJ(pacote()):null;
     if(!aplicaArq(b.o))return;
-    completaMeses();
+    /* aplicaArq já desenhou a tabela, mas só com os dias que o servidor guarda: depois de completar o mês é preciso
+       desenhar de novo, senão a tabela para no último dia gravado até a página ser recarregada */
+    completaMeses();try{localStorage.setItem(KEYM,JSON.stringify({cur,months}))}catch(e){}renderMeses();render();
     const nova=srvFoto();let txt='';
     if(base){const {n,conflitos}=reaplicaMinhas(base,meu),rf=reaplicaFerias(base,meu);
       if(months[cur]){days=months[cur].days;meta=months[cur].meta||null}

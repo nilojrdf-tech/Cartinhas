@@ -341,6 +341,21 @@ caso('Página', 'O que muda no computador vai para o servidor, e o que muda no c
   } finally { await c.fecha(); }
 });
 
+caso('Página', 'Mês que chegou do servidor só com alguns dias (importado em outro aparelho) aparece inteiro na tabela, sem precisar recarregar', async () => {
+  const c = await sobe();
+  try {
+    const pc = await comDados(c);
+    const p = await celular(c);
+    const dias = ['2026-12-01', '2026-12-02', '2026-12-03'].map((d) => ({ d, rev: 0, marcas: '08:00 12:00 13:00 17:00', srpMarcas: '08:00 12:00 13:00 17:00', tipo: 'util', obs: '' }));
+    const g = await p.post('/api/dias', { ym: '2026-12', dias });
+    await pc.t().srv.sincroniza();
+    const naTabela = [...pc.d.querySelectorAll('#tb tr')].filter((tr) => tr.querySelector('td') && /^\s*\d{2}\/12/.test(tr.querySelector('td').textContent)).length;
+    const noEstado = (pc.t().estado().months['2026-12'] || { days: [] }).days.length;
+    const ok = g.status === 200 && pc.t().estado().cur === '2026-12' && naTabela === 31 && noEstado === 31 && !pc.t().srv.pendente();
+    return { ok, obs: `mês na tela: ${pc.t().estado().cur} · linhas na tabela: ${naTabela} · dias no mês: ${noEstado} · pendente: ${pc.t().srv.pendente()}` };
+  } finally { await c.fecha(); }
+});
+
 caso('Página', 'O mesmo dia mudado nos dois: fica o do servidor, o daqui fica guardado, e "usar só os meus" manda o daqui', async () => {
   const c = await sobe();
   try {

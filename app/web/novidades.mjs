@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['Corrigido: no computador, o mês que tinha sido importado em outro aparelho aparecia só até o último dia gravado. Agora a tabela mostra o mês inteiro, como sempre.'],
+  },
+  {
+    data: '2026-12-12',
     itens: [
       'No computador, o endereço do Cartinhas agora abre direto o Cartinhas completo, com Ponto e Férias. No celular continua a tela de celular.',
       'Corrigido: ao abrir o link para criar a senha, a tela às vezes pulava sozinha para a tela de entrada, antes de dar tempo de salvar a senha.',
