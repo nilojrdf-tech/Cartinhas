@@ -223,6 +223,9 @@ button[disabled]{opacity:.55;cursor:default}
       <input id="matConvite" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"
              autocomplete="username" placeholder="oito algarismos" required>
     </div>
+    <div id="emailConviteBox" hidden><label for="emailConvite">O seu e-mail</label>
+      <input id="emailConvite" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+      <p class="mut" style="margin:4px 0 0">É para ele que vai o link de criar a senha, e por ele você recupera a senha se esquecer.</p></div>
     <div class="so-direto"><label for="senhaConvite">Escolha uma senha (pelo menos 8 caracteres)</label>
       <input id="senhaConvite" type="password" autocomplete="new-password" minlength="8"></div>
     <div class="so-direto"><label for="senhaConvite2">Repita a senha</label>
@@ -264,14 +267,14 @@ button[disabled]{opacity:.55;cursor:default}
     <form id="formConvidar" class="grade2">
       <div class="so-direto"><label for="convMat">Matrícula</label>
         <input id="convMat" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"></div>
-      <div class="so-email" style="grid-column:1/-1"><label for="convEmail">E-mail de quem vai receber o convite</label>
+      <div class="so-email" style="grid-column:1/-1"><label for="convEmail">E-mail de quem vai receber o convite (para mandar por e-mail)</label>
         <input id="convEmail" type="email"></div>
       <button class="pri so-direto" type="submit" style="grid-column:1/-1">Criar convite</button>
       <div class="linha so-email" style="grid-column:1/-1">
         <button class="pri" type="submit" data-canal="email" style="width:100%">Enviar por e-mail</button>
         <button class="pri" type="submit" data-canal="whatsapp" style="width:100%">Mandar pelo WhatsApp</button>
       </div>
-      <p class="mut so-email" style="grid-column:1/-1;margin:0">A própria pessoa informa a matrícula ao abrir o link. Pelo WhatsApp você manda o link; quando ela abrir, chega um e-mail para ela criar a senha. O e-mail é pedido nos dois casos: é por ele que a pessoa cria e recupera a senha.</p>
+      <p class="mut so-email" style="grid-column:1/-1;margin:0">Pelo WhatsApp não precisa do e-mail: a própria pessoa informa a matrícula e o e-mail dela ao abrir o link, e cria a senha pelo e-mail que chega.</p>
     </form>
     <div class="aviso" id="avisoConvidar"></div>
   </section>

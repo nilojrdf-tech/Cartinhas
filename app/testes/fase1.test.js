@@ -236,22 +236,29 @@ caso('Convite', 'So com o e-mail: o link vai direto por e-mail, a pessoa informa
   } finally { await c.fecha(); }
 });
 
-caso('Convite', 'Pelo WhatsApp sem matricula: nenhum e-mail ate a pessoa abrir o link; ai a confirmacao vai ao e-mail do convite', async () => {
+caso('Convite', 'Pelo WhatsApp sem matricula nem e-mail: a pessoa informa os dois ao abrir o link, a senha so pelo e-mail dela; renovar zera e mata o link velho', async () => {
   const c = await sobe();
   try {
     const adm = await admEntra(c);
-    const conv = await adm.post('/api/convites', { email: 'zap@exemplo.test', canal: 'whatsapp' });
+    const conv = await adm.post('/api/convites', { canal: 'whatsapp' });
+    const conv2 = await adm.post('/api/convites', { canal: 'whatsapp' });
     const antes = c.linkDoEmail('zap@exemplo.test');
-    const lista = (await adm.get('/api/convites')).dado.convites.find((x) => x.email === 'zap@exemplo.test');
+    const lista = (await adm.get('/api/convites')).dado.convites.find((x) => x.id === conv.dado.id);
+    const tok0 = /convite#([A-Za-z0-9_-]+)/.exec(conv.dado.link)[1];
+    const errou = await c.aparelho('zap0').post('/api/convite/abrir', { token: tok0, matricula: '00000666', email: 'errado@exemplo.test' });
     const ren = await adm.post('/api/convites/' + conv.dado.id + '/renovar');
+    const zerou = (await adm.get('/api/convites')).dado.convites.find((x) => x.id === conv.dado.id);
     const depoisRen = c.linkDoEmail('zap@exemplo.test');
+    const velho = await c.aparelho('zap1').post('/api/convite/abrir', { token: tok0, matricula: '00000777', email: 'zap@exemplo.test' });
     const token = /convite#([A-Za-z0-9_-]+)/.exec(ren.dado.link)[1];
     const p = c.aparelho('zap');
-    const ab = await p.post('/api/convite/abrir', { token, matricula: '00000777' });
+    const vale = await p.get('/api/convite/' + token);
+    const semEmail = await p.post('/api/convite/abrir', { token, matricula: '00000777' });
+    const ab = await p.post('/api/convite/abrir', { token, matricula: '00000777', email: 'zap@exemplo.test' });
     const tokMail = c.linkDoEmail('zap@exemplo.test');
     const at = await p.post('/api/senha-nova', { token: tokMail, senha: 'segredo-12345' });
     const en = await p.post('/api/entrar', { matricula: '00000777', senha: 'segredo-12345' });
-    const ok = conv.status === 201 && conv.dado.enviado === false && /wa\.me/.test(conv.dado.whatsapp) && !antes &&
+    const ok = errou.status === 200 && zerou.email === '' && zerou.matricula === '' && velho.status === 410 && conv2.status === 201 && vale.dado.pedeEmail === true && semEmail.status === 400 && conv.status === 201 && conv.dado.enviado === false && /wa\.me/.test(conv.dado.whatsapp) && !antes &&
       lista && lista.estado === 'pendente' && lista.canal === 'whatsapp' && ren.status === 200 && ren.dado.enviado === false && !depoisRen &&
       ab.status === 200 && !!tokMail && at.status === 200 && en.status === 200;
     return { ok, obs: `criado ${conv.status}, e-mail antes de abrir: ${antes ? 'sim' : 'nao'} · lista ${lista && lista.estado}/${lista && lista.canal} · renovado ${ren.status} sem e-mail ${!depoisRen} · abriu ${ab.status} · ativou ${at.status} · entrou ${en.status}` };

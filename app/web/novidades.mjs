@@ -6,6 +6,10 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-13',
+    itens: ['Convite pelo WhatsApp sem precisar do e-mail de ninguém: você só escolhe a conversa. Quem recebe abre o link, informa a matrícula e o próprio e-mail, e cria a senha pelo e-mail que chega.'],
+  },
+  {
     data: '2026-12-12',
     itens: ['Convites: só se informa o e-mail (a própria pessoa informa a matrícula ao abrir o link), e há dois botões, "Enviar por e-mail" e "Mandar pelo WhatsApp". Pelo WhatsApp você manda o link, e a pessoa recebe o e-mail para criar a senha depois de abrir o link e informar a matrícula.'],
   },

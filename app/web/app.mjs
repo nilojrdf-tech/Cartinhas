@@ -246,7 +246,9 @@ $('formConvite').addEventListener('submit', async (e) => {
     if (!e.ok) return avisa('avisoConvite', 'Conta criada. Volte à tela de entrada e entre com a matrícula e a senha.', 'bom');
     return comeca();
   }
-  const r = await api('POST', '/api/convite/abrir', { token, matricula: $('matConvite').value.trim() });
+  const pedeEmail = !$('emailConviteBox').hidden;
+  if (pedeEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('emailConvite').value.trim())) return avisa('avisoConvite', 'Informe o seu e-mail.', 'ruim');
+  const r = await api('POST', '/api/convite/abrir', { token, matricula: $('matConvite').value.trim(), email: pedeEmail ? $('emailConvite').value.trim() : undefined });
   if (!r.ok) return avisa('avisoConvite', esc(recado(r)), 'ruim');
   avisa('avisoConvite',
     `Pronto. Enviei um e-mail para <b>${esc(r.dado.dica || '')}</b> com o link para você criar a sua senha. ` +
@@ -281,7 +283,7 @@ $('formConvidar').addEventListener('submit', async (e) => {
   avisa('avisoConvidar', '');
   const cMat = DIRETO ? $('convMat').value.trim() : '', cEmail = $('convEmail').value.trim();
   const canal = (e.submitter && e.submitter.dataset.canal) || 'email';
-  if (DIRETO ? !/^[0-9]{8}$/.test(cMat) : (!cEmail || (cMat && !/^[0-9]{8}$/.test(cMat)))) {
+  if (DIRETO ? !/^[0-9]{8}$/.test(cMat) : (canal !== 'whatsapp' && !cEmail)) {
     return avisa('avisoConvidar', DIRETO ? 'Informe a matrícula, com oito algarismos.'
       : 'Informe o e-mail de quem vai receber o convite.', 'ruim');
   }
@@ -295,12 +297,12 @@ $('formConvidar').addEventListener('submit', async (e) => {
   }
   avisa('avisoConvidar',
     (canal === 'email' && !r.dado.matricula ? 'Não consegui enviar o e-mail agora. ' : '') +
-    `Convite criado para ${esc(r.dado.matricula || r.dado.email)}. Agora é só mandar para a pessoa:` +
+    `Convite criado${r.dado.matricula || r.dado.email ? ' para ' + esc(r.dado.matricula || r.dado.email) : ''}. Agora é só mandar para a pessoa:` +
     `<div class="linha" style="margin-top:8px">` +
     `<a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a>` +
     `<button type="button" class="leve" id="btnCopia">Copiar link</button></div>` +
     `<p class="mut" style="margin-top:8px">O convite vale 48 horas. ` +
-    (DIRETO ? 'A pessoa abre o link, informa a matrícula e escolhe a própria senha.' : 'A pessoa informa a matrícula, recebe um e-mail e só por ele cria a senha.') + `</p>`, 'bom');
+    (DIRETO ? 'A pessoa abre o link, informa a matrícula e escolhe a própria senha.' : 'A pessoa abre o link, informa a matrícula e o e-mail dela, e cria a senha pelo e-mail que chega.') + `</p>`, 'bom');
   const copia = $('btnCopia');
   if (copia) copia.onclick = async () => {
     try { await navigator.clipboard.writeText(r.dado.link); copia.textContent = 'Link copiado'; }
@@ -319,7 +321,7 @@ async function carregaUsuarios() {
   $('listaConvites').innerHTML = conv.length ? conv.map((x) => `
     <div class="dia">
       <div class="cab"><span class="data">${esc(x.matricula || 'sem matrícula')}</span>
-        <span class="sem">${esc(x.email)}</span></div>
+        <span class="sem">${esc(x.email || 'e-mail: a pessoa informa')}</span></div>
       <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : x.estado === 'pendente' ? 'link mandado pelo WhatsApp · esperando a pessoa abrir' : !x.matricula ? 'convite enviado por e-mail' : 'e-mail de confirmação enviado'} ·
         vale até ${esc(new Date(x.expira_em).toLocaleString('pt-BR'))}</div>
       <div class="linha" style="margin-top:8px">
@@ -746,7 +748,17 @@ window.addEventListener('offline', pintaFila);
 
 async function rota() {
   const p = ROTA();
-  if (p === '/convite') { mostra('telaConvite'); return; }
+  if (p === '/convite') {
+    mostra('telaConvite');
+    if (!DIRETO) {
+      const c = await api('GET', '/api/convite/' + encodeURIComponent(location.hash.slice(1)));
+      $('emailConviteBox').hidden = !(c.ok && c.dado.pedeEmail);
+      $('emailConvite').required = !$('emailConviteBox').hidden;
+      if (c.ok && c.dado.pedeEmail) document.querySelector('#formConvite p.so-email').textContent = 'Informe a sua matrícula e o seu e-mail. Enviamos para esse e-mail o link para você criar a sua senha.';
+      if (!c.ok) avisa('avisoConvite', 'Esse convite não vale mais. Peça um novo a quem convidou.', 'ruim');
+    }
+    return;
+  }
   if (p === '/senha-nova') {
     const token = location.hash.slice(1);
     const r = await api('GET', '/api/link/' + encodeURIComponent(token));

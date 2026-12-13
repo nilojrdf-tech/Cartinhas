@@ -120,15 +120,18 @@ function convida(db, quem, matricula, email, canal) {
      O link ja vai pelo e-mail (quem abre prova que o e-mail e dela), sem a etapa do WhatsApp. */
   const semMat = matricula === undefined;   // so vale nao mandar o campo: "" e null continuam recusados
   if (!semMat && !matriculaOk(matricula)) throw new Recusa('matricula', 'A matricula precisa ter exatamente oito algarismos.');
-  if (!emailOk(email)) throw new Recusa('email', 'Informe o e-mail individual de quem vai receber o convite.');
-  if (semMat) matricula = '';
-  /* Pelo WhatsApp o administrador manda o link; o e-mail so sai quando a pessoa abre o link e informa a
-     matricula (e e por ele que ela cria a senha). Pelo e-mail, sem matricula, o link vai direto. */
+  /* Pelo WhatsApp o administrador so manda o link, sem precisar do e-mail: a pessoa informa a matricula e o
+     proprio e-mail ao abrir, e a senha so se cria pelo link que chega nesse e-mail. Pelo e-mail, o link vai direto. */
   const zap = canal === 'whatsapp';
+  if (zap && (email === undefined || email === null || String(email).trim() === '')) email = '';
+  else if (!emailOk(email)) throw new Recusa('email', 'Informe o e-mail individual de quem vai receber o convite.');
+  if (semMat) matricula = '';
 
   return emTransacao(db, () => {
     varreVencidos(db);
-    if (semMat) {
+    if (semMat && !email.trim()) {
+      // convite pelo WhatsApp sem matricula nem e-mail: nada a repetir, cada link ocupa a sua vaga
+    } else if (semMat) {
       const aberto = db.prepare(
         `SELECT id FROM convites WHERE matricula = '' AND lower(email) = lower(?) AND estado IN ('pendente','confirmando') AND expira_em > ?`
       ).get(email.trim(), agora());
@@ -168,7 +171,8 @@ function renova(db, quem, id) {
     if (c.estado === 'usado') throw new Recusa('usado', 'Esse convite ja foi usado.');
     // Convite cancelado ou vencido nao segura vaga: renovar volta a pedir uma, e nao pode
     // deixar dois convites validos para a mesma matricula.
-    const outro = c.matricula
+    const zap = c.canal === 'whatsapp';
+    const outro = zap || (!c.matricula && !c.email) ? null : c.matricula
       ? db.prepare(
         `SELECT id FROM convites WHERE matricula = ? AND id <> ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
       ).get(c.matricula, id, agora())
@@ -188,8 +192,10 @@ function renova(db, quem, id) {
         criado_em = ?, expira_em = ?, confirmado_em = ? WHERE id = ?`
     ).run(hashToken(token), tokenMail ? hashToken(tokenMail) : null, tokenMail ? 'confirmando' : 'pendente',
       t, t + CONVITE_VALE, tokenMail ? t : null, id);
-    anota(db, quem.id, 'convite.renovado', c.matricula || c.email);
-    return { id, matricula: c.matricula, email: c.email, token, tokenMail, expira_em: t + CONVITE_VALE };
+    // pelo WhatsApp, o link novo comeca do zero: quem abrir informa de novo a matricula e o e-mail
+    if (zap) db.prepare("UPDATE convites SET matricula = '', email = '' WHERE id = ?").run(id);
+    anota(db, quem.id, 'convite.renovado', c.matricula || c.email || 'whatsapp');
+    return { id, matricula: zap ? '' : c.matricula, email: zap ? '' : c.email, token, tokenMail, expira_em: t + CONVITE_VALE };
   });
 }
 
@@ -227,8 +233,9 @@ function achaConvite(db, token) {
 
 /* Passo 2: quem recebeu o link informa a matricula. Batendo, o sistema manda a confirmacao
    para o e-mail que o administrador cadastrou. Quem encaminhou o WhatsApp para a conversa errada
-   nao consegue passar daqui. */
-function pedeConfirmacao(db, token, matricula) {
+   nao consegue passar daqui. No convite pelo WhatsApp sem e-mail, a propria pessoa informa o
+   e-mail aqui, e a senha so se cria pelo link que chega nele. */
+function pedeConfirmacao(db, token, matricula, email) {
   return emTransacao(db, () => {
     const c = achaConvite(db, token);
     if (!c) throw new Recusa('convite_invalido', 'Esse convite nao vale mais. Peca um novo a quem convidou.', 410);
@@ -240,6 +247,12 @@ function pedeConfirmacao(db, token, matricula) {
     } else if (!matriculaOk(matricula) || c.matricula !== matricula) {
       anota(db, null, 'convite.matricula_errada', c.matricula);
       throw new Recusa('matricula_nao_confere', 'A matricula nao confere com a do convite.');
+    }
+    if (!c.email) {
+      // convite pelo WhatsApp sem e-mail: a pessoa informa o proprio, e a confirmacao vai para ele
+      if (!emailOk(email)) throw new Recusa('email', 'Informe o seu e-mail: e por ele que voce cria e recupera a senha.');
+      db.prepare('UPDATE convites SET email = ? WHERE id = ?').run(String(email).trim(), c.id);
+      c.email = String(email).trim();
     }
     const tokenMail = geraToken();
     db.prepare(

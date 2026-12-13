@@ -244,7 +244,7 @@ function cria(op = {}) {
       exigeCabecalho(req);
       const b = await corpoJson(req);
       contas.freia(db, 'convite:' + deOnde(req), 20, 60 * 60 * 1000);
-      const r = contas.pedeConfirmacao(db, b.token, b.matricula);
+      const r = contas.pedeConfirmacao(db, b.token, b.matricula, b.email);
       const t = correio.textos.confirmacao(base(), r.tokenMail);
       await postal.envia({ para: r.email, assunto: t.assunto, corpo: t.corpo });
       // o e-mail nao volta inteiro para a tela: so o bastante para a pessoa se achar
@@ -254,7 +254,7 @@ function cria(op = {}) {
     if (p.startsWith('/api/convite/') && GET) {
       const t = decodifica(p.slice('/api/convite/'.length));
       const c = contas.achaConvite(db, t);
-      return responde(res, c ? 200 : 410, c ? { vale: true } : { vale: false, erro: 'convite_invalido' });
+      return responde(res, c ? 200 : 410, c ? { vale: true, pedeEmail: !c.email } : { vale: false, erro: 'convite_invalido' });
     }
 
     /* ----- senha ----- */
@@ -312,7 +312,7 @@ function cria(op = {}) {
       return responde(res, 201, {
         id: c.id, matricula: c.matricula, email: c.email, expiraEm: c.expira_em, enviado: await mandaConvite(c),
         link: `${base()}/convite#${c.token}`,
-        whatsapp: linkWhatsapp(base(), c.token),
+        whatsapp: linkWhatsapp(base(), c.token, !c.email),
       });
     }
 
@@ -326,7 +326,7 @@ function cria(op = {}) {
       return responde(res, 200, {
         id: c.id, matricula: c.matricula, expiraEm: c.expira_em, enviado: await mandaConvite(c),
         link: `${base()}/convite#${c.token}`,
-        whatsapp: linkWhatsapp(base(), c.token),
+        whatsapp: linkWhatsapp(base(), c.token, !c.email),
       });
     }
 
@@ -487,11 +487,11 @@ function disfarca(email) {
   return `${ini}${'*'.repeat(Math.max(2, a.length - 1))}@${b}`;
 }
 
-function linkWhatsapp(base, token) {
+function linkWhatsapp(base, token, pedeEmail) {
   const texto =
     'Oi! Fiz um convite para voce usar o Cartinhas, que mostra o seu banco de horas a partir do ' +
     'Relatorio Espelho de Ponto do SRP.\n\n' +
-    `Abra este link e informe a sua matricula: ${base}/convite#${token}\n\n` +
+    `Abra este link e informe a sua matricula${pedeEmail ? ' e o seu e-mail' : ''}: ${base}/convite#${token}\n\n` +
     'Depois chega um e-mail para voce criar a sua senha. O convite vale 48 horas.';
   return 'https://wa.me/?text=' + encodeURIComponent(texto);
 }
