@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-13',
+    itens: ['O e-mail do convite agora tem um passo a passo só para o computador: abrir o endereço no Chrome ou no Edge, entrar e clicar em "Instalar no computador".'],
+  },
+  {
+    data: '2026-12-13',
     itens: ['Convite pelo WhatsApp sem precisar do e-mail de ninguém: você só escolhe a conversa. Quem recebe abre o link, informa a matrícula e o próprio e-mail, e cria a senha pelo e-mail que chega.'],
   },
   {

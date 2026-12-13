@@ -172,14 +172,21 @@ Para criar a sua senha, abra este link (tenha em maos a sua matricula dos Correi
 
 ${endereco}/senha-nova#${token}
 
-Abra o link no aparelho em que voce vai usar o Cartinhas. Depois de criar a senha, o Cartinhas
-ja abre na sua conta e oferece a instalacao como aplicativo:
+Depois de criar a senha, o Cartinhas ja abre na sua conta.
 
-- Celular Android: toque em "Instalar", na faixa que aparece no alto.
+NO CELULAR
+- Android: toque em "Instalar", na faixa que aparece no alto.
 - iPhone (abra pelo Safari): toque em Compartilhar e depois em "Adicionar a Tela de Inicio".
-- Computador (Chrome ou Edge): clique em "Instalar no computador", no alto da tela.
 
-Para instalar em outro aparelho, abra ${endereco} nele e entre com a sua matricula e senha.
+NO COMPUTADOR (para ver o banco de horas completo e a Programacao de Ferias)
+1. No computador, abra o Google Chrome ou o Microsoft Edge.
+2. Entre no endereco: ${endereco}
+3. Digite a sua matricula e a senha que voce criou.
+4. Clique em "Instalar no computador", no alto da tela. O Cartinhas ganha um icone proprio
+   e abre em janela propria, como um programa. Se o botao nao aparecer, use o menu do
+   navegador (os tres pontinhos, no canto de cima) e escolha "Instalar Cartinhas".
+
+A mesma matricula e a mesma senha valem no celular e no computador, e os dados sao os mesmos.
 
 O link vale enquanto o convite estiver valido e so pode ser usado uma vez.
 Se voce nao esperava este convite, ignore esta mensagem: sem abrir o link, nada e criado.
