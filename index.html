@@ -329,8 +329,8 @@ window.pdfjsPronto.catch(()=>{});/* se falhar, a mensagem aparece quando o usuar
     <tfoot id="tf"></tfoot>
   </table>
   </div>
-  <p class="note aviso"><b>Ferramenta de apoio, não oficial.</b> O registro que vale é o do SRP. Tudo roda no seu computador: nenhum dado é enviado para lugar nenhum.</p>
-  <p class="note">Regras, iguais às do SRP: dia útil = 8 h; o crédito do dia vai até 2 h, e o que passar é "crédito irregular", que não entra no saldo; no mês em que o relatório já traz a compensação lançada, o dia que o SRP deixou sem crédito (sem "Créd. CH" ou marcado como excedente não autorizado) não soma crédito; passando de 8 h no dia, o intervalo precisa ter 1 h, e o que faltar é descontado; com número ímpar de batidas, a batida sem par é ignorada. O dia de hoje com batida aberta e os dias futuros não entram no saldo. Fins de semana, feriados e férias não têm carga. Ponto facultativo (Carnaval, Corpus Christi etc.): se não houve expediente, mude o Tipo do dia para Ponto facultativo (conta como o feriado: dia sem carga); quando o relatório do SRP já traz o dia assim, o Cartinhas marca sozinho. Abono (consulta, atestado etc.): digite as horas abonadas na coluna Abono (ex.: 4:00); elas cobrem o débito do dia. Os abonos do relatório do SRP já vêm preenchidos. Para corrigir um dia, edite as marcações; a marcação original do SRP fica anotada embaixo. Os dados ficam salvos só neste navegador.</p>
+  <p class="note aviso"><b>Ferramenta de apoio, não oficial.</b> O registro que vale é o do SRP. <span id="txtOnde1">Tudo roda no seu computador: nenhum dado é enviado para lugar nenhum.</span></p>
+  <p class="note">Regras, iguais às do SRP: dia útil = 8 h; o crédito do dia vai até 2 h, e o que passar é "crédito irregular", que não entra no saldo; no mês em que o relatório já traz a compensação lançada, o dia que o SRP deixou sem crédito (sem "Créd. CH" ou marcado como excedente não autorizado) não soma crédito; passando de 8 h no dia, o intervalo precisa ter 1 h, e o que faltar é descontado; com número ímpar de batidas, a batida sem par é ignorada. O dia de hoje com batida aberta e os dias futuros não entram no saldo. Fins de semana, feriados e férias não têm carga. Ponto facultativo (Carnaval, Corpus Christi etc.): se não houve expediente, mude o Tipo do dia para Ponto facultativo (conta como o feriado: dia sem carga); quando o relatório do SRP já traz o dia assim, o Cartinhas marca sozinho. Abono (consulta, atestado etc.): digite as horas abonadas na coluna Abono (ex.: 4:00); elas cobrem o débito do dia. Os abonos do relatório do SRP já vêm preenchidos. Para corrigir um dia, edite as marcações; a marcação original do SRP fica anotada embaixo. <span id="txtOnde2">Os dados ficam salvos só neste navegador.</span></p>
 </div></section>
 <section class="band ponto"><div class="wrap">
   <div class="plan">
@@ -351,7 +351,7 @@ window.pdfjsPronto.catch(()=>{});/* se falhar, a mensagem aparece quando o usuar
 
 <section class="band ponto" style="padding-top:0"><div class="wrap">
   <h3 id="importar" tabindex="-1">Importar o espelho do SRP</h3>
-  <ol class="passos"><li>No SRP, abra <b>Meu Espelho Ponto</b>, escolha o mês e gere o <b>Relatório Espelho de Ponto</b> em PDF.</li><li>Arraste o PDF para a caixa abaixo (ou clique nela e escolha o arquivo). Ele entra sozinho no mês certo.</li><li>Abaixo do painel de saldo, clique em <b>Usar o arquivo que já tenho</b> para conectar seu cartinhas-dados.json. Na primeira vez, use <b>Criar um arquivo novo</b> se você ainda não tem esse arquivo.</li></ol>
+  <ol class="passos"><li>No SRP, abra <b>Meu Espelho Ponto</b>, escolha o mês e gere o <b>Relatório Espelho de Ponto</b> em PDF.</li><li>Arraste o PDF para a caixa abaixo (ou clique nela e escolha o arquivo). Ele entra sozinho no mês certo.</li><li id="txtOnde3">Abaixo do painel de saldo, clique em <b>Usar o arquivo que já tenho</b> para conectar seu cartinhas-dados.json. Na primeira vez, use <b>Criar um arquivo novo</b> se você ainda não tem esse arquivo.</li></ol>
   <div class="imp">
     <label class="drop" id="drop">
       <b>Arraste aqui o PDF do Relatório Espelho de Ponto</b>
@@ -2873,7 +2873,7 @@ async function srvSincroniza(semMeus){if(!srv.eu||srv.sinc)return;if(srv.enviand
     if(srvPendente())depois=()=>srvAgenda(0);
   }finally{srv.sinc=false;if(depois)depois()}}
 function srvOfereceImportar(){
-  status('A sua conta no servidor ainda está vazia. Para trazer o que você já tem no Cartinhas do computador, escolha o arquivo de dados (cartinhas-dados.json, normalmente em Documentos). <button id="srvImp" type="button">Escolher o arquivo de dados</button> <button id="srvZero" type="button">Começar do zero</button>',true);
+  status('A sua conta no servidor ainda está vazia. Para trazer o que você já tem no Cartinhas do computador, escolha o arquivo de dados (cartinhas-dados.json, normalmente em Documentos). Se esta é a sua primeira vez no Cartinhas, clique em <b>Começar do zero</b> e depois importe o PDF do espelho do SRP. <button id="srvImp" type="button">Escolher o arquivo de dados</button> <button id="srvZero" type="button">Começar do zero</button>',true);
   $('srvImp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
     i.onchange=async()=>{const a=i.files&&i.files[0];if(a)srvLeImportacao(await a.text())};i.click()};
   $('srvZero').onclick=()=>{srv.base={months:{},ferias:null};srvSincroniza(true)}}
@@ -2940,7 +2940,12 @@ async function srvInicia(){
 if(NO_SERVIDOR){
   const mf=document.createElement('link');mf.rel='manifest';mf.href='/manifest.webmanifest';document.head.appendChild(mf);
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();srvInstEv=e;srvInstPinta()});
-  window.addEventListener('appinstalled',()=>{srvInstEv=null;srvInstPinta()});
+  window.addEventListener('appinstalled',()=>{srvInstEv=null;srvInstPinta();
+    status('Cartinhas instalado. Para o ícone ficar sempre na barra de tarefas: clique com o botão direito no ícone do Cartinhas, lá na barra, e escolha <b>Fixar na barra de tarefas</b>.',true)});
+  /* nesta versão os dados ficam na conta, no servidor: os textos da versão de arquivo não valem aqui */
+  $('txtOnde1').textContent='Os seus dados ficam guardados na sua conta, no servidor do Cartinhas.';
+  $('txtOnde2').textContent='Os dados ficam salvos na sua conta e aparecem também no celular.';
+  $('txtOnde3').textContent='Pronto: o mês fica guardado na sua conta e aparece também no celular.';
   let ult=0;const volta=()=>{if(document.hidden||!srv.eu||Date.now()-ult<3000)return;ult=Date.now();srvSincroniza()};
   window.addEventListener('focus',volta);document.addEventListener('visibilitychange',volta);
   window.addEventListener('online',()=>{if(srv.eu)srvAgenda(0)})}

@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['Ao criar a senha pelo link do e-mail, o Cartinhas já abre na sua conta. Antes voltava para a tela de entrada em branco.', 'No celular, a lista de dias agora vai do dia 1 ao último, como no computador. Antes vinha de trás para a frente.', 'No computador, os textos da tela passaram a dizer onde os dados ficam de verdade: na sua conta. E, depois de instalar, o Cartinhas explica como deixar o ícone fixo na barra de tarefas.'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['No computador, apareceu o botão "Instalar no computador" no alto da tela. Com ele o Cartinhas abre em janela própria, com ícone na barra de tarefas e atalho, como um programa.'],
   },
   {

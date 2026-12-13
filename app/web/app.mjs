@@ -244,8 +244,14 @@ $('formSenha').addEventListener('submit', async (e) => {
   const token = location.hash.slice(1);
   const r = await api('POST', '/api/senha-nova', { token, senha: $('senha1').value });
   if (!r.ok) return avisa('avisoSenha', esc(recado(r)), 'ruim');
+  /* Senha salva: já entra com ela, para a pessoa não ter de digitar tudo de novo numa tela de entrada vazia.
+     A página recarrega no endereço principal, que no computador leva ao Cartinhas completo. */
+  const mat = r.dado && r.dado.matricula;
+  const e2 = !DIRETO && mat ? await api('POST', '/api/entrar', { matricula: mat, senha: $('senha1').value }) : null;
+  $('senha1').value = $('senha2').value = '';
+  if (e2 && e2.ok) { avisa('avisoSenha', 'Senha salva. Abrindo o Cartinhas…', 'bom'); location.replace(BASE + '/'); return; }
   avisa('avisoSenha', 'Senha salva. Pode entrar com a sua matrícula e essa senha.', 'bom');
-  setTimeout(() => { history.pushState({}, '', BASE + '/'); location.hash = ''; rota(); }, 1200);
+  setTimeout(() => { history.pushState({}, '', BASE + '/'); location.hash = ''; rota(); if (mat) $('mat').value = mat; }, 1200);
 });
 
 /* ---------- usuarios (administrador) ---------- */
@@ -428,7 +434,7 @@ function pintaSaldo(T) {
 
 function pintaDias() {
   const h = R.hoje();
-  const ordem = [...dias].sort((a, b) => (a.d < b.d ? 1 : -1));   // o mais recente primeiro, no celular
+  const ordem = [...dias].sort((a, b) => (a.d < b.d ? -1 : 1));   // do dia 1 ao último, como no computador
   $('dias').innerHTML = ordem.map((x) => {
     const r = R.calcDay(x);
     const vale = r.fora ? '' : r.cred ? `+${R.hm(r.cred)}` : r.deb ? `−${R.hm(r.deb)}` : r.extra ? `extra ${R.hm(r.extra)}` : '0:00';
