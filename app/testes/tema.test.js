@@ -21,7 +21,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'tema.js'),
 const toca = (t) => clique({ target: { closest: () => ({ getAttribute: () => t }) } });
 
 assert.strictEqual(atributo, 'escuro');
-assert.strictEqual(meta.content, '#6e6232');
+assert.strictEqual(meta.content, '#0f2a4a');
 toca('claro');
 assert.strictEqual(atributo, 'claro');
 assert.strictEqual(guardado['cartinhas.app.tema'], 'claro');

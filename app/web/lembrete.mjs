@@ -97,14 +97,13 @@ function pinta(d) {
   ul.textContent = '';
   for (const l of d.lembretes) {
     const li = document.createElement('li');
-    li.className = 'linha';
     const t = document.createElement('span');
     t.textContent = `Aviso às ${hm(l.quando)} · `;
     const f = document.createElement('b');
     f.dataset.falta = l.id;
     t.append(f);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'leve'; b.textContent = 'Cancelar';
+    b.type = 'button'; b.textContent = 'Cancelar'; b.setAttribute('aria-label', `Cancelar o aviso das ${hm(l.quando)}`);
     b.addEventListener('click', async () => {
       const r = await api('DELETE', 'api/lembretes/' + l.id);
       if (r.ok) { pinta(r.dado); diz('Lembrete cancelado.'); } else { diz(r.dado.recado || 'Sem conexão agora.'); atualizaLembrete(); }
@@ -136,28 +135,39 @@ async function marca(pedido) {
 
 function monta() {
   montado = true;
-  for (const b of document.querySelectorAll('#lembAtalhos button')) {
-    b.addEventListener('click', () => marca({ emMin: Number(b.dataset.min) }));
-  }
-  /* "Daqui a tantas horas e tantos minutos": é tempo a contar de agora, e não hora do relógio.
-     Enquanto a pessoa digita, a tela diz em que horário isso cai, para não haver engano. */
+  /* Escolhe 1 h, 6 h ou "Outro" (horas e minutos a contar de agora, e não hora do relógio);
+     o botão largo diz em que horário o aviso vai tocar, para não haver engano. */
+  let escolha = 60;
   const minutos = () => {
+    if (escolha !== 'outro') return escolha;
     const h = Number($('lembH').value || 0), m = Number($('lembM').value || 0);
     if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0 || h > 24 || m > 59) return NaN;
     return h * 60 + m;
   };
-  const previa = () => {
+  const rotulo = () => {
     const n = minutos();
-    $('lembPrevia').textContent = !n ? '' : n > 24 * 60 || Number.isNaN(n) ? 'O lembrete vale para as próximas 24 horas.' : `O aviso toca às ${hm(Date.now() + n * 60000)}.`;
+    $('lembMarca').textContent = n > 0 && n <= 24 * 60 ? `Marcar · toca às ${hm(Date.now() + n * 60000)}` : 'Marcar';
   };
-  $('lembH').addEventListener('input', previa);
-  $('lembM').addEventListener('input', previa);
+  for (const b of document.querySelectorAll('#lembAtalhos button')) {
+    b.addEventListener('click', () => {
+      escolha = b.dataset.min === 'outro' ? 'outro' : Number(b.dataset.min);
+      for (const x of document.querySelectorAll('#lembAtalhos button')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      $('lembOutro').hidden = escolha !== 'outro';
+      if (escolha === 'outro') $('lembM').focus();
+      diz(''); rotulo();
+    });
+  }
+  $('lembH').addEventListener('input', rotulo);
+  $('lembM').addEventListener('input', rotulo);
+  $('lembrete').addEventListener('toggle', rotulo);
+  setInterval(rotulo, 15000);                        // o horário do botão acompanha o relógio
+  rotulo();
   $('lembMarca').addEventListener('click', () => {
     const n = minutos();
     if (!n || Number.isNaN(n)) { diz('Digite daqui a quanto tempo quer o aviso: horas, minutos, ou os dois.'); return; }
     if (n > 24 * 60) { diz('O lembrete vale para as próximas 24 horas.'); return; }
     marca({ emMin: n });
-    $('lembH').value = ''; $('lembM').value = ''; previa();
+    $('lembH').value = ''; $('lembM').value = ''; rotulo();
   });
   $('lembAtiva').addEventListener('click', async () => { diz(''); if (await ativa()) { diz('Avisos ligados neste aparelho.'); atualizaLembrete(); } });
 }

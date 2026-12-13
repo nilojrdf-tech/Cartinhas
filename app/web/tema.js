@@ -2,7 +2,7 @@
    aqui só se escolhe o color-scheme. Roda no <head>, antes de desenhar, para a tela não piscar. */
 (function () {
   var CHAVE = 'cartinhas.app.tema';
-  var TOPO = { claro: '#ffcc00', escuro: '#6e6232' };   // o mesmo --top do CSS
+  var TOPO = { claro: '#ffcc00', escuro: '#0f2a4a' };   // o mesmo --top do CSS
   var tema = 'auto';
   try { tema = localStorage.getItem(CHAVE) || 'auto'; } catch (e) {}
 

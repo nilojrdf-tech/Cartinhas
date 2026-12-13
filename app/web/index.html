@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffcc00" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#6e6232" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0f2a4a" media="(prefers-color-scheme: dark)">
 <script src="tema.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,12 +22,12 @@
    saldo e calculo do dia primeiro, o mes em cartoes em vez de tabela. */
 :root{
   color-scheme:light dark;
-  --y:#ffcc00;--bb:#003e6b;
-  --bg:light-dark(#ffffff,#0f1a24);--ink:light-dark(#10202e,#e8eef3);
-  --mut:light-dark(#5a6b78,#9fb0bd);--line:light-dark(#dde3e8,#25384a);
-  --card:light-dark(#f4f7f9,#152434);--top:light-dark(#ffcc00,#6e6232);
-  --topink:light-dark(#10202e,#efe9cf);--b:light-dark(#003e6b,#5fb0e8);
-  --pos:light-dark(#0a7a3d,#4cd18a);--neg:light-dark(#c4161c,#ff6b6b);
+  --y:#ffcc00;--bb:light-dark(#003e6b,#2b72c2);
+  --bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#10202e,#e6ecf5);
+  --mut:light-dark(#5a6b78,#a9bdd6);--line:light-dark(#dde3e8,#223450);
+  --card:light-dark(#f4f7f9,#111b2e);--top:light-dark(#ffcc00,#0f2a4a);
+  --topink:light-dark(#10202e,#ffffff);--b:light-dark(#003e6b,#8cc0f5);
+  --pos:light-dark(#0a7a3d,#4fd69a);--neg:light-dark(#c4161c,#ff8f9c);
   --crt:light-dark(#0a5c2e,#9fd6b4);--dbt:light-dark(#9b1318,#f0b1b2);
   --crh:light-dark(#d6eedd,#22372b);--dbh:light-dark(#f7d6d6,#3d2426);
   --fs:light-dark(#eef6e0,#243021);--fe:light-dark(#e6f3f7,#1e323a);--fr:light-dark(#fbeef4,#33262c);
@@ -58,8 +58,9 @@ h3{font:600 16px var(--sans);margin:0 0 8px}
 p{margin:0 0 10px}
 .mut{color:var(--mut);font-size:14px}
 .cartao{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.saldo{background:var(--bb);color:#fff;border-radius:14px;padding:18px;text-align:center;transition:background .3s}
-.saldo.deve{background:light-dark(#b3141a,#7a2c2f)}
+.saldo{background:light-dark(#003e6b,#10233d);color:light-dark(#fff,#dbe8fb);border:1px solid light-dark(transparent,#2a4a75);border-radius:14px;padding:18px;text-align:center;transition:background .3s}
+.saldo.deve{background:light-dark(#b3141a,#3a1620);border-color:light-dark(transparent,#7a2f3f);color:light-dark(#fff,#ffd9de)}
+.saldo.deve .big{color:light-dark(#fff,#ff8f9c)}
 .saldo small{display:block;font-size:14px;opacity:.85}
 .saldo .big{font:800 clamp(44px,15vw,64px)/1 var(--sans);margin:8px 0 4px;white-space:nowrap}
 .saldo .verd{font-weight:600;font-size:16px}
@@ -84,6 +85,16 @@ button[disabled]{opacity:.55;cursor:default}
 .lembFixo>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;position:sticky;top:0;background:var(--card);
   list-style:none;text-align:center;display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;justify-content:center}
 .lembFixo>summary::-webkit-details-marker{display:none}
+.lembOp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lembOp button[aria-pressed=true]{border-color:var(--b);color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
+.lembOutro{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}
+.lembOutro[hidden]{display:none}
+.lembOutro input{width:4.6em;text-align:center}
+.lembMarca{width:100%;margin-top:12px}
+.lembLista{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.lembLista:empty{display:none}
+.lembLista li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 4px 0 12px}
+.lembLista li button{min-height:44px;border:0;background:transparent;color:var(--mut);text-decoration:underline;padding:0 10px;font-weight:500}
 .lembFixo[open]>summary::after{content:"Fechar";font-weight:400;font-size:.85em;margin-left:auto;text-decoration:underline}
 .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -279,21 +290,20 @@ button[disabled]{opacity:.55;cursor:default}
   </div>
   <details class="cartao lembFixo" id="lembrete" hidden>
     <summary><span aria-hidden="true">⏰ </span>Lembrete para bater o ponto<span class="mut" id="lembResumo" style="font-weight:400"></span></summary>
-    <p class="mut" style="margin-top:12px">Me avise daqui a:</p>
-    <div class="linha" id="lembAtalhos">
-      <button class="leve" type="button" data-min="60">1 h</button>
-      <button class="leve" type="button" data-min="360">6 h</button>
+    <p class="mut" style="margin:12px 0 6px">Me avise daqui a</p>
+    <div class="lembOp" id="lembAtalhos" role="group" aria-label="Daqui a quanto tempo">
+      <button class="leve" type="button" data-min="60" aria-pressed="true">1 h</button>
+      <button class="leve" type="button" data-min="360" aria-pressed="false">6 h</button>
+      <button class="leve" type="button" data-min="outro" aria-pressed="false">Outro</button>
     </div>
-    <div class="linha">
-      <span>Ou daqui a</span>
-      <input id="lembH" type="number" inputmode="numeric" min="0" max="23" placeholder="0" aria-label="Horas" style="width:4.2em">
+    <div class="lembOutro" id="lembOutro" hidden>
+      <input id="lembH" type="number" inputmode="numeric" min="0" max="23" placeholder="0" aria-label="Horas">
       <span>h</span>
-      <input id="lembM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="Minutos" style="width:4.2em">
+      <input id="lembM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="Minutos">
       <span>min</span>
-      <button class="leve" type="button" id="lembMarca">Marcar</button>
     </div>
-    <p class="mut" id="lembPrevia" role="status"></p>
-    <ul id="lembLista" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
+    <button class="pri lembMarca" type="button" id="lembMarca">Marcar</button>
+    <ul class="lembLista" id="lembLista"></ul>
     <p id="lembAviso" role="status"></p>
     <p class="mut">Na hora, o aviso toca e repete a cada minuto, até você responder: toque em "Já bati" ou "Adiar", ou abra o Cartinhas. Sem resposta, ele para sozinho depois de 1 hora.</p>
     <details>

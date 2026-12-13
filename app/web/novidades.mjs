@@ -7,6 +7,13 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: [
+      'Cores novas no tema escuro: azul-marinho no lugar do verde-oliva, com o saldo mais fácil de ler. O tema claro não mudou.',
+      'O painel do lembrete ficou mais simples: escolha 1 h, 6 h ou "Outro", e o botão largo já diz em que horário o aviso vai tocar.',
+    ],
+  },
+  {
+    data: '2026-12-12',
     itens: ['O lembrete agora toca a cada minuto até você responder ("Já bati", "Adiar" ou abrir o Cartinhas), e não mais só 5 vezes. Sem resposta, ele para sozinho depois de 1 hora.'],
   },
   {
