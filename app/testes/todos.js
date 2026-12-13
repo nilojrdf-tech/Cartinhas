@@ -28,6 +28,10 @@ const SUITES = [
   { nome: 'Busca com janela de férias', cwd: APP, arquivo: 'testes/ferias-janela.test.js' },
   { nome: 'Busca com preferências na tela de férias', cwd: APP, arquivo: 'testes/ferias-janela-tela.test.js' },
   { nome: 'Serviço de férias (contrato ferias/1)', cwd: APP, arquivo: 'testes/ferias-servico.test.js' },
+  { nome: 'WebSocket do servidor (núcleo)', cwd: APP, arquivo: 'testes/ws.test.js' },
+  { nome: 'Assistente de férias (texto, áudio mudo)', cwd: APP, arquivo: 'testes/assistente.test.js' },
+  { nome: 'Tela do assistente de férias', cwd: APP, arquivo: 'testes/assistente-tela.test.js' },
+  { nome: 'Globo igual ao do Atlas', cwd: APP, arquivo: 'testes/globo.test.js' },
 ];
 
 let totais = 0, falhas = 0, suitesRuins = 0;

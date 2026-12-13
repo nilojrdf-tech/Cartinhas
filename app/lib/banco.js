@@ -112,6 +112,30 @@ CREATE TABLE IF NOT EXISTS registro (
   o_que  TEXT NOT NULL,
   detalhe TEXT
 );
+/* Assistente de ferias (fase 4): consentimento por conta, uso por dia e reservas de gasto. A conversa
+   nunca e guardada; propostas e sessoes ficam so na memoria. */
+CREATE TABLE IF NOT EXISTS assistente_consentimento (
+  conta_id   INTEGER PRIMARY KEY,
+  versao     INTEGER NOT NULL,        -- versao do aviso aceito
+  texto      INTEGER NOT NULL,        -- 0 ou 1
+  voz        INTEGER NOT NULL,        -- 0 ou 1
+  aceito_em  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assistente_uso (
+  conta_id         INTEGER NOT NULL,
+  dia              TEXT NOT NULL,     -- AAAA-MM-DD
+  turnos           INTEGER NOT NULL DEFAULT 0,
+  segundos         INTEGER NOT NULL DEFAULT 0,
+  custo_micro_usd  INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (conta_id, dia)
+);
+CREATE TABLE IF NOT EXISTS assistente_reservas (
+  id                   INTEGER PRIMARY KEY,
+  conta_id             INTEGER NOT NULL,
+  aberta_em            INTEGER NOT NULL,
+  reservado_micro_usd  INTEGER NOT NULL,
+  fechado_micro_usd    INTEGER          -- nulo = aberta ou orfa (conta como o reservado)
+);
 `;
 
 function abre(arquivo) {

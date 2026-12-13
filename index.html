@@ -2994,6 +2994,11 @@ function srvConta(){let c=$('srvConta');if(!c){c=document.createElement('div');c
 /* Procurar atualização: a página guarda a versão com que abriu e compara com a do servidor. O que foi digitado
    já está guardado neste navegador e na conta, então recarregar não perde nada. */
 let srvVer=null;
+/* Assistente de férias (só na cópia do servidor): a ponte que ele usa e o carregamento. O módulo só aparece se o
+   servidor disser que o assistente está ligado. Ele nunca grava nada: marcar um período é um toque da pessoa. */
+window.cartinhasFerias={ativo:()=>!!modoFerias,
+  marca:ps=>{fAba='planejar';for(const q of ps)if(!fMarca(q.ini,q.fim))return false;return true}};
+if(NO_SERVIDOR)import('/assistente.mjs').then(m=>m.criaAssistente({ponte:window.cartinhasFerias}).inicia()).catch(()=>{});
 /* aberto num celular (pelo botão Férias da tela de celular): a aba Ponto volta à tela de celular, feita para a tela pequena */
 const SRV_NO_CELULAR=typeof matchMedia==='function'&&matchMedia('(hover: none), (pointer: coarse)').matches;
 if(NO_SERVIDOR&&SRV_NO_CELULAR)$('btnPonto').addEventListener('click',e=>{e.stopImmediatePropagation();location.href='/'},true);

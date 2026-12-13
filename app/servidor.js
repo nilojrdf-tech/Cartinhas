@@ -14,6 +14,8 @@ const ponto = require('./lib/ponto');
 const correio = require('./lib/correio');
 const lembretes = require('./lib/lembretes');
 const feriasServico = require('./lib/ferias-servico');
+const assistenteCusto = require('./lib/assistente-custo');
+const { criaAssistente } = require('./lib/assistente');
 const empurra = require('./lib/empurra');
 
 const { Recusa } = contas;
@@ -84,10 +86,18 @@ function cria(op = {}) {
     endereco: (op.endereco || process.env.CARTINHAS_ENDERECO || '').replace(/\/+$/, ''),
     adminMatricula: op.adminMatricula || process.env.CARTINHAS_ADMIN_MATRICULA || '',
     adminEmail: op.adminEmail || process.env.CARTINHAS_ADMIN_EMAIL || '',
+    /* assistente de ferias: desligado ate CARTINHAS_IA_LIGADA=1 e a chave estar em /etc/cartinhas.env */
+    iaLigada: op.iaLigada != null ? !!op.iaLigada : process.env.CARTINHAS_IA_LIGADA === '1',
+    iaChave: op.iaChave || process.env.CARTINHAS_IA_CHAVE || '',
+    iaModelo: op.iaModelo || process.env.CARTINHAS_IA_MODELO || 'gemini-3.8-live',
+    iaVoz: op.iaVoz || process.env.CARTINHAS_IA_VOZ || 'Charon',
+    iaOrcamentoUsd: op.iaOrcamentoUsd != null ? op.iaOrcamentoUsd : Number(process.env.CARTINHAS_IA_ORCAMENTO_USD || 5),
+    iaEndereco: op.iaEndereco || '',
   };
   const arquivo = cfg.arquivo || path.join(cfg.dados, 'cartinhas.sqlite');
   const db = banco.abre(arquivo);
-  const feriasSrv = feriasServico.criaServico({ db });
+  const feriasSrv = feriasServico.criaServico({ db, ...(op.agoraFerias ? { agora: op.agoraFerias } : {}) });
+  const assistente = criaAssistente({ db, cfg, ferias: feriasSrv });
 
   const correioCfg = op.correio || {
     modo: process.env.CARTINHAS_EMAIL_MODO || 'arquivo',
@@ -196,7 +206,7 @@ function cria(op = {}) {
       cab['cache-control'] = 'no-cache';
       cab['content-security-policy'] =
         "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; " +
-        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; " +
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' " + (cfg.endereco || 'http://' + (/^[A-Za-z0-9.:\[\]-]{1,100}$/.test(req.headers.host || '') ? req.headers.host : 'localhost')).replace(/^http/, 'ws') + "; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
     } else {
       cab['cache-control'] = 'public, max-age=300';
@@ -235,6 +245,7 @@ function cria(op = {}) {
 
     if (p === '/api/sair' && m === 'POST') {
       exigeCabecalho(req);
+      { const c = quem(req); if (c) assistente.fechaConta(c.id, 'saiu'); }
       contas.sai(db, biscoitos(req).cs);
       tiraSessao(res);
       return responde(res, 200, { entrou: false });
@@ -389,6 +400,37 @@ function cria(op = {}) {
       return responde(res, 200, await feriasSrv.executa(eu, mm[1], b));
     }
 
+    /* ----- assistente de ferias: estado, consentimento e bilhete do WebSocket ----- */
+
+    if (p === '/api/assistente' && GET) {
+      const eu = exigeConta(req);
+      return responde(res, 200, assistente.estado(eu.id));
+    }
+    if (p === '/api/assistente/consentimento' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const b = await corpoJson(req, 1024);
+      const r = assistenteCusto.aceita(db, eu.id, { versao: b.versao, texto: b.texto === true, voz: b.voz === true });
+      if (r.erro) throw new Recusa(r.erro, r.recado, 400);
+      return responde(res, 200, assistente.estado(eu.id));
+    }
+    if (p === '/api/assistente/consentimento' && m === 'DELETE') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      assistenteCusto.revoga(db, eu.id);
+      assistente.fechaConta(eu.id, 'revogou');
+      return responde(res, 200, assistente.estado(eu.id));
+    }
+    if (p === '/api/assistente/bilhete' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      if (!assistente.ligado()) throw new Recusa('desligado', 'O assistente está desligado.', 404);
+      if (!assistenteCusto.consentimento(db, eu.id)) throw new Recusa('sem_consentimento', 'Aceite o aviso do assistente antes de conversar.', 403);
+      const bilhete = assistente.bilhete(eu);
+      if (!bilhete) throw new Recusa('ocupado', 'Muitos pedidos agora. Tente de novo.', 503);
+      return responde(res, 200, { bilhete });
+    }
+
     /* ----- lembrete para bater o ponto ----- */
 
     if (p === '/api/lembretes' && GET) {
@@ -458,6 +500,14 @@ function cria(op = {}) {
     });
   });
 
+  servidor.on('upgrade', (req, socket, cabeca) => {
+    let url;
+    try { url = new URL(req.url, 'http://x'); } catch (_) { socket.destroy(); return; }
+    if (url.pathname !== '/api/assistente/ao-vivo') { socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); return; }
+    const origem = cfg.endereco || `http://${req.headers.host}`;
+    assistente.upgrade(req, socket, cabeca, quem(req), url.searchParams.get('b'), [origem]);
+  });
+
   servidor.headersTimeout = 20000;
   servidor.requestTimeout = 60000;
 
@@ -485,10 +535,10 @@ function cria(op = {}) {
   limpeza.unref();
 
   return {
-    servidor, db, cfg, postal, passaLembretes,
+    servidor, db, cfg, postal, passaLembretes, assistente,
     endereco: base,
     escuta: () => new Promise((ok) => servidor.listen(cfg.porta, () => ok(servidor.address().port))),
-    fecha: () => new Promise((ok) => { feriasSrv.fecha(); clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
+    fecha: () => new Promise((ok) => { assistente.fechaTudo(); feriasSrv.fecha(); clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
   };
 }
 
