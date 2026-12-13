@@ -19,9 +19,11 @@ if (DIRETO) document.documentElement.classList.add('direto');   // sem e-mail: v
    esta tela é a do celular. Vale para tela larga com mouse; celular e tablet ficam aqui. Quem quiser
    esta tela no computador abre /?celular. Os atalhos do ícone (?atalho=) e as outras rotas
    (/usuarios, /senha-nova, /convite) não mudam. Só no servidor próprio: nas Pages não há /computador. */
-const NO_COMPUTADOR = !DIRETO && ROTA() === '/' && !/[?&](celular|atalho)\b/.test(location.search) &&
+const EH_COMPUTADOR = !DIRETO && !/[?&](celular|atalho)\b/.test(location.search) &&
   typeof matchMedia === 'function' && matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
+const NO_COMPUTADOR = EH_COMPUTADOR && ROTA() === '/';
 if (NO_COMPUTADOR) location.replace(BASE + '/computador');
+if (!DIRETO) { const l = document.querySelector('label[for=convMat]'); if (l) l.textContent = 'Matrícula (opcional)'; }
 
 /* ---------- atalhos ---------- */
 
@@ -206,8 +208,14 @@ $('btnSair').addEventListener('click', async () => {
   paraEntrar();
 });
 
+/* Férias: a programação de férias fica no Cartinhas completo, que abre direto nessa área. Só no servidor próprio. */
+$('areas').hidden = DIRETO;
+$('btnFerias').addEventListener('click', () => { location.href = BASE + '/computador?ferias#ferias'; });
 $('btnUsuarios').addEventListener('click', () => { history.pushState({}, '', BASE + '/usuarios'); rota(); });
-$('btnVoltaApp').addEventListener('click', () => { history.pushState({}, '', BASE + '/'); rota(); });
+$('btnVoltaApp').addEventListener('click', () => {
+  if (EH_COMPUTADOR) { location.href = BASE + '/computador'; return; }   // no computador, volta ao Cartinhas completo
+  history.pushState({}, '', BASE + '/'); rota();
+});
 
 /* ---------- convite ---------- */
 
@@ -242,7 +250,9 @@ $('formSenha').addEventListener('submit', async (e) => {
   avisa('avisoSenha', '');
   if ($('senha1').value !== $('senha2').value) return avisa('avisoSenha', 'As duas senhas estão diferentes.', 'ruim');
   const token = location.hash.slice(1);
-  const r = await api('POST', '/api/senha-nova', { token, senha: $('senha1').value });
+  const pede = !$('caixaMatSenha').hidden, matDig = $('matSenha').value.trim();
+  if (pede && !/^[0-9]{8}$/.test(matDig)) return avisa('avisoSenha', 'Informe a sua matrícula, com oito algarismos.', 'ruim');
+  const r = await api('POST', '/api/senha-nova', { token, senha: $('senha1').value, matricula: pede ? matDig : undefined });
   if (!r.ok) return avisa('avisoSenha', esc(recado(r)), 'ruim');
   /* Senha salva: já entra com ela, para a pessoa não ter de digitar tudo de novo numa tela de entrada vazia.
      A página recarrega no endereço principal, que no computador leva ao Cartinhas completo. */
@@ -259,11 +269,22 @@ $('formSenha').addEventListener('submit', async (e) => {
 $('formConvidar').addEventListener('submit', async (e) => {
   e.preventDefault();
   avisa('avisoConvidar', '');
-  const r = await api('POST', '/api/convites', { matricula: $('convMat').value.trim(), email: DIRETO ? undefined : $('convEmail').value.trim() });
+  const cMat = $('convMat').value.trim(), cEmail = $('convEmail').value.trim();
+  if (DIRETO ? !/^[0-9]{8}$/.test(cMat) : (!cEmail || (cMat && !/^[0-9]{8}$/.test(cMat)))) {
+    return avisa('avisoConvidar', DIRETO ? 'Informe a matrícula, com oito algarismos.'
+      : 'Informe o e-mail da pessoa. A matrícula é opcional; se for digitada, precisa ter oito algarismos.', 'ruim');
+  }
+  const r = await api('POST', '/api/convites', { matricula: cMat || undefined, email: DIRETO ? undefined : cEmail });
   if (!r.ok) return avisa('avisoConvidar', esc(recado(r)), 'ruim');
   $('convMat').value = ''; $('convEmail').value = '';
+  if (r.dado.enviado) {
+    avisa('avisoConvidar', `Convite enviado para <b>${esc(r.dado.email)}</b>. A pessoa abre o e-mail, toca no link, informa a matrícula e cria a senha. O convite vale 48 horas.`, 'bom');
+    await carregaUsuarios();
+    return;
+  }
   avisa('avisoConvidar',
-    `Convite criado para ${esc(r.dado.matricula)}. Agora é só mandar para a pessoa:` +
+    (!r.dado.matricula ? 'Não consegui enviar o e-mail agora. ' : '') +
+    `Convite criado para ${esc(r.dado.matricula || r.dado.email)}. Agora é só mandar para a pessoa:` +
     `<div class="linha" style="margin-top:8px">` +
     `<a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a>` +
     `<button type="button" class="leve" id="btnCopia">Copiar link</button></div>` +
@@ -286,9 +307,9 @@ async function carregaUsuarios() {
   const conv = c.dado.convites || [];
   $('listaConvites').innerHTML = conv.length ? conv.map((x) => `
     <div class="dia">
-      <div class="cab"><span class="data">${esc(x.matricula)}</span>
+      <div class="cab"><span class="data">${esc(x.matricula || 'sem matrícula')}</span>
         <span class="sem">${esc(x.email)}</span></div>
-      <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : x.estado === 'confirmando' ? 'e-mail de confirmação enviado' : 'esperando a matrícula'} ·
+      <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : !x.matricula ? 'convite enviado por e-mail' : x.estado === 'confirmando' ? 'e-mail de confirmação enviado' : 'esperando a matrícula'} ·
         vale até ${esc(new Date(x.expira_em).toLocaleString('pt-BR'))}</div>
       <div class="linha" style="margin-top:8px">
         <button type="button" class="leve" data-ren="${x.id}">Renovar</button>
@@ -298,7 +319,9 @@ async function carregaUsuarios() {
   for (const b of $('listaConvites').querySelectorAll('[data-ren]')) {
     b.onclick = async () => {
       const r = await api('POST', `/api/convites/${b.dataset.ren}/renovar`);
-      if (r.ok) {
+      if (r.ok && r.dado.enviado) {
+        avisa('avisoConvidar', 'Convite renovado e enviado de novo por e-mail. O link anterior deixou de valer.', 'bom');
+      } else if (r.ok) {
         avisa('avisoConvidar', `Convite renovado. O link anterior, e o e-mail que já tinha sido enviado, deixaram de valer.` +
           `<div class="linha" style="margin-top:8px"><a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a></div>`, 'bom');
       } else avisa('avisoConvidar', esc(recado(r)), 'ruim');
@@ -723,10 +746,13 @@ async function rota() {
       return;
     }
     $('tituloSenha').textContent = r.dado.tipo === 'convite' ? 'Criar a sua senha' : 'Escolher uma senha nova';
-    $('recadoSenha').textContent = r.dado.tipo === 'convite'
+    $('caixaMatSenha').hidden = !r.dado.pedeMatricula;
+    $('recadoSenha').textContent = r.dado.pedeMatricula
+      ? 'Informe a sua matrícula dos Correios e escolha a senha que você vai usar no Cartinhas.'
+      : r.dado.tipo === 'convite'
       ? `Conta da matrícula ${r.dado.matricula}. Escolha a senha que você vai usar no Cartinhas.`
       : `Conta da matrícula ${r.dado.matricula}. Ao salvar, as sessões abertas em outros aparelhos pedem login de novo.`;
-    $('matSenha').value = r.dado.matricula;
+    $('matSenha').value = r.dado.matricula || '';
     mostra('telaSenha');
     return;
   }
@@ -823,6 +849,16 @@ async function conferiVersao() {
   } catch (_) { /* sem sinal: confere na próxima */ }
 }
 setInterval(conferiVersao, 5 * 60 * 1000);
+/* Procurar atualização na hora, sem esperar os 5 minutos. */
+$('btnProcura').addEventListener('click', async () => {
+  $('avisoProcura').textContent = 'Procurando…';
+  try {
+    const r = await fetch('versao.json', { cache: 'no-store' });
+    const { versao } = await r.json();
+    if (versao && versao !== VERSAO_APP) { $('avisoProcura').textContent = 'Há uma versão nova: toque em Atualizar, no alto.'; $('novaVersao').hidden = false; }
+    else $('avisoProcura').textContent = 'Você já está na versão mais recente.';
+  } catch (_) { $('avisoProcura').textContent = 'Sem conexão agora. Tente de novo daqui a pouco.'; }
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferiVersao(); });
 conferiVersao();
 

@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['No celular, voltou o acesso às Férias: o botão "Férias", no alto da tela, abre a programação de férias.', 'Para convidar alguém agora basta o e-mail: a pessoa recebe o convite por e-mail, informa a própria matrícula e cria a senha.', 'No computador, o administrador tem o botão "Usuários e convites" no alto da tela.', 'Novo botão "Procurar atualização", no celular (no fim da tela) e no computador (no alto).'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['O e-mail do convite agora explica como instalar o Cartinhas no celular e no computador, logo depois de criar a senha.'],
   },
   {

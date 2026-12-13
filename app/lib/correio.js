@@ -168,7 +168,7 @@ const textos = {
 `Voce foi convidado para o Cartinhas, a ferramenta de apoio que mostra o seu banco de horas
 a partir do Relatorio Espelho de Ponto do SRP.
 
-Para criar a sua senha, abra este link:
+Para criar a sua senha, abra este link (tenha em maos a sua matricula dos Correios):
 
 ${endereco}/senha-nova#${token}
 

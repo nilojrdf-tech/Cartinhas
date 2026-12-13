@@ -116,29 +116,42 @@ function criaAdmin(db, matricula, email) {
 
 function convida(db, quem, matricula, email) {
   if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador pode convidar.', 403);
-  if (!matriculaOk(matricula)) throw new Recusa('matricula', 'A matricula precisa ter exatamente oito algarismos.');
+  /* Convite so com o e-mail: a matricula fica em branco e a propria pessoa informa ao criar a senha.
+     O link ja vai pelo e-mail (quem abre prova que o e-mail e dela), sem a etapa do WhatsApp. */
+  const semMat = matricula === undefined;   // so vale nao mandar o campo: "" e null continuam recusados
+  if (!semMat && !matriculaOk(matricula)) throw new Recusa('matricula', 'A matricula precisa ter exatamente oito algarismos.');
   if (!emailOk(email)) throw new Recusa('email', 'Informe o e-mail individual de quem vai receber o convite.');
+  if (semMat) matricula = '';
 
   return emTransacao(db, () => {
     varreVencidos(db);
-    const conta = db.prepare('SELECT id, ativa FROM contas WHERE matricula = ?').get(matricula);
-    if (conta && conta.ativa) throw new Recusa('ja_tem_conta', 'Essa matricula ja tem conta ativa.');
-    const aberto = db.prepare(
-      `SELECT id FROM convites WHERE matricula = ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
-    ).get(matricula, agora());
-    if (aberto) throw new Recusa('ja_convidado', 'Ja existe um convite valido para essa matricula. Cancele ou renove o que esta pendente.');
+    if (semMat) {
+      const aberto = db.prepare(
+        `SELECT id FROM convites WHERE matricula = '' AND lower(email) = lower(?) AND estado IN ('pendente','confirmando') AND expira_em > ?`
+      ).get(email.trim(), agora());
+      if (aberto) throw new Recusa('ja_convidado', 'Ja existe um convite valido para esse e-mail. Cancele ou renove o que esta pendente.');
+    } else {
+      const conta = db.prepare('SELECT id, ativa FROM contas WHERE matricula = ?').get(matricula);
+      if (conta && conta.ativa) throw new Recusa('ja_tem_conta', 'Essa matricula ja tem conta ativa.');
+      const aberto = db.prepare(
+        `SELECT id FROM convites WHERE matricula = ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
+      ).get(matricula, agora());
+      if (aberto) throw new Recusa('ja_convidado', 'Ja existe um convite valido para essa matricula. Cancele ou renove o que esta pendente.');
+    }
 
     const v = contaVagas(db);
     if (v.livres <= 0) throw new Recusa('sem_vaga', `As ${VAGAS} vagas estao ocupadas entre contas ativas e convites validos.`);
 
     const token = geraToken();
+    const tokenMail = semMat ? geraToken() : null;
     const t = agora();
     const info = db.prepare(
-      `INSERT INTO convites (matricula, email, conv_hash, estado, criado_em, expira_em)
-       VALUES (?,?,?,'pendente',?,?)`
-    ).run(matricula, email.trim(), hashToken(token), t, t + CONVITE_VALE);
-    anota(db, quem.id, 'convite.criado', matricula);
-    return { id: Number(info.lastInsertRowid), matricula, email: email.trim(), token, expira_em: t + CONVITE_VALE };
+      `INSERT INTO convites (matricula, email, conv_hash, mail_hash, estado, criado_em, expira_em, confirmado_em)
+       VALUES (?,?,?,?,?,?,?,?)`
+    ).run(matricula, email.trim(), hashToken(token), tokenMail ? hashToken(tokenMail) : null,
+      semMat ? 'confirmando' : 'pendente', t, t + CONVITE_VALE, semMat ? t : null);
+    anota(db, quem.id, 'convite.criado', matricula || email.trim());
+    return { id: Number(info.lastInsertRowid), matricula, email: email.trim(), token, tokenMail, expira_em: t + CONVITE_VALE };
   });
 }
 
@@ -152,22 +165,28 @@ function renova(db, quem, id) {
     if (c.estado === 'usado') throw new Recusa('usado', 'Esse convite ja foi usado.');
     // Convite cancelado ou vencido nao segura vaga: renovar volta a pedir uma, e nao pode
     // deixar dois convites validos para a mesma matricula.
-    const outro = db.prepare(
-      `SELECT id FROM convites WHERE matricula = ? AND id <> ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
-    ).get(c.matricula, id, agora());
-    if (outro) throw new Recusa('ja_convidado', 'Ja existe outro convite valido para essa matricula.');
+    const outro = c.matricula
+      ? db.prepare(
+        `SELECT id FROM convites WHERE matricula = ? AND id <> ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
+      ).get(c.matricula, id, agora())
+      : db.prepare(
+        `SELECT id FROM convites WHERE matricula = '' AND lower(email) = lower(?) AND id <> ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
+      ).get(c.email, id, agora());
+    if (outro) throw new Recusa('ja_convidado', c.matricula ? 'Ja existe outro convite valido para essa matricula.' : 'Ja existe outro convite valido para esse e-mail.');
     const seguravaVaga = (c.estado === 'pendente' || c.estado === 'confirmando') && c.expira_em > agora();
     if (!seguravaVaga && contaVagas(db).livres <= 0) {
       throw new Recusa('sem_vaga', `As ${VAGAS} vagas estao ocupadas entre contas ativas e convites validos.`);
     }
     const token = geraToken();
+    const tokenMail = c.matricula ? null : geraToken();   // convite so com e-mail: o link novo vai de novo pelo e-mail
     const t = agora();
     db.prepare(
-      `UPDATE convites SET conv_hash = ?, mail_hash = NULL, estado = 'pendente',
-        criado_em = ?, expira_em = ?, confirmado_em = NULL WHERE id = ?`
-    ).run(hashToken(token), t, t + CONVITE_VALE, id);
-    anota(db, quem.id, 'convite.renovado', c.matricula);
-    return { id, matricula: c.matricula, email: c.email, token, expira_em: t + CONVITE_VALE };
+      `UPDATE convites SET conv_hash = ?, mail_hash = ?, estado = ?,
+        criado_em = ?, expira_em = ?, confirmado_em = ? WHERE id = ?`
+    ).run(hashToken(token), tokenMail ? hashToken(tokenMail) : null, tokenMail ? 'confirmando' : 'pendente',
+      t, t + CONVITE_VALE, tokenMail ? t : null, id);
+    anota(db, quem.id, 'convite.renovado', c.matricula || c.email);
+    return { id, matricula: c.matricula, email: c.email, token, tokenMail, expira_em: t + CONVITE_VALE };
   });
 }
 
@@ -210,7 +229,12 @@ function pedeConfirmacao(db, token, matricula) {
   return emTransacao(db, () => {
     const c = achaConvite(db, token);
     if (!c) throw new Recusa('convite_invalido', 'Esse convite nao vale mais. Peca um novo a quem convidou.', 410);
-    if (!matriculaOk(matricula) || c.matricula !== matricula) {
+    if (!c.matricula) {
+      // convite so com e-mail aberto pelo link compartilhado: a pessoa informa a matricula agora
+      matriculaLivre(db, matricula, c.id);
+      db.prepare('UPDATE convites SET matricula = ? WHERE id = ?').run(matricula, c.id);
+      c.matricula = matricula;
+    } else if (!matriculaOk(matricula) || c.matricula !== matricula) {
       anota(db, null, 'convite.matricula_errada', c.matricula);
       throw new Recusa('matricula_nao_confere', 'A matricula nao confere com a do convite.');
     }
@@ -223,6 +247,18 @@ function pedeConfirmacao(db, token, matricula) {
   });
 }
 
+/* Matricula informada pela propria pessoa (convite so com e-mail): precisa ser valida, sem conta
+   ativa e sem outro convite aberto. */
+function matriculaLivre(db, matricula, idConvite) {
+  if (!matriculaOk(matricula)) throw new Recusa('matricula', 'Informe a sua matricula, com exatamente oito algarismos.');
+  const conta = db.prepare('SELECT id, ativa FROM contas WHERE matricula = ?').get(matricula);
+  if (conta && conta.ativa) throw new Recusa('ja_tem_conta', 'Essa matricula ja tem conta ativa. Use "Esqueci minha senha" na tela de entrada.');
+  const outro = db.prepare(
+    `SELECT id FROM convites WHERE matricula = ? AND id <> ? AND estado IN ('pendente','confirmando') AND expira_em > ?`
+  ).get(matricula, idConvite, agora());
+  if (outro) throw new Recusa('ja_convidado', 'Ja existe outro convite valido para essa matricula.');
+}
+
 function achaConfirmacao(db, tokenMail) {
   if (!tokenMail) return null;
   const c = db.prepare(`SELECT * FROM convites WHERE mail_hash = ?`).get(hashToken(tokenMail));
@@ -232,18 +268,24 @@ function achaConfirmacao(db, tokenMail) {
 
 /* Passo 3: o titular define a primeira senha pelo link do e-mail. Conferir de novo a
    validade, criar a conta e consumir os dois links numa operacao so. */
-async function ativa(db, tokenMail, senha) {
+async function ativa(db, tokenMail, senha, matricula) {
   if (typeof senha !== 'string' || senha.length < SENHA_MIN) {
     throw new Recusa('senha_curta', `A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`);
   }
   const previa = achaConfirmacao(db, tokenMail);
   if (!previa) throw new Recusa('link_invalido', 'Esse link de confirmacao nao vale mais.', 410);
+  if (!previa.matricula) matriculaLivre(db, matricula, previa.id);   // recusa antes de gastar tempo com a senha
   const { sal, hash } = await guardaSenha(senha);
 
   return emTransacao(db, () => {
     const c = achaConfirmacao(db, tokenMail);       // de novo, agora com o banco travado
     if (!c) throw new Recusa('link_invalido', 'Esse link de confirmacao nao vale mais.', 410);
     const t = agora();
+    if (!c.matricula) {
+      matriculaLivre(db, matricula, c.id);
+      db.prepare('UPDATE convites SET matricula = ? WHERE id = ?').run(matricula, c.id);
+      c.matricula = matricula;
+    }
     let conta = db.prepare('SELECT * FROM contas WHERE matricula = ?').get(c.matricula);
     if (conta && conta.ativa) throw new Recusa('ja_tem_conta', 'Essa matricula ja tem conta ativa.');
     if (!conta) {

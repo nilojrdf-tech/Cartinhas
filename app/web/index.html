@@ -212,7 +212,10 @@ button[disabled]{opacity:.55;cursor:default}
     <img src="logo.svg" alt="">
     <h2 id="tituloSenha">Criar a sua senha</h2>
     <p class="mut" id="recadoSenha"></p>
-    <input id="matSenha" name="username" autocomplete="username" hidden>
+    <div id="caixaMatSenha" hidden>
+      <label for="matSenha">Sua matrícula dos Correios (oito algarismos)</label>
+      <input id="matSenha" name="username" autocomplete="username" inputmode="numeric" maxlength="8">
+    </div>
     <div>
       <label for="senha1">Nova senha (pelo menos 8 caracteres)</label>
       <input id="senha1" name="new-password" type="password" autocomplete="new-password" minlength="8" required>
@@ -234,7 +237,7 @@ button[disabled]{opacity:.55;cursor:default}
     <h3>Convidar usuário</h3>
     <form id="formConvidar" class="grade2">
       <div><label for="convMat">Matrícula</label>
-        <input id="convMat" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required></div>
+        <input id="convMat" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"></div>
       <div class="so-email"><label for="convEmail">E-mail individual</label>
         <input id="convEmail" type="email"></div>
       <button class="pri" type="submit" style="grid-column:1/-1">Criar convite</button>
@@ -259,6 +262,10 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="pri" type="button" id="btnInstalar" hidden>Instalar</button>
     <button class="leve" type="button" id="btnDepois">Agora não</button>
   </div>
+  <nav class="linha" id="areas" aria-label="Áreas do Cartinhas" hidden>
+    <button class="pri" type="button" aria-pressed="true" disabled>Ponto</button>
+    <button class="leve" type="button" id="btnFerias">Férias</button>
+  </nav>
   <section aria-label="Saldo do mês">
     <div class="saldo" id="saldo">
       <small id="saldoLbl">Saldo do mês</small>
@@ -311,6 +318,7 @@ button[disabled]{opacity:.55;cursor:default}
   Ferramenta de apoio, não oficial. O registro que vale é o do SRP.<br>
   <button type="button" class="versao" id="btnVersaoRodape" title="Toque para ver o que mudou"></button>
   <span id="versao" class="mut"></span>
+  <div><button type="button" class="leve" id="btnProcura">Procurar atualização</button> <span id="avisoProcura" class="mut" role="status"></span></div>
   <div class="tema" role="group" aria-label="Tema">
     <button type="button" data-escolhe-tema="auto" aria-pressed="true">Automático</button>
     <button type="button" data-escolhe-tema="claro" aria-pressed="false">Claro</button>

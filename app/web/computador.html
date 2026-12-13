@@ -2898,8 +2898,19 @@ async function srvImporta(o){const orig=copiaJ(o);status('Enviando os seus dados
   if(difs.length)status('Enviei, mas a conferência achou diferença em: '+esc(difs.slice(0,8).join(', '))+(difs.length>8?' e mais '+(difs.length-8):'')+'. Guarde o arquivo de dados e me avise antes de seguir.',true);
   else status('Pronto: '+esc(resumoDados(orig.months))+(orig.ferias?' e o plano de férias':'')+' estão na sua conta, conferidos dia a dia e no saldo de cada mês.')}
 function srvConta(){let c=$('srvConta');if(!c){c=document.createElement('div');c.id='srvConta';c.className='srv-conta';document.body.prepend(c)}
-  c.innerHTML='Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+' <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvSair" type="button">Sair</button>';
-  $('srvSair').onclick=srvSair;srvInstPinta()}
+  c.innerHTML='Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+(srv.eu.admin?' <button id="srvUsu" type="button">Usuários e convites</button>':'')+(SRV_NO_CELULAR?' <button id="srvCel" type="button">Voltar à tela do celular</button>':'')+' <button id="srvAtu" type="button">Procurar atualização</button><span id="srvAtuMsg" role="status"></span> <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvSair" type="button">Sair</button>';
+  $('srvSair').onclick=srvSair;$('srvAtu').onclick=srvAtualiza;if($('srvCel'))$('srvCel').onclick=()=>{location.href='/'};if($('srvUsu'))$('srvUsu').onclick=()=>{location.href='/usuarios'};srvInstPinta()}
+/* Procurar atualização: a página guarda a versão com que abriu e compara com a do servidor. O que foi digitado
+   já está guardado neste navegador e na conta, então recarregar não perde nada. */
+let srvVer=null;
+/* aberto num celular (pelo botão Férias da tela de celular): oferece o caminho de volta */
+const SRV_NO_CELULAR=typeof matchMedia==='function'&&matchMedia('(hover: none), (pointer: coarse)').matches;
+async function srvVersao(){try{const r=await fetch('/versao.json',{cache:'no-store'});return (await r.json()).versao||null}catch(e){return null}}
+/* o recado vai ao lado do botão, e não no aviso da conta, para não apagar o que estiver escrito lá */
+async function srvAtualiza(){const diz=t=>{const e=$('srvAtuMsg');if(e)e.textContent=t?' '+t+' ':''};diz('Procurando…');const v=await srvVersao();
+  if(!v){diz('Sem conexão agora. Tente daqui a pouco.');return}
+  if(srvVer&&v!==srvVer){diz('Há uma versão nova. Atualizando…');setTimeout(()=>location.reload(),900);return}
+  diz('Você já está na versão mais recente ('+v+').')}
 /* Instalar como aplicativo: o navegador avisa quando a página pode ser instalada (janela própria, ícone na barra de
    tarefas e atalho). O botão só aparece nessa hora; depois de instalado, some. */
 let srvInstEv=null;
@@ -2927,7 +2938,9 @@ function srvEntrar(msg){let c=$('srvEntrar');
   $('srvAviso').textContent=msg||'';$('srvMat').focus()}
 async function srvComeca(eu){const g=srvLido();srv.eu=eu;srv.cru='';
   if(g&&g.conta===eu.matricula&&g.base){srv.base=g.base;srv.revs=g.revs||{};srv.revF=g.revF||0}else{srv.base=null;srv.revs={};srv.revF=0}
-  srvConta();await srvSincroniza()}
+  srvConta();await srvSincroniza();
+  /* veio do botão Férias da tela de celular: abre direto na programação de férias */
+  if(/[?&]ferias\b/.test(location.search)&&!modoFerias)abreFerias()}
 async function srvInicia(){
   const css=document.createElement('style');css.textContent='.srv-conta{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 14px;font-size:13px;color:var(--mut)}.srv-conta button{min-height:32px;margin:0}'
     +'.srv-entrar{position:fixed;inset:0;z-index:100;background:#0009;display:grid;place-items:center;padding:16px}.srv-caixa{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;max-width:380px;width:100%;display:grid;gap:8px}.srv-caixa h2,.srv-caixa p{margin:0}.srv-caixa input{min-height:40px;font-size:16px}';
@@ -2938,6 +2951,7 @@ async function srvInicia(){
   if(!r.ok||!r.dado.entrou){status('');srvEntrar();return}
   await srvComeca(r.dado.conta)}
 if(NO_SERVIDOR){
+  srvVersao().then(v=>{srvVer=v});
   const mf=document.createElement('link');mf.rel='manifest';mf.href='/manifest.webmanifest';document.head.appendChild(mf);
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();srvInstEv=e;srvInstPinta()});
   window.addEventListener('appinstalled',()=>{srvInstEv=null;srvInstPinta();

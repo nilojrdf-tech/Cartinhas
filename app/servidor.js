@@ -123,6 +123,14 @@ function cria(op = {}) {
     res.end(corpo);
   }
 
+  /* Convite so com o e-mail: o link para criar a senha vai direto pelo e-mail. Devolve se foi enviado. */
+  async function mandaConvite(c) {
+    if (!c.tokenMail) return false;
+    const t = correio.textos.confirmacao(base(), c.tokenMail);
+    try { await postal.envia({ para: c.email, assunto: t.assunto, corpo: t.corpo }); return true; }
+    catch (e) { console.error('Falha ao enviar convite:', e.message); return false; }
+  }
+
   function poeSessao(res, token) {
     const p = ['cs=' + encodeURIComponent(token), 'Path=/', 'HttpOnly', 'SameSite=Lax',
       'Max-Age=' + Math.floor(contas.SESSAO_VALE / 1000)];
@@ -264,7 +272,7 @@ function cria(op = {}) {
     if (p.startsWith('/api/link/') && GET) {
       const t = decodifica(p.slice('/api/link/'.length));
       const conv = contas.achaConfirmacao(db, t);
-      if (conv) return responde(res, 200, { vale: true, tipo: 'convite', matricula: conv.matricula });
+      if (conv) return responde(res, 200, { vale: true, tipo: 'convite', matricula: conv.matricula, pedeMatricula: !conv.matricula });
       const lnk = contas.achaLinkSenha(db, t);
       if (lnk) {
         const c = db.prepare('SELECT matricula FROM contas WHERE id = ?').get(lnk.conta_id);
@@ -277,7 +285,7 @@ function cria(op = {}) {
       exigeCabecalho(req);
       const b = await corpoJson(req);
       let conta = null;
-      if (contas.achaConfirmacao(db, b.token)) conta = await contas.ativa(db, b.token, b.senha);
+      if (contas.achaConfirmacao(db, b.token)) conta = await contas.ativa(db, b.token, b.senha, b.matricula);
       else if (contas.achaLinkSenha(db, b.token)) conta = await contas.trocaSenha(db, b.token, b.senha);
       else throw new Recusa('link_invalido', 'Esse link nao vale mais. Peca outro.', 410);
       return responde(res, 200, { pronto: true, matricula: conta.matricula });
@@ -299,7 +307,7 @@ function cria(op = {}) {
       const b = await corpoJson(req);
       const c = contas.convida(db, eu, b.matricula, b.email);
       return responde(res, 201, {
-        id: c.id, matricula: c.matricula, email: c.email, expiraEm: c.expira_em,
+        id: c.id, matricula: c.matricula, email: c.email, expiraEm: c.expira_em, enviado: await mandaConvite(c),
         link: `${base()}/convite#${c.token}`,
         whatsapp: linkWhatsapp(base(), c.token),
       });
@@ -313,7 +321,7 @@ function cria(op = {}) {
       if (mm[2] === 'cancelar') return responde(res, 200, contas.cancela(db, eu, id));
       const c = contas.renova(db, eu, id);
       return responde(res, 200, {
-        id: c.id, matricula: c.matricula, expiraEm: c.expira_em,
+        id: c.id, matricula: c.matricula, expiraEm: c.expira_em, enviado: await mandaConvite(c),
         link: `${base()}/convite#${c.token}`,
         whatsapp: linkWhatsapp(base(), c.token),
       });

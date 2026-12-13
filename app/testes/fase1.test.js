@@ -215,6 +215,27 @@ caso('Convite', 'Abrir o link com a matricula errada nao manda e-mail nenhum', a
   } finally { await c.fecha(); }
 });
 
+caso('Convite', 'So com o e-mail: o link vai direto por e-mail, a pessoa informa a matricula ao criar a senha e entra', async () => {
+  const c = await sobe();
+  try {
+    const adm = await admEntra(c);
+    const conv = await adm.post('/api/convites', { email: 'nova@exemplo.test' });
+    const dup = await adm.post('/api/convites', { email: 'NOVA@exemplo.test' });
+    const tok = c.linkDoEmail('nova@exemplo.test');
+    const p = c.aparelho('nova');
+    const lk = await p.get('/api/link/' + tok);
+    const semMat = await p.post('/api/senha-nova', { token: tok, senha: 'segredo-12345' });
+    const doAdmin = await p.post('/api/senha-nova', { token: tok, senha: 'segredo-12345', matricula: ADMIN.matricula });
+    const at = await p.post('/api/senha-nova', { token: tok, senha: 'segredo-12345', matricula: '00000456' });
+    const en = await p.post('/api/entrar', { matricula: '00000456', senha: 'segredo-12345' });
+    const denovo = await p.post('/api/senha-nova', { token: tok, senha: 'outra-senha-1', matricula: '00000789' });
+    const ok = conv.status === 201 && conv.dado.enviado === true && dup.status !== 201 && !!tok &&
+      lk.status === 200 && lk.dado.pedeMatricula === true && semMat.status !== 200 && doAdmin.status !== 200 &&
+      at.status === 200 && at.dado.matricula === '00000456' && en.status === 200 && denovo.status === 410;
+    return { ok, obs: `criado ${conv.status}, enviado ${conv.dado.enviado} · repetido ${dup.status} · sem matricula ${semMat.status} · matricula de outro ${doAdmin.status} · ativou ${at.status} · entrou ${en.status} · link usado de novo ${denovo.status}` };
+  } finally { await c.fecha(); }
+});
+
 caso('Convite', 'A confirmacao vai para o e-mail do convite, nao para quem abriu o link', async () => {
   const c = await sobe();
   try {
