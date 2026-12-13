@@ -27,6 +27,7 @@ const SUITES = [
   { nome: 'Motor de férias do servidor igual ao da página', cwd: APP, arquivo: 'testes/ferias-motor.test.js' },
   { nome: 'Busca com janela de férias', cwd: APP, arquivo: 'testes/ferias-janela.test.js' },
   { nome: 'Busca com preferências na tela de férias', cwd: APP, arquivo: 'testes/ferias-janela-tela.test.js' },
+  { nome: 'Serviço de férias (contrato ferias/1)', cwd: APP, arquivo: 'testes/ferias-servico.test.js' },
 ];
 
 let totais = 0, falhas = 0, suitesRuins = 0;

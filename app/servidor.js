@@ -13,6 +13,7 @@ const contas = require('./lib/contas');
 const ponto = require('./lib/ponto');
 const correio = require('./lib/correio');
 const lembretes = require('./lib/lembretes');
+const feriasServico = require('./lib/ferias-servico');
 const empurra = require('./lib/empurra');
 
 const { Recusa } = contas;
@@ -86,6 +87,7 @@ function cria(op = {}) {
   };
   const arquivo = cfg.arquivo || path.join(cfg.dados, 'cartinhas.sqlite');
   const db = banco.abre(arquivo);
+  const feriasSrv = feriasServico.criaServico({ db });
 
   const correioCfg = op.correio || {
     modo: process.env.CARTINHAS_EMAIL_MODO || 'arquivo',
@@ -377,6 +379,16 @@ function cria(op = {}) {
       return responde(res, r.conflito ? 409 : 200, r);
     }
 
+    /* ----- ferias: simulacao com o mesmo motor da pagina (contrato ferias/1; nada aqui grava) ----- */
+
+    mm = /^\/api\/ferias\/v1\/(situacao|propor|aceitar|buscar|validar)$/.exec(p);
+    if (mm && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const b = await corpoJson(req, 4 * 1024);
+      return responde(res, 200, await feriasSrv.executa(eu, mm[1], b));
+    }
+
     /* ----- lembrete para bater o ponto ----- */
 
     if (p === '/api/lembretes' && GET) {
@@ -476,7 +488,7 @@ function cria(op = {}) {
     servidor, db, cfg, postal, passaLembretes,
     endereco: base,
     escuta: () => new Promise((ok) => servidor.listen(cfg.porta, () => ok(servidor.address().port))),
-    fecha: () => new Promise((ok) => { clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
+    fecha: () => new Promise((ok) => { feriasSrv.fecha(); clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
   };
 }
 
