@@ -146,7 +146,7 @@ function conclui(db, conta, codigo) {
 
 /* "Adiar 10 min", pelo botao da notificacao: vale para um lembrete da propria conta, ja avisado ou nao. */
 function adia(db, conta, codigo, minutos = 10, agora = Date.now()) {
-  const l = db.prepare('SELECT id FROM lembretes WHERE conta_id = ? AND codigo = ?').get(conta.id, String(codigo));
+  const l = db.prepare("SELECT id FROM lembretes WHERE conta_id = ? AND codigo = ? AND estado <> 'cancelado'").get(conta.id, String(codigo));   // cancelado nao volta por um toque atrasado em "Adiar"
   if (!l) throw new Recusa('lembrete_nao_achei', 'Esse lembrete não existe mais.', 404);
   db.prepare("UPDATE lembretes SET estado = 'pendente', dispara_em = ?, tentativas = 0, avisos = 0, avisa_em = NULL, feito_em = NULL WHERE id = ?")
     .run(agora + minutos * MIN, l.id);
@@ -173,6 +173,7 @@ async function passada(db, meios, agora = Date.now()) {
         r = await meios.empurra({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, dado, ch,
           { ttl: Math.max(60, Math.floor((l.dispara_em + VALIDADE - agora) / 1000)) });
       } catch (_) { r = { ok: false, status: 0 }; }
+      if (!r.ok) console.error(`Lembrete: o servico de aviso respondeu ${r.status} (aparelho ${a.id}).`);   // sem endereco nem chave no registro
       if (r.ok) chegou = true;
       else if (r.status === 404 || r.status === 410) db.prepare('DELETE FROM aparelhos WHERE id = ?').run(a.id);   // assinatura que nao vale mais
       else if (r.status === 0 || r.status === 408 || r.status === 429 || r.status >= 500) tentarDeNovo = true;

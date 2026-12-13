@@ -295,8 +295,10 @@ caso('Aviso que só falha na repetição não vira e-mail; cancelar no meio para
   const m2 = meiosFalsos({ ok: true, status: 201 });
   await lembretes.passada(db, m2, t0 + 20 * MIN);
   lembretes.cancela(db, a, c);
-  for (let i = 21; i <= 25; i++) await lembretes.passada(db, m2, t0 + i * MIN);
-  return { ok: semEmail && m2.empurrados.length === 1, obs: 'repetição que falha: sem e-mail · cancelado depois do 1º aviso: não toca mais' };
+  let adiouCancelado = 'aceitou';
+  try { lembretes.adia(db, a, c, 10, t0 + 20 * MIN); } catch (e) { adiouCancelado = e.codigo; }
+  for (let i = 21; i <= 35; i++) await lembretes.passada(db, m2, t0 + i * MIN);
+  return { ok: semEmail && m2.empurrados.length === 1 && adiouCancelado === 'lembrete_nao_achei', obs: 'repetição que falha: sem e-mail · cancelado depois do 1º aviso: não toca mais' };
 });
 
 /* ---------- 3. as rotas ---------- */

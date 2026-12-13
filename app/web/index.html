@@ -285,10 +285,14 @@ button[disabled]{opacity:.55;cursor:default}
       <button class="leve" type="button" data-min="360">6 h</button>
     </div>
     <div class="linha">
-      <label for="lembHora">Ou às</label>
-      <input id="lembHora" type="time" style="width:auto">
+      <span>Ou daqui a</span>
+      <input id="lembH" type="number" inputmode="numeric" min="0" max="23" placeholder="0" aria-label="Horas" style="width:4.2em">
+      <span>h</span>
+      <input id="lembM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="Minutos" style="width:4.2em">
+      <span>min</span>
       <button class="leve" type="button" id="lembMarca">Marcar</button>
     </div>
+    <p class="mut" id="lembPrevia" role="status"></p>
     <ul id="lembLista" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
     <p id="lembAviso" role="status"></p>
     <p class="mut">Na hora, o aviso toca e repete a cada minuto, até 5 vezes. Ele para quando você toca em "Já bati" ou "Adiar", ou abre o Cartinhas.</p>

@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['Lembrete: o campo de tempo agora é "daqui a tantas horas e tantos minutos" (antes era um horário, e digitar 00:03 marcava para meia-noite e três, não para daqui a 3 minutos). A tela mostra na hora em que horário o aviso vai tocar.'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['O lembrete de bater o ponto agora insiste: toca de novo a cada minuto, até 5 vezes, e para quando você toca em "Já bati" ou "Adiar", ou abre o Cartinhas. O lembrete agora fica num botão flutuante no fundo da tela, sempre à vista: toque nele para marcar. Ele mostra a hora marcada e quanto tempo falta, contando ao vivo. Há também a explicação de como deixar o som do aviso mais alto.'],
   },
   {

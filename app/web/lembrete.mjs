@@ -129,8 +129,9 @@ async function marca(pedido) {
   const r = await api('POST', 'api/lembretes', pedido);
   if (!r.ok) { diz(r.dado.recado || 'Sem conexão agora. Tente de novo.'); return; }
   pinta(r.dado);
-  const ult = r.dado.lembretes.map((x) => x.quando).filter((q) => pedido.quando ? q === pedido.quando : true).pop();
-  diz(`Lembrete marcado para as ${hm(pedido.quando || ult)}.` + (sobra ? ' ' + sobra : ''));
+  const h = Math.floor(pedido.emMin / 60), m = pedido.emMin % 60;
+  const dur = (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : '');
+  diz(`Lembrete marcado: daqui a ${dur}, às ${hm(r.dado.agora + pedido.emMin * 60000)}.` + (sobra ? ' ' + sobra : ''));
 }
 
 function monta() {
@@ -138,12 +139,25 @@ function monta() {
   for (const b of document.querySelectorAll('#lembAtalhos button')) {
     b.addEventListener('click', () => marca({ emMin: Number(b.dataset.min) }));
   }
+  /* "Daqui a tantas horas e tantos minutos": é tempo a contar de agora, e não hora do relógio.
+     Enquanto a pessoa digita, a tela diz em que horário isso cai, para não haver engano. */
+  const minutos = () => {
+    const h = Number($('lembH').value || 0), m = Number($('lembM').value || 0);
+    if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0 || h > 24 || m > 59) return NaN;
+    return h * 60 + m;
+  };
+  const previa = () => {
+    const n = minutos();
+    $('lembPrevia').textContent = !n ? '' : n > 24 * 60 || Number.isNaN(n) ? 'O lembrete vale para as próximas 24 horas.' : `O aviso toca às ${hm(Date.now() + n * 60000)}.`;
+  };
+  $('lembH').addEventListener('input', previa);
+  $('lembM').addEventListener('input', previa);
   $('lembMarca').addEventListener('click', () => {
-    const v = $('lembHora').value;
-    if (!/^\d\d:\d\d$/.test(v)) { diz('Escolha o horário do aviso.'); return; }
-    const q = new Date(); q.setHours(Number(v.slice(0, 2)), Number(v.slice(3)), 0, 0);
-    if (q.getTime() <= Date.now()) q.setDate(q.getDate() + 1);      // horário que já passou hoje: é o de amanhã
-    marca({ quando: q.getTime() });
+    const n = minutos();
+    if (!n || Number.isNaN(n)) { diz('Digite daqui a quanto tempo quer o aviso: horas, minutos, ou os dois.'); return; }
+    if (n > 24 * 60) { diz('O lembrete vale para as próximas 24 horas.'); return; }
+    marca({ emMin: n });
+    $('lembH').value = ''; $('lembM').value = ''; previa();
   });
   $('lembAtiva').addEventListener('click', async () => { diz(''); if (await ativa()) { diz('Avisos ligados neste aparelho.'); atualizaLembrete(); } });
 }

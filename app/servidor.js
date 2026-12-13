@@ -441,7 +441,7 @@ function cria(op = {}) {
   servidor.headersTimeout = 20000;
   servidor.requestTimeout = 60000;
 
-  /* Lembretes: a cada 15 segundos, avisa o que venceu. Uma passada de cada vez. */
+  /* Lembretes: a cada 5 segundos, avisa o que venceu. Uma passada de cada vez. */
   const meios = {
     empurra: op.empurra || ((a, dado, ch, o) => empurra.envia(a, dado, ch, { ...o, contato: 'mailto:' + (cfg.adminEmail || correioCfg.remetente || 'cartinhas@localhost') })),
     email: async (conta, quando, fuso) => {
@@ -457,7 +457,7 @@ function cria(op = {}) {
     catch (e) { console.error('Erro nos lembretes:', e && e.message); return 0; }
     finally { passando = false; }
   }
-  const relogio = setInterval(() => { passaLembretes(); }, 15 * 1000);
+  const relogio = setInterval(() => { passaLembretes(); }, 5 * 1000);
   relogio.unref();
 
   const limpeza = setInterval(() => { try { contas.varreVencidos(db); } catch (_) {} }, 10 * 60 * 1000);
