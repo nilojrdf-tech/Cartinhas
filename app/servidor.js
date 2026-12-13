@@ -12,6 +12,8 @@ const banco = require('./lib/banco');
 const contas = require('./lib/contas');
 const ponto = require('./lib/ponto');
 const correio = require('./lib/correio');
+const lembretes = require('./lib/lembretes');
+const empurra = require('./lib/empurra');
 
 const { Recusa } = contas;
 const WEB = path.join(__dirname, 'web');
@@ -97,6 +99,7 @@ function cria(op = {}) {
     pasta: path.join(cfg.dados, 'mensagens'),
   };
   const postal = op.postal || correio.criaCorreio(correioCfg);
+  lembretes.prepara(db);
 
   // Conta inicial do administrador, se as variaveis disserem qual e.
   if (cfg.adminMatricula && cfg.adminEmail) {
@@ -374,6 +377,32 @@ function cria(op = {}) {
       return responde(res, r.conflito ? 409 : 200, r);
     }
 
+    /* ----- lembrete para bater o ponto ----- */
+
+    if (p === '/api/lembretes' && GET) {
+      return responde(res, 200, lembretes.resumo(db, exigeConta(req)));
+    }
+    if (p === '/api/lembretes' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      return responde(res, 201, lembretes.cria(db, eu, await corpoJson(req, 4096)));
+    }
+    if (p === '/api/lembretes/aparelho' && (m === 'POST' || m === 'DELETE')) {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const b = await corpoJson(req, 8192);
+      return responde(res, 200, m === 'POST' ? lembretes.guardaAparelho(db, eu, b) : lembretes.tiraAparelho(db, eu, b.endpoint));
+    }
+    mm = /^\/api\/lembretes\/([A-Za-z0-9_-]{8,40})(\/adiar)?$/.exec(p);
+    if (mm && mm[2] && m === 'POST') {
+      exigeCabecalho(req);
+      return responde(res, 200, lembretes.adia(db, exigeConta(req), mm[1]));
+    }
+    if (mm && !mm[2] && m === 'DELETE') {
+      exigeCabecalho(req);
+      return responde(res, 200, lembretes.cancela(db, exigeConta(req), mm[1]));
+    }
+
     if (p === '/api/feriados' && GET) {
       return responde(res, 200, { feriados: ponto.feriados(db) });
     }
@@ -411,14 +440,33 @@ function cria(op = {}) {
   servidor.headersTimeout = 20000;
   servidor.requestTimeout = 60000;
 
+  /* Lembretes: a cada 15 segundos, avisa o que venceu. Uma passada de cada vez. */
+  const meios = {
+    empurra: op.empurra || ((a, dado, ch, o) => empurra.envia(a, dado, ch, { ...o, contato: 'mailto:' + (cfg.adminEmail || correioCfg.remetente || 'cartinhas@localhost') })),
+    email: async (conta, quando, fuso) => {
+      const t = correio.textos.lembrete(base(), lembretes.hora(quando, fuso));
+      await postal.envia({ para: conta.email, assunto: t.assunto, corpo: t.corpo });
+    },
+  };
+  let passando = false;
+  async function passaLembretes(agora) {
+    if (passando) return 0;
+    passando = true;
+    try { return await lembretes.passada(db, meios, agora); }
+    catch (e) { console.error('Erro nos lembretes:', e && e.message); return 0; }
+    finally { passando = false; }
+  }
+  const relogio = setInterval(() => { passaLembretes(); }, 15 * 1000);
+  relogio.unref();
+
   const limpeza = setInterval(() => { try { contas.varreVencidos(db); } catch (_) {} }, 10 * 60 * 1000);
   limpeza.unref();
 
   return {
-    servidor, db, cfg, postal,
+    servidor, db, cfg, postal, passaLembretes,
     endereco: base,
     escuta: () => new Promise((ok) => servidor.listen(cfg.porta, () => ok(servidor.address().port))),
-    fecha: () => new Promise((ok) => { clearInterval(limpeza); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
+    fecha: () => new Promise((ok) => { clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
   };
 }
 

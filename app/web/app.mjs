@@ -8,6 +8,7 @@ import * as R from './regras.mjs';
 import { horaDeSaida, parseAlvo } from './calculo.mjs';
 import { criaFila } from './fila.mjs';
 import { api, DIRETO } from './backend.mjs';
+import { atualizaLembrete } from './lembrete.mjs';
 import { MUDANCAS, chaveDaMudanca, VERSAO_APP } from './novidades.mjs';
 
 /* Endereço-base da página: '' no servidor próprio, '/Cartinhas' no GitHub Pages. */
@@ -172,6 +173,7 @@ function mostra(qual) {
   $('rodape').hidden = false;
   $('btnUsuarios').hidden = true;                       // virou a aba "Usuários", ao lado de Ponto e Férias
   $('areas').hidden = $('topo').hidden;
+  if (qual === 'telaApp' && eu) atualizaLembrete().catch(() => {});
   const naU = qual === 'telaUsuarios';
   $('abaUsuarios').hidden = !(eu && eu.admin);
   for (const [id, on] of [['abaPonto', !naU], ['abaUsuarios', naU]]) {

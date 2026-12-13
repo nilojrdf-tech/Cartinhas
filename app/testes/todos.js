@@ -21,6 +21,7 @@ const SUITES = [
   { nome: 'Tema claro e escuro', cwd: APP, arquivo: 'testes/tema.test.js' },
   { nome: 'Versão e O que mudou', cwd: APP, arquivo: 'testes/novidades.test.js' },
   { nome: 'Cartinhas completo no servidor', cwd: APP, arquivo: 'testes/computador.test.js' },
+  { nome: 'Lembrete para bater o ponto', cwd: APP, arquivo: 'testes/lembretes.test.js' },
   { nome: 'Fase 3 — migração dos meses', cwd: APP, arquivo: 'testes/fase3.test.js' },
   { nome: 'Fase 6 — backup e restauração', cwd: APP, arquivo: 'testes/fase6.test.js' },
 ];

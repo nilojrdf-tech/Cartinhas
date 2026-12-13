@@ -6,9 +6,9 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-12';
+const CASCA = 'cartinhas-casca-13';
 const ARQUIVOS = [
-  '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/icone-180.png', '/icone-maskable-512.png',
+  '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',
 ];
 
@@ -47,5 +47,53 @@ self.addEventListener('fetch', (e) => {
       if (casca) return casca;
       return new Response('Sem conexão.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
     }
+  })());
+});
+
+/* ---------- lembrete para bater o ponto ----------
+
+   Todo aviso que chega vira notificação na tela (o iPhone corta a assinatura de quem recebe
+   aviso e não mostra nada). O texto não traz dado de ponto: só a hora combinada. */
+
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let p = {};
+    try { p = e.data ? e.data.json() : {}; } catch (_) {}
+    const eh = p.t === 'lembrete' && typeof p.id === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(p.id);
+    // a hora e escrita no relogio deste aparelho
+    if (eh && Number.isFinite(p.quando)) { try { p.hora = new Date(p.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (_) {} }
+    const atrasado = eh && Number.isFinite(p.vence) && Date.now() > p.vence;
+    const op = {
+      body: !eh ? 'Abra o Cartinhas para conferir.'
+        : atrasado ? 'Este lembrete chegou atrasado. Confira o seu ponto.'
+        : (p.hora ? `Lembrete das ${p.hora}: ` : '') + 'hora de bater o ponto no SRP.',
+      icon: '/icone-192.png',
+      badge: '/icone-192.png',
+      tag: eh ? 'lembrete-' + p.id : 'cartinhas',
+      renotify: true,
+      requireInteraction: eh && !atrasado,
+      vibrate: [500, 200, 500, 200, 500],
+      data: { id: eh ? p.id : null },
+    };
+    if (eh && !atrasado) op.actions = [{ action: 'adiar', title: 'Adiar 10 min' }, { action: 'feito', title: 'Já bati' }];
+    await self.registration.showNotification('Cartinhas — bater o ponto', op);
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  const id = e.notification.data && e.notification.data.id;
+  e.notification.close();
+  e.waitUntil((async () => {
+    if (e.action === 'feito') return;
+    if (e.action === 'adiar' && id) {
+      try {
+        const r = await fetch('/api/lembretes/' + id + '/adiar', { method: 'POST', headers: { 'x-cartinhas': '1' }, credentials: 'same-origin' });
+        if (r.ok) return;
+      } catch (_) {}
+    }
+    // toque no aviso (ou adiar que não deu certo): abre o Cartinhas
+    const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of abertas) { try { await c.focus(); return; } catch (_) {} }
+    await self.clients.openWindow('/');
   })());
 });

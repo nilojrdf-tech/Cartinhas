@@ -101,6 +101,7 @@ Mudou uma regra no `index.html`? Rode `node montar-regras.cjs` e `node testes/to
 | `web/sw.js` | Service worker: guarda a casca do aplicativo, nunca o ponto |
 | `web/vendor/` | **Baixado** pelo `montar-pdfjs.cjs`: o pdf.js, na versão do `index.html` |
 | `web/computador.html` | **Gerado** do `../index.html` por `montar-computador.cjs`: o Cartinhas completo em `/computador`. Não editar à mão |
+| `lib/lembretes.js`, `lib/empurra.js`, `web/lembrete.mjs` | Lembrete para bater o ponto (só na tela do celular): a pessoa marca "daqui a 1 h" e o servidor avisa na hora por notificação (Web Push, só com `node:crypto`), ou por e-mail se nenhum aparelho receber. As chaves do servidor são criadas sozinhas e ficam no banco. Testes em `testes/lembretes.test.js` |
 | `migrar.cjs` | Fase 3: traz os meses do `cartinhas-dados.json` para uma conta, pela linha de comando (a página `/computador` faz isso com o plano de férias junto) |
 | `backup.cjs` | Fase 6: cópia diária, retenção e conferência |
 | `Dockerfile` | A imagem para o EasyPanel |

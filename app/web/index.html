@@ -267,6 +267,27 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="pri" type="button" id="btnInstalar" hidden>Instalar</button>
     <button class="leve" type="button" id="btnDepois">Agora não</button>
   </div>
+  <details class="cartao" id="lembrete" hidden>
+    <summary style="cursor:pointer;font-weight:700"><span aria-hidden="true">⏰ </span>Lembrete para bater o ponto<span class="mut" id="lembResumo" style="font-weight:400"></span></summary>
+    <p class="mut" style="margin-top:12px">Me avise daqui a:</p>
+    <div class="linha" id="lembAtalhos">
+      <button class="leve" type="button" data-min="30">30 min</button>
+      <button class="leve" type="button" data-min="60">1 h</button>
+      <button class="leve" type="button" data-min="120">2 h</button>
+      <button class="leve" type="button" data-min="240">4 h</button>
+      <button class="leve" type="button" data-min="360">6 h</button>
+      <button class="leve" type="button" data-min="480">8 h</button>
+    </div>
+    <div class="linha">
+      <label for="lembHora">Ou às</label>
+      <input id="lembHora" type="time" style="width:auto">
+      <button class="leve" type="button" id="lembMarca">Marcar</button>
+    </div>
+    <ul id="lembLista" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
+    <p id="lembAviso" role="status"></p>
+    <p class="mut" id="lembSit"></p>
+    <button class="pri" type="button" id="lembAtiva" hidden>Ativar avisos neste aparelho</button>
+  </details>
   <section aria-label="Saldo do mês">
     <div class="saldo" id="saldo">
       <small id="saldoLbl">Saldo do mês</small>

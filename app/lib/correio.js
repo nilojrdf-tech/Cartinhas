@@ -202,6 +202,16 @@ Se nao foi voce quem pediu, ignore esta mensagem: a senha atual continua valendo
 
 Cartinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
   }),
+  lembrete: (endereco, hora) => ({
+    assunto: `Cartinhas: lembrete das ${hora} - hora de bater o ponto`,
+    corpo:
+`Voce pediu ao Cartinhas um lembrete para as ${hora}. Chegou a hora de bater o ponto no SRP.
+
+Este aviso veio por e-mail porque nenhum aparelho seu recebeu a notificacao. Para receber no
+celular, abra ${endereco} no aparelho, instale o Cartinhas e toque em "Ativar avisos neste aparelho".
+
+Cartinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
+  }),
   teste: (endereco) => ({
     assunto: 'Cartinhas: teste de envio',
     corpo:
