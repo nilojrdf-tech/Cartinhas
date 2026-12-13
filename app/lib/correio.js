@@ -172,6 +172,15 @@ Para criar a sua senha, abra este link:
 
 ${endereco}/senha-nova#${token}
 
+Abra o link no aparelho em que voce vai usar o Cartinhas. Depois de criar a senha, o Cartinhas
+ja abre na sua conta e oferece a instalacao como aplicativo:
+
+- Celular Android: toque em "Instalar", na faixa que aparece no alto.
+- iPhone (abra pelo Safari): toque em Compartilhar e depois em "Adicionar a Tela de Inicio".
+- Computador (Chrome ou Edge): clique em "Instalar no computador", no alto da tela.
+
+Para instalar em outro aparelho, abra ${endereco} nele e entre com a sua matricula e senha.
+
 O link vale enquanto o convite estiver valido e so pode ser usado uma vez.
 Se voce nao esperava este convite, ignore esta mensagem: sem abrir o link, nada e criado.
 
