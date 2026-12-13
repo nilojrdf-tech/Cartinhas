@@ -170,7 +170,13 @@ function mostra(qual) {
   document.title = qual === 'telaApp' ? 'Cartinhas' : 'Cartinhas · ' + ({ telaUsuarios: 'Usuários', telaEntrar: 'Entrar', telaConvite: 'Convite', telaSenha: 'Senha', telaErro: 'Sem conexão' }[qual] || 'abrindo');
   const m = $(qual); if (m) m.removeAttribute('aria-busy');
   $('rodape').hidden = false;
-  $('btnUsuarios').hidden = !(eu && eu.admin);
+  $('btnUsuarios').hidden = true;                       // virou a aba "Usuários", ao lado de Ponto e Férias
+  $('areas').hidden = $('topo').hidden;
+  const naU = qual === 'telaUsuarios';
+  $('abaUsuarios').hidden = !(eu && eu.admin);
+  for (const [id, on] of [['abaPonto', !naU], ['abaUsuarios', naU]]) {
+    $(id).className = on ? 'pri' : 'leve'; $(id).setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
 }
 
 function paraEntrar(porque) {
@@ -209,7 +215,10 @@ $('btnSair').addEventListener('click', async () => {
 });
 
 /* Férias: a programação de férias fica no Cartinhas completo, que abre direto nessa área. Só no servidor próprio. */
-$('areas').hidden = DIRETO;
+$('btnFerias').hidden = DIRETO;
+/* Abas no alto: Ponto | Férias | Usuários (esta só para o administrador). */
+$('abaPonto').addEventListener('click', () => { if (!$('telaUsuarios').hidden) $('btnVoltaApp').click(); });
+$('abaUsuarios').addEventListener('click', () => { if ($('telaUsuarios').hidden) $('btnUsuarios').click(); });
 $('btnFerias').addEventListener('click', () => { location.href = BASE + '/computador?ferias#ferias'; });
 $('btnUsuarios').addEventListener('click', () => { history.pushState({}, '', BASE + '/usuarios'); rota(); });
 $('btnVoltaApp').addEventListener('click', () => {

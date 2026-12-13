@@ -162,6 +162,11 @@ button[disabled]{opacity:.55;cursor:default}
   <button class="icone" id="btnUsuarios" hidden>Usuários</button>
   <button class="icone" id="btnSair">Sair</button>
 </header>
+<nav class="linha" id="areas" aria-label="Áreas do Cartinhas" style="max-width:760px;margin:0 auto;padding:12px 16px 0" hidden>
+  <button class="pri" type="button" id="abaPonto" aria-pressed="true">Ponto</button>
+  <button class="leve" type="button" id="btnFerias" aria-pressed="false">Férias</button>
+  <button class="leve" type="button" id="abaUsuarios" aria-pressed="false" hidden>Usuários</button>
+</nav>
 
 <!-- ENTRAR -->
 <main id="telaEntrar" hidden aria-label="Entrar">
@@ -252,7 +257,7 @@ button[disabled]{opacity:.55;cursor:default}
     <h3>Contas</h3>
     <div id="listaContas" class="dias"></div>
   </section>
-  <div class="linha"><button class="leve" id="btnVoltaApp">Voltar ao meu ponto</button></div>
+  <div class="linha"><button class="pri" id="btnVoltaApp">← Voltar ao meu ponto</button></div>
 </main>
 
 <!-- APLICATIVO -->
@@ -262,10 +267,6 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="pri" type="button" id="btnInstalar" hidden>Instalar</button>
     <button class="leve" type="button" id="btnDepois">Agora não</button>
   </div>
-  <nav class="linha" id="areas" aria-label="Áreas do Cartinhas" hidden>
-    <button class="pri" type="button" aria-pressed="true" disabled>Ponto</button>
-    <button class="leve" type="button" id="btnFerias">Férias</button>
-  </nav>
   <section aria-label="Saldo do mês">
     <div class="saldo" id="saldo">
       <small id="saldoLbl">Saldo do mês</small>
