@@ -14,6 +14,34 @@ const IPHONE = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfo
 const INSTALADO = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
 let chave = null, aqui = false, montado = false;
+let marcados = [], desvio = 0, relogio = null;      // desvio: diferença entre o relógio do servidor e o do aparelho
+
+/* "falta 1 h 23 min", "faltam 12 min 05 s", "faltam 40 s" */
+function falta(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), seg = s % 60;
+  const dois = (n) => String(n).padStart(2, '0');
+  if (h) return `falta${h > 1 || m > 1 ? 'm' : ''} ${h} h ${dois(m)} min`;
+  if (m) return `falta${m > 1 ? 'm' : ''} ${m} min ${dois(seg)} s`;
+  return `faltam ${seg} s`;
+}
+
+/* Atualiza, a cada segundo, quanto falta para cada aviso. */
+function contagem() {
+  const agora = Date.now() + desvio;
+  const txt = (l) => (l.avisando || l.quando <= agora ? 'avisando agora' : falta(l.quando - agora));
+  for (const l of marcados) {
+    const e = document.querySelector(`#lembLista [data-falta="${l.id}"]`);
+    if (e) e.textContent = txt(l);
+  }
+  const prox = marcados[0];
+  $('lembResumo').textContent = prox ? ` · às ${hm(prox.quando)} · ${txt(prox)}` + (marcados.length > 1 ? ` · mais ${marcados.length - 1}` : '') : '';
+  // passou da hora: busca a situação no servidor (o aviso saiu, ou está insistindo)
+  if (prox && !prox.avisando && prox.quando + 20000 < agora && !contagem.buscando) {
+    contagem.buscando = true;
+    atualizaLembrete().catch(() => {}).finally(() => { setTimeout(() => { contagem.buscando = false; }, 20000); });
+  }
+}
 
 function diz(texto) { $('lembAviso').textContent = texto || ''; }
 
@@ -63,13 +91,18 @@ async function ativa() {
 
 function pinta(d) {
   chave = d.chave;
+  marcados = d.lembretes;
+  if (Number.isFinite(d.agora)) desvio = d.agora - Date.now();
   const ul = $('lembLista');
   ul.textContent = '';
   for (const l of d.lembretes) {
     const li = document.createElement('li');
     li.className = 'linha';
     const t = document.createElement('span');
-    t.textContent = `Aviso às ${hm(l.quando)}`;
+    t.textContent = `Aviso às ${hm(l.quando)} · `;
+    const f = document.createElement('b');
+    f.dataset.falta = l.id;
+    t.append(f);
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'leve'; b.textContent = 'Cancelar';
     b.addEventListener('click', async () => {
@@ -79,7 +112,9 @@ function pinta(d) {
     li.append(t, b);
     ul.append(li);
   }
-  $('lembResumo').textContent = d.lembretes.length ? ' · aviso às ' + d.lembretes.map((l) => hm(l.quando)).join(', ') : '';
+  contagem();
+  if (marcados.length && !relogio) relogio = setInterval(contagem, 1000);
+  if (!marcados.length && relogio) { clearInterval(relogio); relogio = null; }
   $('lembSit').textContent = aqui
     ? 'Este aparelho recebe o aviso, mesmo com o Cartinhas fechado.'
     : 'Este aparelho ainda não recebe o aviso: sem isso, o lembrete vai por e-mail.';
@@ -113,13 +148,22 @@ function monta() {
   $('lembAtiva').addEventListener('click', async () => { diz(''); if (await ativa()) { diz('Avisos ligados neste aparelho.'); atualizaLembrete(); } });
 }
 
-/* Chamado sempre que a tela do ponto aparece. */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && montado && !$('lembrete').hidden) atualizaLembrete().catch(() => {});
+});
+
+/* Chamado sempre que a tela do ponto aparece, e quando a pessoa volta ao Cartinhas. */
 export async function atualizaLembrete() {
   const caixa = $('lembrete');
   if (!caixa || DIRETO) return;
   const r = await api('GET', 'api/lembretes');
-  if (!r.ok) { caixa.hidden = true; return; }
+  if (!r.ok) { caixa.hidden = true; document.body.style.paddingBottom = ''; return; }
   if (!montado) monta();
+  // abriu o Cartinhas com um aviso tocando: ele para de insistir
+  for (const l of r.dado.lembretes.filter((x) => x.avisando)) {
+    const f = await api('POST', 'api/lembretes/' + l.id + '/feito');
+    if (f.ok) r.dado = f.dado;
+  }
   const sub = await assinatura();
   aqui = false;
   if (sub && PODE && Notification.permission === 'granted') {
@@ -130,4 +174,5 @@ export async function atualizaLembrete() {
   }
   pinta(r.dado);
   caixa.hidden = false;
+  document.body.style.paddingBottom = '72px';      // a barra fica colada no fundo: o fim da página não pode ficar atrás dela
 }

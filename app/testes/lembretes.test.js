@@ -135,13 +135,12 @@ caso('Lembrete vencido é avisado no aparelho e sai da fila; o que ainda não ve
   await lembretes.passada(db, m, t0 + 30 * MIN);
   const antes = m.empurrados.length;
   await lembretes.passada(db, m, t0 + 60 * MIN + 1000);
-  await lembretes.passada(db, m, t0 + 61 * MIN);
   const e = estado(db);
   const d = m.empurrados[0] && m.empurrados[0].dado;
   return {
-    ok: antes === 0 && m.empurrados.length === 1 && e[0].estado === 'enviado' && e[1].estado === 'pendente' &&
-        d.t === 'lembrete' && /^\d\d:\d\d$/.test(d.hora) && !m.emails.length && lembretes.lista(db, a).length === 1,
-    obs: `antes da hora: nada · na hora: 1 aviso (${d && d.hora}) · não repete · o de 6 h continua marcado`,
+    ok: antes === 0 && m.empurrados.length === 1 && e[0].estado === 'pendente' && db.prepare('SELECT avisos FROM lembretes ORDER BY id').get().avisos === 1 && e[1].estado === 'pendente' &&
+        d.t === 'lembrete' && /^\d\d:\d\d$/.test(d.hora) && !m.emails.length && lembretes.lista(db, a).length === 2,
+    obs: `antes da hora: nada · na hora: 1 aviso (${d && d.hora}) · o de 6 h continua marcado`,
   };
 });
 
@@ -189,7 +188,7 @@ caso('Servidor parado por mais de 15 minutos: o lembrete não é avisado fora de
   const m = meiosFalsos({ ok: true, status: 201 });
   await lembretes.passada(db, m, t0 + 40 * MIN);
   const e = estado(db).map((x) => x.estado).join(',');
-  return { ok: e === 'expirado,enviado' && m.empurrados.length === 1 && !m.emails.length, obs: `35 min de atraso: expirado · 10 min de atraso: avisado (${e})` };
+  return { ok: e === 'expirado,pendente' && m.empurrados.length === 1 && !m.emails.length, obs: `35 min de atraso: expirado · 10 min de atraso: avisado (${e})` };
 });
 
 caso('Servidor reiniciado no meio de um envio: o lembrete volta para a fila', async () => {
@@ -201,7 +200,7 @@ caso('Servidor reiniciado no meio de um envio: o lembrete volta para a fila', as
   lembretes.prepara(db);
   const m = meiosFalsos({ ok: true, status: 201 });
   await lembretes.passada(db, m, t0 + 6 * MIN);
-  return { ok: estado(db)[0].estado === 'enviado' && m.empurrados.length === 1, obs: 'depois de religar, o aviso sai' };
+  return { ok: db.prepare('SELECT avisos FROM lembretes').get().avisos === 1 && m.empurrados.length === 1, obs: 'depois de religar, o aviso sai' };
 });
 
 caso('Cancelado não avisa; adiado avisa de novo 10 minutos depois', async () => {
@@ -238,6 +237,66 @@ caso('A hora do aviso é a do fuso de quem marcou (Manaus, Rio Branco, Brasília
   await lembretes.passada(db, m, t0 + 61 * MIN);
   const h = m.emails.map((e) => e.hora).join(' ');
   return { ok: h === '12:00 11:00 13:00 13:00', obs: 'o mesmo instante sai como ' + h + ' (Manaus, Rio Branco, Brasília, fuso inválido → Brasília)' };
+});
+
+caso('O aviso insiste a cada minuto, cinco vezes, e para sozinho', async () => {
+  const { db, a } = bancoNovo();
+  const t0 = Date.now();
+  lembretes.guardaAparelho(db, a, aparelho().assinatura);
+  lembretes.cria(db, a, { emMin: 5 }, t0);
+  const m = meiosFalsos({ ok: true, status: 201 });
+  const quando = [];
+  for (let s = 0; s <= 10 * 60; s += 15) {                 // 10 minutos de relogio, de 15 em 15 segundos
+    const antes = m.empurrados.length;
+    await lembretes.passada(db, m, t0 + 5 * MIN + s * 1000);
+    if (m.empurrados.length > antes) quando.push(s);
+  }
+  const ns = m.empurrados.map((x) => x.dado.n).join(',');
+  return { ok: quando.join(',') === '0,60,120,180,240' && ns === '1,2,3,4,5' && estado(db)[0].estado === 'enviado' && !m.emails.length && !lembretes.lista(db, a).length,
+    obs: `avisos aos ${quando.join(', ')} segundos · numerados ${ns} · depois disso, silêncio` };
+});
+
+caso('"Já bati" (ou abrir o Cartinhas) para a insistência; "Adiar" para e recomeça 10 minutos depois', async () => {
+  const { db, a } = bancoNovo();
+  const t0 = Date.now();
+  lembretes.guardaAparelho(db, a, aparelho().assinatura);
+  const c1 = lembretes.cria(db, a, { emMin: 5 }, t0).lembretes[0].id;
+  const m = meiosFalsos({ ok: true, status: 201 });
+  await lembretes.passada(db, m, t0 + 5 * MIN);
+  await lembretes.passada(db, m, t0 + 6 * MIN);
+  const tocando = lembretes.lista(db, a)[0].avisando;
+  lembretes.conclui(db, a, c1);
+  lembretes.conclui(db, a, c1);                               // tocar duas vezes nao da erro
+  for (let i = 7; i <= 12; i++) await lembretes.passada(db, m, t0 + i * MIN);
+  const depoisDoJaBati = m.empurrados.length;
+  const c2 = lembretes.cria(db, a, { emMin: 20 }, t0).lembretes[0].id;
+  lembretes.conclui(db, a, c2);                               // ainda nao tocou: "feito" nao apaga lembrete futuro
+  const futuroFica = lembretes.lista(db, a).length === 1;
+  await lembretes.passada(db, m, t0 + 20 * MIN);
+  lembretes.adia(db, a, c2, 10, t0 + 20 * MIN + 5000);
+  for (let s = 15; s <= 9 * 60; s += 15) await lembretes.passada(db, m, t0 + 20 * MIN + s * 1000);
+  const durantePausa = m.empurrados.length;
+  await lembretes.passada(db, m, t0 + 30 * MIN + 6000);
+  const ult = m.empurrados[m.empurrados.length - 1].dado;
+  return { ok: tocando && depoisDoJaBati === 2 && futuroFica && durantePausa === 3 && m.empurrados.length === 4 && ult.n === 1 && ult.id === c2,
+    obs: '2 avisos, "Já bati", e mais nenhum em 6 min · lembrete futuro não é apagado · adiado: silêncio por 10 min e recomeça do 1º aviso' };
+});
+
+caso('Aviso que só falha na repetição não vira e-mail; cancelar no meio para a insistência', async () => {
+  const { db, a } = bancoNovo();
+  const t0 = Date.now();
+  lembretes.guardaAparelho(db, a, aparelho().assinatura);
+  lembretes.cria(db, a, { emMin: 5 }, t0);
+  let n = 0;
+  const m = meiosFalsos(() => (++n === 1 ? { ok: true, status: 201 } : { ok: false, status: 503 }));
+  for (let i = 5; i <= 9; i++) await lembretes.passada(db, m, t0 + i * MIN);
+  const semEmail = m.emails.length === 0 && estado(db)[0].estado === 'enviado';
+  const c = lembretes.cria(db, a, { emMin: 20 }, t0).lembretes[0].id;
+  const m2 = meiosFalsos({ ok: true, status: 201 });
+  await lembretes.passada(db, m2, t0 + 20 * MIN);
+  lembretes.cancela(db, a, c);
+  for (let i = 21; i <= 25; i++) await lembretes.passada(db, m2, t0 + i * MIN);
+  return { ok: semEmail && m2.empurrados.length === 1, obs: 'repetição que falha: sem e-mail · cancelado depois do 1º aviso: não toca mais' };
 });
 
 /* ---------- 3. as rotas ---------- */
@@ -277,13 +336,15 @@ caso('Pelas rotas: precisa estar logado, e uma conta não vê nem mexe no lembre
     const bCancela = (await pede(B, 'DELETE', '/api/lembretes/' + id)).s;
     const bAdia = (await pede(B, 'POST', '/api/lembretes/' + id + '/adiar')).s;
     const feitos = await app.passaLembretes(Date.now() + 2 * MIN);
+    const bFeito = (await pede(B, 'POST', '/api/lembretes/' + id + '/feito'));
+    const aindaToca = (await pede(A, 'GET', '/api/lembretes')).d.lembretes.some((x) => x.id === id && x.avisando);
     const aAdia = (await pede(A, 'POST', '/api/lembretes/' + id + '/adiar'));
     const aCancela = (await pede(A, 'DELETE', '/api/lembretes/' + id)).s;
     const chave = Buffer.from(criado.d.chave, 'base64url');
     const guardaPrivada = JSON.stringify(criado.d).includes('PRIVATE');
     return {
       ok: semLogin === 401 && semCab === 400 && ap.s === 200 && ap.d.aparelhos === 1 && apRuim === 400 && criado.s === 201 &&
-          vistoPorB.lembretes.length === 0 && vistoPorB.aparelhos === 0 && bCancela === 404 && bAdia === 404 &&
+          vistoPorB.lembretes.length === 0 && vistoPorB.aparelhos === 0 && bCancela === 404 && bAdia === 404 && bFeito.s === 200 && aindaToca &&
           feitos === 1 && enviados.length === 1 && enviados[0].id === id && aAdia.s === 200 && aAdia.d.lembretes.length === 1 && aCancela === 200 &&
           chave.length === 65 && !guardaPrivada,
       obs: `sem login ${semLogin} · sem cabeçalho ${semCab} · aparelho ruim ${apRuim} · outra conta vê 0, cancelar ${bCancela}, adiar ${bAdia} · avisado ${enviados.length} · dono adia ${aAdia.s} e cancela ${aCancela}`,

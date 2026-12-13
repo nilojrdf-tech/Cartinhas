@@ -75,6 +75,16 @@ button.pri{background:var(--bb);color:#fff;border-color:var(--bb)}
 button.leve{border-color:var(--line);color:var(--ink);background:transparent}
 button[disabled]{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* Lembrete: botão flutuante no fundo da tela do ponto, sempre à vista; ao tocar, abre um painel para cima */
+.lembFixo{position:fixed;z-index:20;margin:0;bottom:calc(14px + env(safe-area-inset-bottom));left:12px;right:12px;
+  max-width:520px;margin-inline:auto;max-height:78vh;overflow-y:auto;padding:0 16px 14px;border-radius:18px;
+  box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.lembFixo:not([open]){left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);
+  border-radius:999px;padding:0 18px;border-color:var(--bb)}
+.lembFixo>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;position:sticky;top:0;background:var(--card);
+  list-style:none;text-align:center;display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;justify-content:center}
+.lembFixo>summary::-webkit-details-marker{display:none}
+.lembFixo[open]>summary::after{content:"Fechar";font-weight:400;font-size:.85em;margin-left:auto;text-decoration:underline}
 .linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grade3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -267,16 +277,12 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="pri" type="button" id="btnInstalar" hidden>Instalar</button>
     <button class="leve" type="button" id="btnDepois">Agora não</button>
   </div>
-  <details class="cartao" id="lembrete" hidden>
-    <summary style="cursor:pointer;font-weight:700"><span aria-hidden="true">⏰ </span>Lembrete para bater o ponto<span class="mut" id="lembResumo" style="font-weight:400"></span></summary>
+  <details class="cartao lembFixo" id="lembrete" hidden>
+    <summary><span aria-hidden="true">⏰ </span>Lembrete para bater o ponto<span class="mut" id="lembResumo" style="font-weight:400"></span></summary>
     <p class="mut" style="margin-top:12px">Me avise daqui a:</p>
     <div class="linha" id="lembAtalhos">
-      <button class="leve" type="button" data-min="30">30 min</button>
       <button class="leve" type="button" data-min="60">1 h</button>
-      <button class="leve" type="button" data-min="120">2 h</button>
-      <button class="leve" type="button" data-min="240">4 h</button>
       <button class="leve" type="button" data-min="360">6 h</button>
-      <button class="leve" type="button" data-min="480">8 h</button>
     </div>
     <div class="linha">
       <label for="lembHora">Ou às</label>
@@ -285,6 +291,14 @@ button[disabled]{opacity:.55;cursor:default}
     </div>
     <ul id="lembLista" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
     <p id="lembAviso" role="status"></p>
+    <p class="mut">Na hora, o aviso toca e repete a cada minuto, até 5 vezes. Ele para quando você toca em "Já bati" ou "Adiar", ou abre o Cartinhas.</p>
+    <details>
+      <summary class="mut" style="cursor:pointer">Como deixar o som do aviso mais alto</summary>
+      <p class="mut">O som e o volume são os de notificação do seu celular. Deixe o volume de notificações alto e o celular fora do silencioso.</p>
+      <p class="mut"><b>Android:</b> segure o dedo no ícone do Cartinhas, toque em "Informações do app", depois em "Notificações" e na categoria que aparecer. Em "Som", escolha um toque longo, de alarme, e ligue "Exibir na tela" e "Vibração".</p>
+      <p class="mut"><b>iPhone:</b> em Ajustes, toque em "Notificações", depois em "Cartinhas", e ligue "Sons" e "Tela Bloqueada". O som é escolhido em Ajustes, "Som e Tato".</p>
+      <p class="mut">O aviso não toca sem parar como um despertador e não fura o modo silencioso nem o "Não Perturbe".</p>
+    </details>
     <p class="mut" id="lembSit"></p>
     <button class="pri" type="button" id="lembAtiva" hidden>Ativar avisos neste aparelho</button>
   </details>

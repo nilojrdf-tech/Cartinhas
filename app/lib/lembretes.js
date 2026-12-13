@@ -16,6 +16,8 @@ const VALIDADE = 15 * MIN;             // passou disso sem conseguir avisar: nao
 const MAX_ABERTOS = 5;
 const MAX_APARELHOS = 6;
 const MAX_TENTATIVAS = 3;
+const MAX_AVISOS = 5;                  // o aviso insiste: ate 5 vezes, uma por minuto, ate a pessoa responder
+const ENTRE_AVISOS = MIN;
 
 const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS ajustes (
@@ -48,6 +50,9 @@ CREATE INDEX IF NOT EXISTS ix_lembretes_estado ON lembretes(estado, dispara_em);
 function prepara(db) {
   db.exec(ESQUEMA);
   if (!db.prepare('PRAGMA table_info(lembretes)').all().some((c) => c.name === 'fuso')) db.exec('ALTER TABLE lembretes ADD COLUMN fuso TEXT');
+  const cols = db.prepare('PRAGMA table_info(lembretes)').all().map((c) => c.name);
+  if (!cols.includes('avisos')) db.exec('ALTER TABLE lembretes ADD COLUMN avisos INTEGER NOT NULL DEFAULT 0');     // quantas vezes ja avisou
+  if (!cols.includes('avisa_em')) db.exec('ALTER TABLE lembretes ADD COLUMN avisa_em INTEGER');                 // quando insiste de novo
   // ficou no meio de um envio quando o servidor parou: volta para a fila
   db.prepare("UPDATE lembretes SET estado = 'pendente' WHERE estado = 'enviando'").run();
 }
@@ -74,8 +79,8 @@ function hora(ms, fuso) {
 }
 
 function lista(db, conta) {
-  return db.prepare("SELECT codigo, dispara_em FROM lembretes WHERE conta_id = ? AND estado IN ('pendente','enviando') ORDER BY dispara_em")
-    .all(conta.id).map((x) => ({ id: x.codigo, quando: x.dispara_em }));
+  return db.prepare("SELECT codigo, dispara_em, avisos FROM lembretes WHERE conta_id = ? AND estado IN ('pendente','enviando') ORDER BY dispara_em")
+    .all(conta.id).map((x) => ({ id: x.codigo, quando: x.dispara_em, avisando: x.avisos > 0 }));
 }
 
 function resumo(db, conta) {
@@ -132,28 +137,35 @@ function cancela(db, conta, codigo) {
   return resumo(db, conta);
 }
 
+/* "Ja bati", ou a pessoa abriu o Cartinhas: o aviso para de insistir. Nao reclama se ja tinha parado. */
+function conclui(db, conta, codigo) {
+  db.prepare("UPDATE lembretes SET estado = 'enviado', feito_em = ? WHERE conta_id = ? AND codigo = ? AND estado IN ('pendente','enviando') AND avisos > 0")
+    .run(Date.now(), conta.id, String(codigo));
+  return resumo(db, conta);
+}
+
 /* "Adiar 10 min", pelo botao da notificacao: vale para um lembrete da propria conta, ja avisado ou nao. */
 function adia(db, conta, codigo, minutos = 10, agora = Date.now()) {
   const l = db.prepare('SELECT id FROM lembretes WHERE conta_id = ? AND codigo = ?').get(conta.id, String(codigo));
   if (!l) throw new Recusa('lembrete_nao_achei', 'Esse lembrete não existe mais.', 404);
-  db.prepare("UPDATE lembretes SET estado = 'pendente', dispara_em = ?, tentativas = 0, feito_em = NULL WHERE id = ?")
+  db.prepare("UPDATE lembretes SET estado = 'pendente', dispara_em = ?, tentativas = 0, avisos = 0, avisa_em = NULL, feito_em = NULL WHERE id = ?")
     .run(agora + minutos * MIN, l.id);
   return resumo(db, conta);
 }
 
 /* Uma passada: avisa o que venceu. `meios` = { empurra(assinatura, dado, chaves, op), email(conta, quandoMs) }. */
 async function passada(db, meios, agora = Date.now()) {
-  const vencidos = db.prepare("SELECT * FROM lembretes WHERE estado = 'pendente' AND dispara_em <= ? ORDER BY dispara_em LIMIT 20").all(agora);
+  const vencidos = db.prepare("SELECT * FROM lembretes WHERE estado = 'pendente' AND COALESCE(avisa_em, dispara_em) <= ? ORDER BY dispara_em LIMIT 20").all(agora);
   const fim = (id, estado) => db.prepare('UPDATE lembretes SET estado = ?, feito_em = ? WHERE id = ?').run(estado, Date.now(), id);
   let feitos = 0;
   for (const l of vencidos) {
-    if (agora - l.dispara_em > VALIDADE) { fim(l.id, 'expirado'); continue; }
+    if (agora - l.dispara_em > VALIDADE) { fim(l.id, l.avisos ? 'enviado' : 'expirado'); continue; }
     const conta = db.prepare('SELECT id, matricula, email, ativa FROM contas WHERE id = ?').get(l.conta_id);
     if (!conta || !conta.ativa) { fim(l.id, 'cancelado'); continue; }
     db.prepare("UPDATE lembretes SET estado = 'enviando', tentativas = tentativas + 1 WHERE id = ?").run(l.id);
     const ch = chaves(db);
     const aparelhos = db.prepare('SELECT * FROM aparelhos WHERE conta_id = ?').all(conta.id);
-    const dado = { t: 'lembrete', id: l.codigo, quando: l.dispara_em, hora: hora(l.dispara_em, l.fuso), vence: l.dispara_em + VALIDADE };
+    const dado = { t: 'lembrete', n: l.avisos + 1, id: l.codigo, quando: l.dispara_em, hora: hora(l.dispara_em, l.fuso), vence: l.dispara_em + VALIDADE };
     let chegou = false, tentarDeNovo = false;
     for (const a of aparelhos) {
       let r;
@@ -166,10 +178,16 @@ async function passada(db, meios, agora = Date.now()) {
       else if (r.status === 0 || r.status === 408 || r.status === 429 || r.status >= 500) tentarDeNovo = true;
     }
     // cancelado ou adiado enquanto o envio acontecia: nao mexe mais
-    const atual = db.prepare('SELECT estado, tentativas FROM lembretes WHERE id = ?').get(l.id);
+    const atual = db.prepare('SELECT estado, tentativas, avisos FROM lembretes WHERE id = ?').get(l.id);
     if (!atual || atual.estado !== 'enviando') continue;
     feitos++;
-    if (chegou) { fim(l.id, 'enviado'); continue; }
+    if (chegou) {
+      // insiste daqui a um minuto, ate o limite; quem responde (Ja bati, Adiar, abrir o Cartinhas) interrompe
+      if (atual.avisos + 1 >= MAX_AVISOS) { db.prepare('UPDATE lembretes SET avisos = avisos + 1 WHERE id = ?').run(l.id); fim(l.id, 'enviado'); }
+      else db.prepare("UPDATE lembretes SET estado = 'pendente', avisos = avisos + 1, tentativas = 0, avisa_em = ? WHERE id = ?").run(agora + ENTRE_AVISOS, l.id);
+      continue;
+    }
+    if (atual.avisos > 0) { fim(l.id, 'enviado'); continue; }     // ja avisou ao menos uma vez: a insistencia que falha nao vira e-mail
     if (tentarDeNovo && atual.tentativas < MAX_TENTATIVAS) {
       db.prepare("UPDATE lembretes SET estado = 'pendente' WHERE id = ?").run(l.id);
       continue;
@@ -184,4 +202,4 @@ async function passada(db, meios, agora = Date.now()) {
   return feitos;
 }
 
-module.exports = { prepara, chaves, resumo, lista, guardaAparelho, tiraAparelho, cria, cancela, adia, passada, hora, VALIDADE, MAX_ABERTOS };
+module.exports = { prepara, chaves, resumo, lista, guardaAparelho, tiraAparelho, cria, cancela, conclui, adia, passada, MAX_AVISOS, hora, VALIDADE, MAX_ABERTOS };

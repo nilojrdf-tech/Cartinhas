@@ -6,7 +6,7 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-13';
+const CASCA = 'cartinhas-casca-14';
 const ARQUIVOS = [
   '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',
@@ -66,7 +66,7 @@ self.addEventListener('push', (e) => {
     const op = {
       body: !eh ? 'Abra o Cartinhas para conferir.'
         : atrasado ? 'Este lembrete chegou atrasado. Confira o seu ponto.'
-        : (p.hora ? `Lembrete das ${p.hora}: ` : '') + 'hora de bater o ponto no SRP.',
+        : (p.hora ? `Lembrete das ${p.hora}: ` : '') + 'hora de bater o ponto no SRP.' + (p.n > 1 ? ` (${p.n}º aviso)` : ''),
       icon: '/icone-192.png',
       badge: '/icone-192.png',
       tag: eh ? 'lembrete-' + p.id : 'cartinhas',
@@ -84,10 +84,10 @@ self.addEventListener('notificationclick', (e) => {
   const id = e.notification.data && e.notification.data.id;
   e.notification.close();
   e.waitUntil((async () => {
-    if (e.action === 'feito') return;
-    if (e.action === 'adiar' && id) {
+    // "Ja bati" e "Adiar" respondem ao servidor, que para de insistir
+    if ((e.action === 'adiar' || e.action === 'feito') && id) {
       try {
-        const r = await fetch('/api/lembretes/' + id + '/adiar', { method: 'POST', headers: { 'x-cartinhas': '1' }, credentials: 'same-origin' });
+        const r = await fetch('/api/lembretes/' + id + '/' + e.action, { method: 'POST', headers: { 'x-cartinhas': '1' }, credentials: 'same-origin' });
         if (r.ok) return;
       } catch (_) {}
     }

@@ -393,10 +393,11 @@ function cria(op = {}) {
       const b = await corpoJson(req, 8192);
       return responde(res, 200, m === 'POST' ? lembretes.guardaAparelho(db, eu, b) : lembretes.tiraAparelho(db, eu, b.endpoint));
     }
-    mm = /^\/api\/lembretes\/([A-Za-z0-9_-]{8,40})(\/adiar)?$/.exec(p);
+    mm = /^\/api\/lembretes\/([A-Za-z0-9_-]{8,40})(\/adiar|\/feito)?$/.exec(p);
     if (mm && mm[2] && m === 'POST') {
       exigeCabecalho(req);
-      return responde(res, 200, lembretes.adia(db, exigeConta(req), mm[1]));
+      const eu = exigeConta(req);
+      return responde(res, 200, mm[2] === '/feito' ? lembretes.conclui(db, eu, mm[1]) : lembretes.adia(db, eu, mm[1]));
     }
     if (mm && !mm[2] && m === 'DELETE') {
       exigeCabecalho(req);

@@ -7,7 +7,11 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
-    itens: ['Novo no celular: lembrete para bater o ponto. Escolha daqui a quanto tempo (30 min, 1 h, 6 h…) ou um horário, e o Cartinhas avisa no celular, mesmo fechado. Na primeira vez ele pede a permissão de avisos; sem ela, o lembrete vai por e-mail.'],
+    itens: ['O lembrete de bater o ponto agora insiste: toca de novo a cada minuto, até 5 vezes, e para quando você toca em "Já bati" ou "Adiar", ou abre o Cartinhas. O lembrete agora fica num botão flutuante no fundo da tela, sempre à vista: toque nele para marcar. Ele mostra a hora marcada e quanto tempo falta, contando ao vivo. Há também a explicação de como deixar o som do aviso mais alto.'],
+  },
+  {
+    data: '2026-12-12',
+    itens: ['Novo no celular: lembrete para bater o ponto. Escolha daqui a 1 h, daqui a 6 h ou um horário, e o Cartinhas avisa no celular, mesmo fechado. Na primeira vez ele pede a permissão de avisos; sem ela, o lembrete vai por e-mail.'],
   },
   {
     data: '2026-12-12',
