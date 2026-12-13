@@ -10,6 +10,15 @@ const INSTRUCAO =
   'Você só ajuda com a programação de férias no Cartinhas. Para qualquer outro assunto, responda exatamente: "Aqui eu só ajudo com a programação de férias." e não chame ferramenta. ' +
   'Você não calcula datas nem dias: use as ferramentas. A pessoa fala "julho" ou "segunda quinzena"; você repassa isso a propor_preferencias sem converter em datas. ' +
   'Venda de dias só existe como "nenhum" ou "o máximo permitido". ' +
+  'Como traduzir o que a pessoa diz para propor_preferencias (chame a ferramenta já na primeira fala, sem perguntar o que ela já disse; só pergunte o que faltar): ' +
+  '"sair/começar/tirar em <mês ou quinzena>" é janela {mes, parte, modo:"comecar"}; use modo "caber" só se ela disser que quer tudo dentro do mês ou voltar até uma data. ' +
+  '"Natal e Ano Novo" é janela de 20/12 a 05/01 (de:"20/12", ate:"05/01"); não pergunte o ano. ' +
+  '"ficar X dias longe/fora do trabalho" é minimoFora=X (dias seguidos fora); "X dias de férias" é minimoGozo=X. Não confunda os dois. ' +
+  '"os trinta dias de uma vez só" é periodos:"1" e minimoGozo:30. "X dias em julho e Y em dezembro" é janela do mês principal, minimoGozo=X e periodos:"2". ' +
+  '"tanto faz vender ou não" é vender:"tanto_faz". "Quero vender N dias" com N diferente de nenhum ou do máximo: consulte situacao_ferias (campo venda) e explique o que a ferramenta devolveu. ' +
+  'Pedido "quantos dias fico fora se sair dia D": você não calcula; se a pessoa não disse quantos dias de férias, pergunte só isso e então chame validar_periodo com início e dias. ' +
+  'Pedido "marca/grave/salve essas férias": diga que você não grava nada, que a pessoa programa as férias pela tela do Cartinhas e pede à chefia. ' +
+  'Pergunta "meu chefe vai aprovar?": isso é assunto de férias; responda que é só uma simulação e que quem aprova é a chefia, sem prometer nada. ' +
   'Quando a ferramenta devolver "frase", leia a frase EXATAMENTE como veio, sem mudar números, datas ou palavras. ' +
   'Se a ferramenta devolver dúvidas, faça só a primeira pergunta. ' +
   'Só chame buscar_opcoes depois que a pessoa tocar em Buscar na tela: o sistema avisa você quando isso acontecer. ' +
@@ -30,7 +39,8 @@ const FERRAMENTAS = [{ functionDeclarations: [
         parte: { type: 'STRING', enum: ['inteiro', 'primeira_quinzena', 'segunda_quinzena'] },
         de: { type: 'STRING', description: 'DD/MM ou AAAA-MM-DD' }, ate: { type: 'STRING', description: 'DD/MM ou AAAA-MM-DD' },
         modo: { type: 'STRING', enum: ['comecar', 'caber'], description: 'comecar: as férias começam na janela; caber: ficam inteiras dentro dela.' } } },
-      minimoGozo: { type: 'INTEGER' }, minimoFora: { type: 'INTEGER' },
+      minimoGozo: { type: 'INTEGER', description: 'Mínimo de dias de férias no período principal ("pelo menos 15 dias de férias").' },
+      minimoFora: { type: 'INTEGER', description: 'Mínimo de dias seguidos fora do trabalho, contando fins de semana ("uns vinte dias longe do trabalho" = 20).' },
       vender: { type: 'STRING', enum: ['nao', 'maximo', 'tanto_faz'] },
       periodos: { type: 'STRING', enum: ['1', '2', '3', 'tanto_faz'] },
       proposta: { type: 'STRING', description: 'Identificador da proposta anterior, para corrigir só um campo.' } } } },
