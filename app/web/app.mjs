@@ -480,7 +480,7 @@ function pintaDias() {
         <span class="sem">${esc(R.WD[R.wd(x.d)])}${x.tipo !== 'util' ? ' · ' + esc({ folga: 'folga', feriado: 'feriado', ferias: 'férias' }[x.tipo]) : ''}</span>
         <span class="vale ${classe}">${esc(vale)}</span>
       </div>
-      <div class="marcas">${esc(x.marcas || '—')}${r.odd ? ' <span class="nota">(marcação ímpar)</span>' : ''}</div>
+      ${x.marcas || !(x.obs || (r.fora && x.d >= h)) ? `<div class="marcas">${esc(x.marcas || '—')}${r.odd ? ' <span class="nota">(marcação ímpar)</span>' : ''}</div>` : ''}
       ${x.obs ? `<div class="nota">${esc(x.obs)}</div>` : ''}
       ${r.fora && x.d >= h ? '<div class="nota">ainda não entra no saldo</div>' : ''}
       ${naFila ? '<div class="nota">editado aqui, ainda não enviado</div>' : ''}
@@ -924,7 +924,7 @@ pintaSinal();
 $('btnTentar').addEventListener('click', () => { mostra('telaCarrega'); rota(); });
 
 api('GET', '/api/saude').then((r) => {
-  $('versao').textContent = r.ok ? `${r.dado.vagas.ativas} de ${r.dado.vagas.total} vagas em uso` : '';
+  $('versao').textContent = r.ok ? `${r.dado.vagas.ativas + (r.dado.vagas.reservadas || 0)} de ${r.dado.vagas.total} vagas ocupadas` : '';
 });
 
 rota();

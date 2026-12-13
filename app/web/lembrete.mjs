@@ -118,11 +118,14 @@ function pinta(d) {
     ? 'Este aparelho recebe o aviso, mesmo com o Cartinhas fechado.'
     : 'Este aparelho ainda não recebe o aviso: sem isso, o lembrete vai por e-mail.';
   $('lembAtiva').hidden = aqui;
+  $('lembTesta').hidden = !aqui;
 }
 
 async function marca(pedido) {
   diz('');
+  const primeira = !aqui;
   if (!aqui) await ativa();                       // pede a permissão no mesmo toque; se não der, segue por e-mail
+  if (primeira && aqui) $('lembSom').open = true;  // acabou de ligar os avisos: mostra como deixar o aviso alto
   const sobra = $('lembAviso').textContent;
   try { pedido.fuso = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) {}
   const r = await api('POST', 'api/lembretes', pedido);
@@ -169,7 +172,21 @@ function monta() {
     marca({ emMin: n });
     $('lembH').value = ''; $('lembM').value = ''; rotulo();
   });
-  $('lembAtiva').addEventListener('click', async () => { diz(''); if (await ativa()) { diz('Avisos ligados neste aparelho.'); atualizaLembrete(); } });
+  $('lembAtiva').addEventListener('click', async () => {
+    diz('');
+    if (await ativa()) {
+      diz('Avisos ligados neste aparelho. Agora deixe o aviso alto: siga os passos abaixo e toque em "Testar o aviso agora".');
+      $('lembSom').open = true;                       // o passo a passo do som, logo depois de ativar
+      atualizaLembrete();
+    }
+  });
+  $('lembTesta').addEventListener('click', async () => {
+    diz('Enviando o aviso de teste…');
+    const r = await api('POST', 'api/lembretes/teste');
+    if (!r.ok) { diz(r.dado.recado || 'Sem conexão agora. Tente de novo.'); return; }
+    diz(r.dado.enviados ? 'Aviso de teste enviado: ele chega em alguns segundos. Se não ouvir o som, siga os passos abaixo.' : 'Este aparelho deixou de receber avisos. Toque em "Ativar avisos neste aparelho".');
+    if (!r.dado.enviados) atualizaLembrete();
+  });
 }
 
 document.addEventListener('visibilitychange', () => {

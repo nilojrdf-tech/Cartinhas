@@ -393,6 +393,14 @@ function cria(op = {}) {
       const b = await corpoJson(req, 8192);
       return responde(res, 200, m === 'POST' ? lembretes.guardaAparelho(db, eu, b) : lembretes.tiraAparelho(db, eu, b.endpoint));
     }
+    if (p === '/api/lembretes/teste' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const ult = testes.get(eu.id) || 0;
+      if (Date.now() - ult < 20000) throw new Recusa('teste_cedo', 'Espere alguns segundos para testar de novo.', 429);
+      testes.set(eu.id, Date.now());
+      return responde(res, 200, await lembretes.testa(db, eu, meios));
+    }
     mm = /^\/api\/lembretes\/([A-Za-z0-9_-]{8,40})(\/adiar|\/feito)?$/.exec(p);
     if (mm && mm[2] && m === 'POST') {
       exigeCabecalho(req);
@@ -449,6 +457,7 @@ function cria(op = {}) {
       await postal.envia({ para: conta.email, assunto: t.assunto, corpo: t.corpo });
     },
   };
+  const testes = new Map();      // "Testar o aviso": no maximo um a cada 20 segundos por conta
   let passando = false;
   async function passaLembretes(agora) {
     if (passando) return 0;

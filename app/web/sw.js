@@ -6,7 +6,7 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-15';
+const CASCA = 'cartinhas-casca-16';
 const ARQUIVOS = [
   '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',
@@ -59,6 +59,13 @@ self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
     let p = {};
     try { p = e.data ? e.data.json() : {}; } catch (_) {}
+    if (p.t === 'teste') {
+      await self.registration.showNotification('Cartinhas — teste do aviso', {
+        body: 'Assim o lembrete vai chegar. Se ouviu o som e viu este aviso na tela, está tudo certo.',
+        icon: '/icone-192.png', badge: '/icone-192.png', tag: 'cartinhas-teste', renotify: true, vibrate: [500, 200, 500],
+      });
+      return;
+    }
     const eh = p.t === 'lembrete' && typeof p.id === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(p.id);
     // a hora e escrita no relogio deste aparelho
     if (eh && Number.isFinite(p.quando)) { try { p.hora = new Date(p.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (_) {} }

@@ -153,6 +153,22 @@ function adia(db, conta, codigo, minutos = 10, agora = Date.now()) {
   return resumo(db, conta);
 }
 
+/* "Testar o aviso": manda agora, a todos os aparelhos da conta, um aviso que nao e lembrete.
+   Serve para a pessoa ouvir o som e ajustar o celular. Devolve quantos aparelhos receberam. */
+async function testa(db, conta, meios) {
+  const aparelhos = db.prepare('SELECT * FROM aparelhos WHERE conta_id = ?').all(conta.id);
+  const ch = chaves(db);
+  let n = 0;
+  for (const a of aparelhos) {
+    let r;
+    try { r = await meios.empurra({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, { t: 'teste' }, ch, { ttl: 60 }); }
+    catch (_) { r = { ok: false, status: 0 }; }
+    if (r.ok) n++;
+    else if (r.status === 404 || r.status === 410) db.prepare('DELETE FROM aparelhos WHERE id = ?').run(a.id);
+  }
+  return { ...resumo(db, conta), enviados: n };
+}
+
 /* Uma passada: avisa o que venceu. `meios` = { empurra(assinatura, dado, chaves, op), email(conta, quandoMs) }. */
 async function passada(db, meios, agora = Date.now()) {
   const vencidos = db.prepare("SELECT * FROM lembretes WHERE estado = 'pendente' AND COALESCE(avisa_em, dispara_em) <= ? ORDER BY dispara_em LIMIT 20").all(agora);
@@ -204,4 +220,4 @@ async function passada(db, meios, agora = Date.now()) {
   return feitos;
 }
 
-module.exports = { prepara, chaves, resumo, lista, guardaAparelho, tiraAparelho, cria, cancela, conclui, adia, passada, MAX_AVISOS, hora, VALIDADE, MAX_ABERTOS };
+module.exports = { prepara, chaves, resumo, lista, guardaAparelho, tiraAparelho, cria, cancela, conclui, adia, passada, testa, MAX_AVISOS, hora, VALIDADE, MAX_ABERTOS };

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffcc00">
 <title>Cartinhas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iI0ZGQ0MwMCIvPgogIDxyZWN0IHg9IjY0IiB5PSIxMzIiIHdpZHRoPSIzMzAiIGhlaWdodD0iMjM2IiByeD0iMzQiIGZpbGw9IiMwMDNFNkIiLz4KICA8cGF0aCBkPSJNODYgMTYwIEwyMjkgMjY4IFEyMjkgMjY4IDIyOSAyNjggTDM3MiAxNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGQ0MwMCIgc3Ryb2tlLXdpZHRoPSIyNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzU4IiByPSI5OCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMDAzRTZCIiBzdHJva2Utd2lkdGg9IjIyIi8+CiAgPHBhdGggZD0iTTM3OCAzMDAgVjM1OCBMNDE4IDM4NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAzRTZCIiBzdHJva2Utd2lkdGg9IjI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,6 +202,9 @@ button.fcol:hover{border-color:var(--b)}button.fcol[disabled]{cursor:default}
 .f-digita{flex-basis:100%;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.f-digita .frow{align-items:flex-end;gap:8px 12px;flex-wrap:wrap}.f-digita .fcampo{width:auto}.f-digita input{min-height:44px}.f-digita input[type=number]{width:8em}
 .fsem{color:var(--mut)}tr.fsem td{color:var(--mut);font-style:italic}
 .ffaixa{position:sticky;top:0;z-index:3;background:var(--bb);color:#fff;border-radius:12px;padding:12px 16px;margin:12px 0;box-shadow:0 4px 14px #0003}
+@media(max-width:600px){.ffaixa{position:static;box-shadow:none}}
+/* dicas no celular: cada mês vira um bloco, com o botão ao lado, sem coluna escondida */
+@media(max-width:600px){.fdicas thead{display:none}.fdicas tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.fdicas td{border:0;padding:1px 0;text-align:start}.fdicas td:nth-child(-n+4){grid-column:1}.fdicas td:nth-child(1){font-weight:700}.fdicas td:last-child{grid-column:2;grid-row:1/span 4;align-self:center}.fdicas td.n:nth-child(3)::after{content:' dias seguidos fora'}.fdicas td.n:nth-child(4)::after{content:' dias úteis poupados'}.fdicas td.n{color:var(--mut)}}
 .ffaixa .fn{font:800 clamp(17px,2.4vw,22px)/1.25 "Inter Tight",system-ui,sans-serif}.ffaixa .fcic{display:block;font-size:13px;opacity:.85}
 .ffaixa-det:empty{display:none}.ffaixa-det{background:light-dark(#e7f0f8,#1d2c3a);border-radius:12px;padding:10px 14px;margin:-4px 0 12px;font-size:14px}.ffaixa-det p{margin:4px 0}
 .ffaixa.fx-ok{background:light-dark(#0a7a3d,#1f5c3b)}.ffaixa.fx-urg{background:light-dark(#b3141a,#5a1f2b)}
@@ -839,9 +843,10 @@ function pintaTema(){
   const claro=temaAtual()==='dark',b=$('btnTema'),texto=claro?'Tema claro':'Tema escuro';
   b.innerHTML=(claro?SUN:MOON)+'<span class="tema-texto">'+texto+'</span>';
   b.setAttribute('aria-label','Mudar para o '+texto.toLowerCase());
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=claro?'#0f2a4a':'#ffcc00';
 }
-try{const m=localStorage.getItem(KEY+'.tema');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}
-$('btnTema').addEventListener('click',()=>{const n=temaAtual()==='dark'?'light':'dark';document.documentElement.dataset.mode=n;try{localStorage.setItem(KEY+'.tema',n)}catch(e){}pintaTema();if(typeof nuvemAgenda==='function')nuvemAgenda()});
+try{let m=localStorage.getItem(KEY+'.tema');const a=localStorage.getItem('cartinhas.app.tema');if(!m&&a)m={escuro:'dark',claro:'light'}[a];if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}
+$('btnTema').addEventListener('click',()=>{const n=temaAtual()==='dark'?'light':'dark';document.documentElement.dataset.mode=n;try{localStorage.setItem(KEY+'.tema',n);if(localStorage.getItem('cartinhas.app.tema'))localStorage.setItem('cartinhas.app.tema',n==='dark'?'escuro':'claro')}catch(e){}pintaTema();if(typeof nuvemAgenda==='function')nuvemAgenda()});
 new MutationObserver(pintaTema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 pintaTema();
 const st=load();
@@ -2898,13 +2903,14 @@ async function srvImporta(o){const orig=copiaJ(o);status('Enviando os seus dados
   if(difs.length)status('Enviei, mas a conferência achou diferença em: '+esc(difs.slice(0,8).join(', '))+(difs.length>8?' e mais '+(difs.length-8):'')+'. Guarde o arquivo de dados e me avise antes de seguir.',true);
   else status('Pronto: '+esc(resumoDados(orig.months))+(orig.ferias?' e o plano de férias':'')+' estão na sua conta, conferidos dia a dia e no saldo de cada mês.')}
 function srvConta(){let c=$('srvConta');if(!c){c=document.createElement('div');c.id='srvConta';c.className='srv-conta';document.body.prepend(c)}
-  c.innerHTML='Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+(SRV_NO_CELULAR?' <button id="srvCel" type="button">Voltar à tela do celular</button>':'')+' <button id="srvAtu" type="button">Procurar atualização</button><span id="srvAtuMsg" role="status"></span> <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvSair" type="button">Sair</button>';
-  $('srvSair').onclick=srvSair;$('srvAtu').onclick=srvAtualiza;if($('srvCel'))$('srvCel').onclick=()=>{location.href='/'};if(srv.eu.admin&&!$('srvUsu')){const u=document.createElement('button');u.type='button';u.className='tema';u.id='srvUsu';u.textContent='Usuários';u.setAttribute('aria-pressed','false');u.onclick=()=>{location.href='/usuarios'};$('btnFerias').after(u)}srvInstPinta()}
+  c.innerHTML='<span class="srv-quem">Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+'</span> <button id="srvAtu" type="button">Procurar atualização</button><span id="srvAtuMsg" role="status"></span> <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvSair" type="button">Sair</button>';
+  $('srvSair').onclick=srvSair;$('srvAtu').onclick=srvAtualiza;if(srv.eu.admin&&!$('srvUsu')){const u=document.createElement('button');u.type='button';u.className='tema';u.id='srvUsu';u.textContent='Usuários';u.setAttribute('aria-pressed','false');u.onclick=()=>{location.href='/usuarios'};$('btnFerias').after(u)}srvInstPinta()}
 /* Procurar atualização: a página guarda a versão com que abriu e compara com a do servidor. O que foi digitado
    já está guardado neste navegador e na conta, então recarregar não perde nada. */
 let srvVer=null;
-/* aberto num celular (pelo botão Férias da tela de celular): oferece o caminho de volta */
+/* aberto num celular (pelo botão Férias da tela de celular): a aba Ponto volta à tela de celular, feita para a tela pequena */
 const SRV_NO_CELULAR=typeof matchMedia==='function'&&matchMedia('(hover: none), (pointer: coarse)').matches;
+if(NO_SERVIDOR&&SRV_NO_CELULAR)$('btnPonto').addEventListener('click',e=>{e.stopImmediatePropagation();location.href='/'},true);
 async function srvVersao(){try{const r=await fetch('/versao.json',{cache:'no-store'});return (await r.json()).versao||null}catch(e){return null}}
 /* o recado vai ao lado do botão, e não no aviso da conta, para não apagar o que estiver escrito lá */
 async function srvAtualiza(){const diz=t=>{const e=$('srvAtuMsg');if(e)e.textContent=t?' '+t+' ':''};diz('Procurando…');const v=await srvVersao();
@@ -2942,7 +2948,7 @@ async function srvComeca(eu){const g=srvLido();srv.eu=eu;srv.cru='';
   /* veio do botão Férias da tela de celular: abre direto na programação de férias */
   if(/[?&]ferias\b/.test(location.search)&&!modoFerias)abreFerias()}
 async function srvInicia(){
-  const css=document.createElement('style');css.textContent='.srv-conta{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 14px;font-size:13px;color:var(--mut)}.srv-conta button{min-height:32px;margin:0}'
+  const css=document.createElement('style');css.textContent='.srv-conta{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 14px;font-size:13px;color:var(--mut)}.srv-conta button{min-height:32px;margin:0;white-space:nowrap}@media(max-width:600px){.srv-conta{flex-wrap:wrap;justify-content:flex-start;gap:6px 8px;padding:8px 12px}.srv-quem{flex-basis:100%}}'
     +'.srv-entrar{position:fixed;inset:0;z-index:100;background:#0009;display:grid;place-items:center;padding:16px}.srv-caixa{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;max-width:380px;width:100%;display:grid;gap:8px}.srv-caixa h2,.srv-caixa p{margin:0}.srv-caixa input{min-height:40px;font-size:16px}';
   document.head.appendChild(css);
   status('Abrindo a sua conta…');

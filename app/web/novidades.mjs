@@ -7,6 +7,14 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['Férias no celular: a faixa azul do prazo não fica mais presa no alto cobrindo a tela; a tabela de dicas cabe na tela, com o botão de cada mês à vista; a barra da conta ficou arrumada; a aba Ponto volta à tela do celular; e o tema escuro vale nas duas telas.', 'Dias sem batida ficam mais enxutos, e a conta de vagas inclui os convites abertos.'],
+  },
+  {
+    data: '2026-12-12',
+    itens: ['Lembrete: novo botão "Testar o aviso agora", para ouvir como o aviso chega. Logo depois de ativar os avisos, aparece o passo a passo para deixar o aviso alto e na tela.'],
+  },
+  {
+    data: '2026-12-12',
     itens: [
       'Cores novas no tema escuro: azul-marinho no lugar do verde-oliva, com o saldo mais fácil de ler. O tema claro não mudou.',
       'O painel do lembrete ficou mais simples: escolha 1 h, 6 h ou "Outro", e o botão largo já diz em que horário o aviso vai tocar.',

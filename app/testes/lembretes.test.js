@@ -345,14 +345,19 @@ caso('Pelas rotas: precisa estar logado, e uma conta não vê nem mexe no lembre
     const aindaToca = (await pede(A, 'GET', '/api/lembretes')).d.lembretes.some((x) => x.id === id && x.avisando);
     const aAdia = (await pede(A, 'POST', '/api/lembretes/' + id + '/adiar'));
     const aCancela = (await pede(A, 'DELETE', '/api/lembretes/' + id)).s;
+    const antesTeste = enviados.length;
+    const t1 = await pede(A, 'POST', '/api/lembretes/teste');
+    const t2 = (await pede(A, 'POST', '/api/lembretes/teste')).s;
+    const tB = await pede(B, 'POST', '/api/lembretes/teste');
+    const testeOk = t1.s === 200 && t1.d.enviados === 1 && enviados.length === antesTeste + 1 && enviados[enviados.length - 1].t === 'teste' && t2 === 429 && tB.s === 200 && tB.d.enviados === 0;
     const chave = Buffer.from(criado.d.chave, 'base64url');
     const guardaPrivada = JSON.stringify(criado.d).includes('PRIVATE');
     return {
       ok: semLogin === 401 && semCab === 400 && ap.s === 200 && ap.d.aparelhos === 1 && apRuim === 400 && criado.s === 201 &&
           vistoPorB.lembretes.length === 0 && vistoPorB.aparelhos === 0 && bCancela === 404 && bAdia === 404 && bFeito.s === 200 && aindaToca &&
-          feitos === 1 && enviados.length === 1 && enviados[0].id === id && aAdia.s === 200 && aAdia.d.lembretes.length === 1 && aCancela === 200 &&
-          chave.length === 65 && !guardaPrivada,
-      obs: `sem login ${semLogin} · sem cabeçalho ${semCab} · aparelho ruim ${apRuim} · outra conta vê 0, cancelar ${bCancela}, adiar ${bAdia} · avisado ${enviados.length} · dono adia ${aAdia.s} e cancela ${aCancela}`,
+          feitos === 1 && antesTeste === 1 && enviados[0].id === id && aAdia.s === 200 && aAdia.d.lembretes.length === 1 && aCancela === 200 &&
+          chave.length === 65 && !guardaPrivada && testeOk,
+      obs: `sem login ${semLogin} · sem cabeçalho ${semCab} · aparelho ruim ${apRuim} · outra conta vê 0, cancelar ${bCancela}, adiar ${bAdia} · avisado ${antesTeste} · dono adia ${aAdia.s} e cancela ${aCancela} · teste do aviso: 1 enviado, repetido logo ${t2}, outra conta 0 aparelhos`,
     };
   } finally {
     await app.fecha();
