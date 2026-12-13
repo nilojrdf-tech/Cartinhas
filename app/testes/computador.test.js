@@ -356,6 +356,26 @@ caso('Página', 'Mês que chegou do servidor só com alguns dias (importado em o
   } finally { await c.fecha(); }
 });
 
+caso('Página', 'Instalar no computador: o botão só aparece quando o navegador oferece a instalação, e chama a instalação ao clicar', async () => {
+  const c = await sobe();
+  try {
+    const pc = abrePC(c);
+    await pc.entra();
+    const b = () => pc.d.getElementById('srvInst');
+    const antes = b() && b().hidden;
+    const manifesto = !!pc.d.querySelector('link[rel=manifest][href="/manifest.webmanifest"]');
+    let chamou = 0;
+    const ev = new pc.w.Event('beforeinstallprompt', { cancelable: true });
+    ev.prompt = async () => { chamou++; };
+    pc.w.dispatchEvent(ev);
+    const depois = b() && !b().hidden;
+    b().click();
+    await new Promise((r) => setTimeout(r, 20));
+    const ok = antes && manifesto && depois && chamou === 1 && b().hidden && ev.defaultPrevented;
+    return { ok, obs: `escondido antes: ${antes} · manifesto: ${manifesto} · aparece com a oferta: ${depois} · instalação chamada: ${chamou}` };
+  } finally { await c.fecha(); }
+});
+
 caso('Página', 'O mesmo dia mudado nos dois: fica o do servidor, o daqui fica guardado, e "usar só os meus" manda o daqui', async () => {
   const c = await sobe();
   try {

@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['No computador, apareceu o botão "Instalar no computador" no alto da tela. Com ele o Cartinhas abre em janela própria, com ícone na barra de tarefas e atalho, como um programa.'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['No celular, a lista de dias do mês agora vem logo abaixo do saldo, como no computador. O Cálculo do dia e o Importar ficaram embaixo.'],
   },
   {

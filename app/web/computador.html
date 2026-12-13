@@ -2898,8 +2898,13 @@ async function srvImporta(o){const orig=copiaJ(o);status('Enviando os seus dados
   if(difs.length)status('Enviei, mas a conferência achou diferença em: '+esc(difs.slice(0,8).join(', '))+(difs.length>8?' e mais '+(difs.length-8):'')+'. Guarde o arquivo de dados e me avise antes de seguir.',true);
   else status('Pronto: '+esc(resumoDados(orig.months))+(orig.ferias?' e o plano de férias':'')+' estão na sua conta, conferidos dia a dia e no saldo de cada mês.')}
 function srvConta(){let c=$('srvConta');if(!c){c=document.createElement('div');c.id='srvConta';c.className='srv-conta';document.body.prepend(c)}
-  c.innerHTML='Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+' <button id="srvSair" type="button">Sair</button>';
-  $('srvSair').onclick=srvSair}
+  c.innerHTML='Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+' <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvSair" type="button">Sair</button>';
+  $('srvSair').onclick=srvSair;srvInstPinta()}
+/* Instalar como aplicativo: o navegador avisa quando a página pode ser instalada (janela própria, ícone na barra de
+   tarefas e atalho). O botão só aparece nessa hora; depois de instalado, some. */
+let srvInstEv=null;
+function srvInstPinta(){const b=$('srvInst');if(!b)return;b.hidden=!srvInstEv;
+  b.onclick=async()=>{const e=srvInstEv;if(!e)return;srvInstEv=null;b.hidden=true;try{await e.prompt()}catch(x){}}}
 async function srvSair(){if(srvPendente()&&!confirm('Há mudanças que ainda não foram para o servidor. Se sair agora, elas se perdem. Sair assim mesmo?'))return;
   await srvApi('POST','/api/sair');
   for(const k of [KEYM,KEYM+'.conflito',KEYM+'.backup',KEYM+'.arqAnterior',KF,KFC,KSRV])try{localStorage.removeItem(k)}catch(e){}
@@ -2933,6 +2938,9 @@ async function srvInicia(){
   if(!r.ok||!r.dado.entrou){status('');srvEntrar();return}
   await srvComeca(r.dado.conta)}
 if(NO_SERVIDOR){
+  const mf=document.createElement('link');mf.rel='manifest';mf.href='/manifest.webmanifest';document.head.appendChild(mf);
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();srvInstEv=e;srvInstPinta()});
+  window.addEventListener('appinstalled',()=>{srvInstEv=null;srvInstPinta()});
   let ult=0;const volta=()=>{if(document.hidden||!srv.eu||Date.now()-ult<3000)return;ult=Date.now();srvSincroniza()};
   window.addEventListener('focus',volta);document.addEventListener('visibilitychange',volta);
   window.addEventListener('online',()=>{if(srv.eu)srvAgenda(0)})}
