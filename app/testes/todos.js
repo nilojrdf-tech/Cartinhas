@@ -25,6 +25,8 @@ const SUITES = [
   { nome: 'Fase 3 — migração dos meses', cwd: APP, arquivo: 'testes/fase3.test.js' },
   { nome: 'Fase 6 — backup e restauração', cwd: APP, arquivo: 'testes/fase6.test.js' },
   { nome: 'Motor de férias do servidor igual ao da página', cwd: APP, arquivo: 'testes/ferias-motor.test.js' },
+  { nome: 'Busca com janela de férias', cwd: APP, arquivo: 'testes/ferias-janela.test.js' },
+  { nome: 'Busca com preferências na tela de férias', cwd: APP, arquivo: 'testes/ferias-janela-tela.test.js' },
 ];
 
 let totais = 0, falhas = 0, suitesRuins = 0;

@@ -5,13 +5,13 @@
    O motor e o mesmo codigo que a pagina executa. Aqui ele vive dentro de criaMotor(ctx), que cria
    um motor por pedido e por conta: nada fica guardado entre chamadas. So o servidor usa este arquivo. */
 
-export const VERSAO_MOTOR = '342598c1249d';
+export const VERSAO_MOTOR = 'cd48a64dbb17';
 
 /* ---- ajudantes puros (fora da fabrica) ---- */
-/* index.html:389 */
+/* index.html:390 */
 const toM=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t).trim());return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:null};
 
-/* index.html:392 */
+/* index.html:393 */
 const dur=t=>{t=String(t||'').trim().toLowerCase().replace(/\s/g,'').replace(/^[+]/,'');if(!t)return null;let m;
   if(m=/^(\d{1,3}):(\d{2})$/.exec(t))return +m[1]*60+ +m[2];
   if(m=/^(\d{1,2})h(\d{1,2})?(?:m|min)?$/.exec(t))return +m[1]*60+(+m[2]||0);
@@ -21,38 +21,38 @@ const dur=t=>{t=String(t||'').trim().toLowerCase().replace(/\s/g,'').replace(/^[
   if(m=/^(\d{1,3})$/.exec(t))return +m[1]<=12?+m[1]*60:+m[1];
   return null};
 
-/* index.html:404 */
+/* index.html:405 */
 const comDoisPontos=s=>String(s??'').replace(/(?<![:\d])\d+(?![:\d])/g,d=>
   d.length<=2?d.padStart(2,'0')+':00':
   d.length===3?'0'+d[0]+':'+d.slice(1):
   d.length%4?d:
   d.match(/\d{4}/g).map(p=>p.slice(0,2)+':'+p.slice(2)).join(' '));
 
-/* index.html:411 */
+/* index.html:412 */
 const parseList=s=>(comDoisPontos(s).match(/\d{1,2}:\d{2}/g)||[]).map(toM).filter(v=>v!=null);
 
-/* index.html:428 */
+/* index.html:429 */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
-/* index.html:430 */
+/* index.html:431 */
 const br=s=>s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 
-/* index.html:434 */
+/* index.html:435 */
 function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da,12)}
 
-/* index.html:435 */
+/* index.html:436 */
 function sextaSanta(y){const p=pascoa(y);p.setDate(p.getDate()-2);return iso(p)}
 
-/* index.html:445 */
+/* index.html:446 */
 const nomeMes=ym=>new Date(ym+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
 
-/* index.html:1977 */
+/* index.html:2041 */
 const EST_OP=[['decidir','a decidir'],['pretendo','pretendo solicitar'],['solicitado','solicitação informada'],['confirmado','confirmação informada']];
 
-/* index.html:1978 */
+/* index.html:2042 */
 const ESCOLHA_DECIMO=['decidir','ferias','fora'],ESCOLHA_ADIANT=['decidir','sim','nao'];
 
-/* index.html:1988 */
+/* index.html:2052 */
 function validaOpcoes(o){if(typeof o!=='object'||Array.isArray(o)||!o)return 'opções fora do formato';
   const est=x=>x==null||EST_OP.some(e=>e[0]===x);
   if(o.abono&&(!est(o.abono.estado)||(o.abono.dias!=null&&!Number.isInteger(o.abono.dias))))return 'opção de abono fora do formato';
@@ -76,10 +76,10 @@ export function criaMotor(ctx) {
   const DISP = { ...(ctx.dispensas || {}) };
   if (typeof todayISO !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(todayISO)) throw new Error('ctx.hoje precisa ser AAAA-MM-DD');
 
-  /* index.html:1478 */
+  /* index.html:1479 */
   const mesAnt=ym=>fSoma(ym+'-15',-31).slice(0,7);
 
-  /* index.html:891-1021 */
+  /* index.html:892-1022 */
   const FERIAS_PARAM={
     /* configurável: da pessoa (a área grava a escolha dela em ferias.config) */
     diasTrabalhados:[1,2,3,4,5],      /* 0 = domingo … 6 = sábado */
@@ -212,10 +212,10 @@ export function criaMotor(ctx) {
   const fIntencaoAbono=d=>!(d&&d.abono>0)&&!!(d&&d.opcoes&&d.opcoes.abono&&d.opcoes.abono.estado==='pretendo');
   const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,fCiclos,fSaldo,fCombinacao,fCompletavel,fPodeFracionar,fMaxPer};
 
-  /* index.html:1041-1041 */
+  /* index.html:1042-1042 */
   const ESTADOS_FER=['planejado','aprovado','usufruido'],ORIGENS_FER=['relatorio','digitado'];
 
-  /* index.html:1045-1092 */
+  /* index.html:1046-1093 */
   /* JSON com as chaves em ordem: dois planos iguais dão o mesmo texto, qualquer que seja a ordem */
   const canonJ=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,c)=>(o[c]=v[c],o),{}):v);
   const dataOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(new Date(s+'T12:00'))===s;
@@ -265,7 +265,7 @@ export function criaMotor(ctx) {
     if(u!=null&&(typeof u!=='object'||['sei','gestor'].some(x=>u[x]!=null&&typeof u[x]!=='string')))return 'dados da unidade fora do formato';
     return null}
 
-  /* index.html:1128-1152 */
+  /* index.html:1129-1153 */
   const dadosCiclo=(c,criar)=>{if(!ferias)return cicloNovo();
     if(!ferias.ciclos[c.chave]){if(!criar)return cicloNovo();ferias.ciclos[c.chave]=cicloNovo()}
     return ferias.ciclos[c.chave]};
@@ -292,7 +292,7 @@ export function criaMotor(ctx) {
   function mesesPedidosFerias(){try{const cs=ferias&&ferias.admissao?fCiclos(ferias.admissao,ferias.aquisitivoIni,todayISO):null;if(!cs)return [];
     const s=new Set();for(const c of cs.emConcessivo)for(const ym of mesesSemRelatorio(c))s.add(ym);return [...s].sort()}catch(e){return []}}
 
-  /* index.html:1202-1274 */
+  /* index.html:1203-1275 */
   /* Feriados nacionais de data fixa. O 30/11 NÃO está aqui: é lei do DF (seção 8.5). */
   const FER_NACIONAIS=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25']);
   const FER_UF={DF:{'11-30':'Dia do Evangélico (lei do DF)'}};
@@ -367,7 +367,7 @@ export function criaMotor(ctx) {
         const mesmo=ps.find(p=>p.estado!=='usufruido'&&p.ini===h.ini&&p.fim===h.fim),parcial=!mesmo&&(ps.find(p=>p.estado==='usufruido'&&sobrepoe(p,h))||ps.find(p=>p.estado!=='usufruido'&&sobrepoe(p,h)));
         return {...h,sugestao:sug?sug.chave:null,mesmo:mesmo||null,parcial:parcial||null}})}
 
-  /* index.html:1282-1360 */
+  /* index.html:1283-1361 */
   /* Dia de início: R1a (legal), R1c e R1b (normas internas a confirmar), separadas de propósito,
      cada uma com a sua natureza e o seu porquê (seções 8.2 e 8.3). */
   function fInicio(d,ctx){if(!ctx.ini0)return fInicio0(d,ctx);let r=ctx.ini0.get(d);if(!r){r=fInicio0(d,ctx);ctx.ini0.set(d,r)}return r}
@@ -448,7 +448,7 @@ export function criaMotor(ctx) {
   function fAvalia(ini,dias,ctx){const fim=fSoma(ini,dias-1);let uteis=0;for(let d=ini;d<=fim;d=fSoma(d,1))if(!ctx.livre(d))uteis++;
     const antes=fBorda(ini,-1,ctx),depois=fBorda(fim,1,ctx);return {ini,fim,dias,uteis,antes,depois,descanso:antes+dias+depois}}
 
-  /* index.html:1611-1660 */
+  /* index.html:1612-1670 */
   function fMelhorCombinacao(c,ctx,op){op=op||{};if(!c)return {vazio:true,motivo:'Sem período aquisitivo para programar.'};
     const P=ctx.P,d=dadosCiclo(c,false),durs=(op.durs||(d.periodos||[]).map(fDur));
     const resto=op.resto!=null?op.resto:fSaldo(c,d,null,todayISO).livre;if(resto<=0)return {vazio:true,motivo:'Não há saldo para distribuir neste período aquisitivo.'};
@@ -465,17 +465,23 @@ export function criaMotor(ctx) {
     for(let i=0;i<N;i++)util[i+1]=util[i]+(liv[i]?0:1);
     let maxRun=0;for(let i=0;i<N;i++)if(antes[i]>maxRun)maxRun=antes[i];
     const i0=fDias(base,de),i1=fDias(base,ate);
-    const Ls=[];if(concorda)for(let L=P.minDemais;L<=resto;L++)Ls.push(L);
-    if(!durs.length&&!Ls.includes(resto))Ls.push(resto);                 /* o saldo inteiro de uma vez */
+    /* op.janela = {de,ate,modo,lm,minFora}: busca com janela (seção 3.2 do plano). O período PRINCIPAL tem exatamente lm dias, nenhum
+       outro período novo passa de lm, e o primeiro de lm dias na ordem das datas é o principal e precisa estar na janela. op.exato:
+       usa os períodos todos (nenhuma vaga sobra). Sem nenhum dos dois, a conta é a de sempre. */
+    const jan=op.janela||null,SS=jan?2:1;
+    const Ls=[];if(concorda)for(let L=P.minDemais;L<=resto&&(!jan||L<=jan.lm);L++)Ls.push(L);
+    if(!durs.length&&!Ls.includes(resto)&&(!jan||resto<=jan.lm))Ls.push(resto);                 /* o saldo inteiro de uma vez */
     const pesados=todos.filter(pesa),grupos=[],cands=[];
     for(let si=i0;si<=i1;si++){const ds=dia(si);if(!fInicio(ds,ctx).ok)continue;const g={s:si,cands:[]};
       for(const L of Ls){const e=si+L-1;if(e>i1)continue;const n={ini:ds,fim:dia(e)};
         if(todos.some(p=>sobrepoe(p,n))||fIntervalo(n,pesados,P))continue;
         const cn={L,s:si,e,lo:si-antes[si],hi:e+depois[e],desc:antes[si]+L+depois[e],uteis:util[e+1]-util[si],g:grupos.length,id:cands.length};
+        if(jan&&L===jan.lm)cn.w=ds>=jan.de&&(jan.modo==='caber'?n.fim<=jan.ate:ds<=jan.ate)&&cn.desc>=(jan.minFora||0);
         g.cands.push(cn);cands.push(cn)}
       if(g.cands.length)grupos.push(g)}
     if(!grupos.length)return {vazio:true,motivo:'Não há datas neste período concessivo onde o saldo caiba, com as regras de início e de intervalo.'};
-    const G=grupos.length,R=resto+1,K=vagas+1,ST=R*K*2,at=(r,k,h)=>(r*K+k)*2+h,NEG=-1e9,gap=P.intervaloMinDias;
+    if(jan&&!cands.some(x=>x.w))return {vazio:true,motivo:'Não há data na janela pedida onde o período principal caiba, com as regras de início e de intervalo.'};
+    const G=grupos.length,R=resto+1,K=vagas+1,ST=R*K*2*SS,at=(r,k,h,s)=>((r*K+k)*2+h)*SS+(s||0),NEG=-1e9,gap=P.intervaloMinDias;
     const prim=x=>{let lo=0,hi=G;while(lo<hi){const m=(lo+hi)>>1;if(grupos[m].s<x)lo=m+1;else hi=m}return lo};
     const BEST=new Float64Array((G+1)*ST).fill(NEG),BARG=new Int32Array((G+1)*ST).fill(-1);
     const T=new Float64Array((G+1)*ST).fill(NEG),TARG=new Int32Array((G+1)*ST).fill(-1);
@@ -484,23 +490,26 @@ export function criaMotor(ctx) {
     for(let gi=G-1;gi>=0;gi--){
       for(const cn of grupos[gi].cands){
         const nx=prim(cn.e+gap+1),far=Math.max(nx,prim(cn.hi+maxRun+1));
-        for(let r=0;r<R;r++)for(let k=0;k<K;k++)for(let h=0;h<2;h++){const w=cn.id*ST+at(r,k,h);
-          if(r===0){if(valido(k)||h){W[w]=cn.desc;WNX[w]=-1}continue}
+        for(let r=0;r<R;r++)for(let k=0;k<K;k++)for(let h=0;h<2;h++)for(let s=0;s<SS;s++){const w=cn.id*ST+at(r,k,h,s);
+          if(r===0){if((valido(k)||h)&&(!op.exato||k===0)&&(!jan||s===1)){W[w]=cn.desc;WNX[w]=-1}continue}
           if(k===0)continue;let best=NEG,arg=-1;
-          for(let g2=nx;g2<far;g2++){const b=g2*ST+at(r,k,h),v=BEST[b];if(v<=NEG/2)continue;
+          for(let g2=nx;g2<far;g2++){const b=g2*ST+at(r,k,h,s),v=BEST[b];if(v<=NEG/2)continue;
             const ov=Math.max(0,cn.hi-cands[BARG[b]].lo+1);if(v-ov>best){best=v-ov;arg=BARG[b]}}
-          const tf=far*ST+at(r,k,h);if(T[tf]>best){best=T[tf];arg=TARG[tf]}
+          const tf=far*ST+at(r,k,h,s);if(T[tf]>best){best=T[tf];arg=TARG[tf]}
           if(arg>=0&&best>NEG/2){W[w]=cn.desc+best;WNX[w]=arg}}}
-      for(let r=1;r<R;r++)for(let k=1;k<K;k++)for(let h=0;h<2;h++){const b=gi*ST+at(r,k,h);
-        for(const cn of grupos[gi].cands){if(cn.L>r)continue;const v=W[cn.id*ST+at(r-cn.L,k-1,h||cn.L>=P.minMaior?1:0)];if(v>BEST[b]){BEST[b]=v;BARG[b]=cn.id}}
-        const nt=(gi+1)*ST+at(r,k,h);T[b]=BEST[b];TARG[b]=BARG[b];if(T[nt]>T[b]){T[b]=T[nt];TARG[b]=TARG[nt]}}}
-    const h0=durs.some(x=>x>=P.minMaior)?1:0,raiz=at(resto,vagas,h0),total=T[raiz];
+      for(let r=1;r<R;r++)for(let k=1;k<K;k++)for(let h=0;h<2;h++)for(let s=0;s<SS;s++){const b=gi*ST+at(r,k,h,s);
+        for(const cn of grupos[gi].cands){if(cn.L>r)continue;
+          const lm=jan&&cn.L===jan.lm;if(lm&&!s&&!cn.w)continue;   /* o primeiro de lm dias é o principal: tem de estar na janela */
+          const v=W[cn.id*ST+at(r-cn.L,k-1,h||cn.L>=P.minMaior?1:0,jan?(lm?1:s):0)];if(v>BEST[b]){BEST[b]=v;BARG[b]=cn.id}}
+        const nt=(gi+1)*ST+at(r,k,h,s);T[b]=BEST[b];TARG[b]=BARG[b];if(T[nt]>T[b]){T[b]=T[nt];TARG[b]=TARG[nt]}}}
+    const h0=durs.some(x=>x>=P.minMaior)?1:0,raiz=at(resto,vagas,h0,0),total=T[raiz];
     if(total<=NEG/2)return {vazio:true,motivo:'Não há combinação que feche o saldo neste período aquisitivo, com as regras de início, de intervalo e de fracionamento.'};
     const ps=[];let i=TARG[raiz],r=resto,k=vagas,h=h0;
-    while(i>=0){const cn=cands[i];ps.push({ini:dia(cn.s),fim:dia(cn.e),descanso:cn.desc,uteis:cn.uteis});r-=cn.L;k--;h=h||cn.L>=P.minMaior?1:0;i=WNX[cn.id*ST+at(r,k,h)]}
+    let sj=0;
+    while(i>=0){const cn=cands[i];ps.push({ini:dia(cn.s),fim:dia(cn.e),descanso:cn.desc,uteis:cn.uteis});r-=cn.L;k--;h=h||cn.L>=P.minMaior?1:0;if(jan&&cn.L===jan.lm)sj=1;i=WNX[cn.id*ST+at(r,k,h,sj)]}
     return {periodos:ps,descanso:total,uteis:ps.reduce((a,p)=>a+p.uteis,0),dias:resto}}
 
-  /* index.html:1665-1698 */
+  /* index.html:1675-1735 */
   function fDicaOuro(c,ctx){
     const P=ctx.P,d=dadosCiclo(c,false),s=fSaldo(c,d,null,todayISO),durs=(d.periodos||[]).map(fDur),cen=[];
     if(s.livre<=0)return {vazio:true,motivo:'Não há dias livres para planejar neste período aquisitivo.'};
@@ -535,8 +544,35 @@ export function criaMotor(ctx) {
     if(n===2){for(let a=1;a*2<=resto;a++)if(ok([a,resto-a]))return true;return false}
     for(let a=1;a<resto;a++)for(let b=a;a+b<resto;b++)if(ok([a,b,resto-a-b]))return true;
     return false}
+  /* Busca com janela (seção 3.2 do plano). Preferências: janela {de,ate,modo:'comecar'|'caber'}, minGozo e minFora (dias, do período
+     PRINCIPAL), vender 'nao'|'maximo'|'tanto_faz', periodos 1|2|3 (ou nada). O período principal é o de mais dias de gozo (no empate, o
+     que começa mais cedo); a janela e os mínimos valem para ele, os outros ficam livres. Devolve até 3 opções, uma por (venda, número de
+     períodos), ordenadas como a Dica de Ouro: mais dias fora por dia de férias. Nunca relaxa a preferência: sem resposta, diz o motivo. */
+  function buscaComJanela(c,ctx,pref){
+    pref=pref||{};const P=ctx.P,d=dadosCiclo(c,false),s=fSaldo(c,d,null,todayISO),durs=(d.periodos||[]).map(fDur);
+    if(s.livre<=0)return {vazio:true,codigo:'SEM_SALDO',motivo:'Não há dias livres para planejar neste período aquisitivo.'};
+    const jn=pref.janela||{},de=jn.de||'0000-01-01',ate=jn.ate||'9999-12-31',modo=jn.modo==='caber'?'caber':'comecar';
+    const maxAb=Math.floor(s.direito*P.abonoFracao+1e-9),jaVende=d.abono>0,prazoVenda=fSoma(c.aqFim,-P.abonoPrazoDias);
+    const podeVender=!jaVende&&maxAb>0&&s.livre-maxAb>0&&todayISO<=prazoVenda,vend=pref.vender||'tanto_faz',cen=[],lista=[];
+    if(vend!=='maximo')lista.push({venda:0,resto:s.livre,maxTot:fMaxPer(d,P)});
+    if(vend!=='nao'&&podeVender)lista.push({venda:maxAb,resto:s.livre-maxAb,maxTot:Math.min(P.maxPeriodos,P.maxPeriodosComAbono||P.maxPeriodos)});
+    if(!lista.length)return {vazio:true,codigo:'VENDA_IMPOSSIVEL',motivo:jaVende?'Já há dias vendidos neste período aquisitivo.':todayISO>prazoVenda?'O prazo para pedir a venda de dias terminou em '+br(prazoVenda)+'.':'Vender dias não cabe neste período aquisitivo.'};
+    for(const {venda,resto,maxTot} of lista)for(const n of (pref.periodos?[pref.periodos]:[1,2,3])){
+      if(durs.length+n>maxTot||!fOuroCabe(durs,resto,n,maxTot))continue;
+      /* o período principal é o maior dos novos: de resto/n até o que sobra quando os outros têm o mínimo */
+      const lms=n===1?[resto]:[];if(n>1)for(let L=Math.ceil(resto/n);L<=resto-(n-1)*P.minDemais;L++)lms.push(L);
+      let melhor=null;
+      for(const lm of lms){if(lm<(pref.minGozo||0))continue;
+        const r=fMelhorCombinacao(c,ctx,{resto,concorda:true,max:durs.length+n,durs,exato:true,janela:{de,ate,modo,lm,minFora:pref.minFora||0}});
+        if(!r.vazio&&(!melhor||r.descanso>melhor.descanso))melhor=r}
+      if(!melhor)continue;
+      const longos=melhor.periodos.map(p=>fDur(p)),mx=Math.max(...longos),prin=longos.indexOf(mx);
+      cen.push({venda,dias:resto,n:melhor.periodos.length,periodos:melhor.periodos.map((p,i)=>({...p,principal:i===prin})),fora:melhor.descanso,uteis:melhor.uteis,ganho:melhor.descanso-resto,rende:melhor.descanso/resto})}
+    if(!cen.length)return {vazio:true,codigo:'NADA_NA_JANELA',motivo:'Não há combinação que respeite o que foi pedido, com as regras de início, de intervalo e de fracionamento.'};
+    cen.sort((a,b)=>b.rende-a.rende||b.fora-a.fora||a.n-b.n||(a.periodos[0].ini<b.periodos[0].ini?-1:1));
+    return {opcoes:cen.slice(0,3),livre:s.livre,podeVender}}
 
-  /* index.html:1759-1762 */
+  /* index.html:1823-1826 */
   function prazoPeriodo(p){const P=fParam(),h=todayISO;
     if(p.estado==='planejado'){const lim=fSoma(p.ini,-P.antecedenciaDias);return lim>=h?`programar até ${br(lim)}`:`a menos de ${P.antecedenciaDias} dias: pedido excepcional`}
     if(p.estado==='aprovado'&&p.ini>h){const lim=fSoma(p.ini,-P.avisoDias);return `aviso de férias até ${br(lim)}`}
@@ -570,6 +606,7 @@ export function criaMotor(ctx) {
     fDicaOuro,
     fOuroBase,
     fOuroCabe,
+    buscaComJanela,
     prazoPeriodo,
     cicloNovo,
     hoje: () => todayISO,

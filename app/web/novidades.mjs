@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-13',
+    itens: ['Em Férias, "Buscar com preferências": escolha o mês em que quer começar, se quer vender dias, em quantos períodos e quantos dias no mínimo. O Cartinhas mostra até três opções que respeitam o que você pediu, ou diz por que não há nenhuma.'],
+  },
+  {
+    data: '2026-12-13',
     itens: ['O e-mail do convite agora tem um passo a passo só para o computador: abrir o endereço no Chrome ou no Edge, entrar e clicar em "Instalar no computador".'],
   },
   {

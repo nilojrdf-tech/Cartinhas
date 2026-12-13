@@ -37,7 +37,7 @@ const AJUDANTES = ['iso', 'br', 'toM', 'dur', 'comDoisPontos', 'parseList', 'pas
 const EXPORTA = [
   'FERIAS_PARAM', 'FERIAS_DIREITOS', 'fNum', 'fDataNum', 'fSoma', 'fDias', 'fWd', 'fDur', 'fCiclos', 'fSaldo', 'fFaltasCiclo',
   'fCombinacao', 'validaFerias', 'validaPeriodoFer', 'dadosCiclo', 'ciclosAgora', 'pendencias', 'fParam', 'fCalendario', 'fContexto',
-  'fFila', 'fInicio', 'fAvalia', 'fMelhorCombinacao', 'fDicaOuro', 'fOuroBase', 'fOuroCabe', 'prazoPeriodo', 'cicloNovo',
+  'fFila', 'fInicio', 'fAvalia', 'fMelhorCombinacao', 'fDicaOuro', 'fOuroBase', 'fOuroCabe', 'buscaComJanela', 'prazoPeriodo', 'cicloNovo',
 ];
 
 const DOM = /(?<![\w$.])(document|window|localStorage|sessionStorage|navigator)\b|(?<![\w$.])\$\(/;
