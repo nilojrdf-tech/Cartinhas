@@ -262,11 +262,16 @@ button[disabled]{opacity:.55;cursor:default}
     <p class="mut" id="vagas"></p>
     <h3>Convidar usuário</h3>
     <form id="formConvidar" class="grade2">
-      <div><label for="convMat">Matrícula</label>
+      <div class="so-direto"><label for="convMat">Matrícula</label>
         <input id="convMat" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"></div>
-      <div class="so-email"><label for="convEmail">E-mail individual</label>
+      <div class="so-email" style="grid-column:1/-1"><label for="convEmail">E-mail de quem vai receber o convite</label>
         <input id="convEmail" type="email"></div>
-      <button class="pri" type="submit" style="grid-column:1/-1">Criar convite</button>
+      <button class="pri so-direto" type="submit" style="grid-column:1/-1">Criar convite</button>
+      <div class="linha so-email" style="grid-column:1/-1">
+        <button class="pri" type="submit" data-canal="email" style="width:100%">Enviar por e-mail</button>
+        <button class="pri" type="submit" data-canal="whatsapp" style="width:100%">Mandar pelo WhatsApp</button>
+      </div>
+      <p class="mut so-email" style="grid-column:1/-1;margin:0">A própria pessoa informa a matrícula ao abrir o link. Pelo WhatsApp você manda o link; quando ela abrir, chega um e-mail para ela criar a senha. O e-mail é pedido nos dois casos: é por ele que a pessoa cria e recupera a senha.</p>
     </form>
     <div class="aviso" id="avisoConvidar"></div>
   </section>

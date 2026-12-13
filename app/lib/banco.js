@@ -128,6 +128,9 @@ function abre(arquivo) {
   /* banco criado antes da coluna extra (11/12/2026): acrescenta sem mexer no que ja existe */
   const cols = db.prepare('PRAGMA table_info(dias)').all().map((c) => c.name);
   if (!cols.includes('extra')) db.exec('ALTER TABLE dias ADD COLUMN extra TEXT');
+  /* por onde o convite foi: email (o link vai pelo e-mail) ou whatsapp (o administrador manda o link) */
+  const colsC = db.prepare('PRAGMA table_info(convites)').all().map((c) => c.name);
+  if (!colsC.includes('canal')) db.exec("ALTER TABLE convites ADD COLUMN canal TEXT NOT NULL DEFAULT 'email'");
   return db;
 }
 

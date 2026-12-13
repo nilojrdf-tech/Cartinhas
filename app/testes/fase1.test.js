@@ -236,6 +236,28 @@ caso('Convite', 'So com o e-mail: o link vai direto por e-mail, a pessoa informa
   } finally { await c.fecha(); }
 });
 
+caso('Convite', 'Pelo WhatsApp sem matricula: nenhum e-mail ate a pessoa abrir o link; ai a confirmacao vai ao e-mail do convite', async () => {
+  const c = await sobe();
+  try {
+    const adm = await admEntra(c);
+    const conv = await adm.post('/api/convites', { email: 'zap@exemplo.test', canal: 'whatsapp' });
+    const antes = c.linkDoEmail('zap@exemplo.test');
+    const lista = (await adm.get('/api/convites')).dado.convites.find((x) => x.email === 'zap@exemplo.test');
+    const ren = await adm.post('/api/convites/' + conv.dado.id + '/renovar');
+    const depoisRen = c.linkDoEmail('zap@exemplo.test');
+    const token = /convite#([A-Za-z0-9_-]+)/.exec(ren.dado.link)[1];
+    const p = c.aparelho('zap');
+    const ab = await p.post('/api/convite/abrir', { token, matricula: '00000777' });
+    const tokMail = c.linkDoEmail('zap@exemplo.test');
+    const at = await p.post('/api/senha-nova', { token: tokMail, senha: 'segredo-12345' });
+    const en = await p.post('/api/entrar', { matricula: '00000777', senha: 'segredo-12345' });
+    const ok = conv.status === 201 && conv.dado.enviado === false && /wa\.me/.test(conv.dado.whatsapp) && !antes &&
+      lista && lista.estado === 'pendente' && lista.canal === 'whatsapp' && ren.status === 200 && ren.dado.enviado === false && !depoisRen &&
+      ab.status === 200 && !!tokMail && at.status === 200 && en.status === 200;
+    return { ok, obs: `criado ${conv.status}, e-mail antes de abrir: ${antes ? 'sim' : 'nao'} · lista ${lista && lista.estado}/${lista && lista.canal} · renovado ${ren.status} sem e-mail ${!depoisRen} · abriu ${ab.status} · ativou ${at.status} · entrou ${en.status}` };
+  } finally { await c.fecha(); }
+});
+
 caso('Convite', 'A confirmacao vai para o e-mail do convite, nao para quem abriu o link', async () => {
   const c = await sobe();
   try {

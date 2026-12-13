@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['Convites: só se informa o e-mail (a própria pessoa informa a matrícula ao abrir o link), e há dois botões, "Enviar por e-mail" e "Mandar pelo WhatsApp". Pelo WhatsApp você manda o link, e a pessoa recebe o e-mail para criar a senha depois de abrir o link e informar a matrícula.'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['Férias no celular: a faixa azul do prazo não fica mais presa no alto cobrindo a tela; a tabela de dicas cabe na tela, com o botão de cada mês à vista; a barra da conta ficou arrumada; a aba Ponto volta à tela do celular; e o tema escuro vale nas duas telas.', 'Dias sem batida ficam mais enxutos, e a conta de vagas inclui os convites abertos.'],
   },
   {

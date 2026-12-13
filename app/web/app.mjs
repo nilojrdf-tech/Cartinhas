@@ -24,7 +24,6 @@ const EH_COMPUTADOR = !DIRETO && !/[?&](celular|atalho)\b/.test(location.search)
   typeof matchMedia === 'function' && matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
 const NO_COMPUTADOR = EH_COMPUTADOR && ROTA() === '/';
 if (NO_COMPUTADOR) location.replace(BASE + '/computador');
-if (!DIRETO) { const l = document.querySelector('label[for=convMat]'); if (l) l.textContent = 'Matrícula (opcional)'; }
 
 /* ---------- atalhos ---------- */
 
@@ -280,12 +279,13 @@ $('formSenha').addEventListener('submit', async (e) => {
 $('formConvidar').addEventListener('submit', async (e) => {
   e.preventDefault();
   avisa('avisoConvidar', '');
-  const cMat = $('convMat').value.trim(), cEmail = $('convEmail').value.trim();
+  const cMat = DIRETO ? $('convMat').value.trim() : '', cEmail = $('convEmail').value.trim();
+  const canal = (e.submitter && e.submitter.dataset.canal) || 'email';
   if (DIRETO ? !/^[0-9]{8}$/.test(cMat) : (!cEmail || (cMat && !/^[0-9]{8}$/.test(cMat)))) {
     return avisa('avisoConvidar', DIRETO ? 'Informe a matrícula, com oito algarismos.'
-      : 'Informe o e-mail da pessoa. A matrícula é opcional; se for digitada, precisa ter oito algarismos.', 'ruim');
+      : 'Informe o e-mail de quem vai receber o convite.', 'ruim');
   }
-  const r = await api('POST', '/api/convites', { matricula: cMat || undefined, email: DIRETO ? undefined : cEmail });
+  const r = await api('POST', '/api/convites', { matricula: cMat || undefined, email: DIRETO ? undefined : cEmail, canal: DIRETO ? undefined : canal });
   if (!r.ok) return avisa('avisoConvidar', esc(recado(r)), 'ruim');
   $('convMat').value = ''; $('convEmail').value = '';
   if (r.dado.enviado) {
@@ -294,7 +294,7 @@ $('formConvidar').addEventListener('submit', async (e) => {
     return;
   }
   avisa('avisoConvidar',
-    (!r.dado.matricula ? 'Não consegui enviar o e-mail agora. ' : '') +
+    (canal === 'email' && !r.dado.matricula ? 'Não consegui enviar o e-mail agora. ' : '') +
     `Convite criado para ${esc(r.dado.matricula || r.dado.email)}. Agora é só mandar para a pessoa:` +
     `<div class="linha" style="margin-top:8px">` +
     `<a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a>` +
@@ -320,7 +320,7 @@ async function carregaUsuarios() {
     <div class="dia">
       <div class="cab"><span class="data">${esc(x.matricula || 'sem matrícula')}</span>
         <span class="sem">${esc(x.email)}</span></div>
-      <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : !x.matricula ? 'convite enviado por e-mail' : x.estado === 'confirmando' ? 'e-mail de confirmação enviado' : 'esperando a matrícula'} ·
+      <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : x.estado === 'pendente' ? 'link mandado pelo WhatsApp · esperando a pessoa abrir' : !x.matricula ? 'convite enviado por e-mail' : 'e-mail de confirmação enviado'} ·
         vale até ${esc(new Date(x.expira_em).toLocaleString('pt-BR'))}</div>
       <div class="linha" style="margin-top:8px">
         <button type="button" class="leve" data-ren="${x.id}">Renovar</button>

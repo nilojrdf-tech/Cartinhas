@@ -114,7 +114,7 @@ function criaAdmin(db, matricula, email) {
 
 /* ---------- convites ---------- */
 
-function convida(db, quem, matricula, email) {
+function convida(db, quem, matricula, email, canal) {
   if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador pode convidar.', 403);
   /* Convite so com o e-mail: a matricula fica em branco e a propria pessoa informa ao criar a senha.
      O link ja vai pelo e-mail (quem abre prova que o e-mail e dela), sem a etapa do WhatsApp. */
@@ -122,6 +122,9 @@ function convida(db, quem, matricula, email) {
   if (!semMat && !matriculaOk(matricula)) throw new Recusa('matricula', 'A matricula precisa ter exatamente oito algarismos.');
   if (!emailOk(email)) throw new Recusa('email', 'Informe o e-mail individual de quem vai receber o convite.');
   if (semMat) matricula = '';
+  /* Pelo WhatsApp o administrador manda o link; o e-mail so sai quando a pessoa abre o link e informa a
+     matricula (e e por ele que ela cria a senha). Pelo e-mail, sem matricula, o link vai direto. */
+  const zap = canal === 'whatsapp';
 
   return emTransacao(db, () => {
     varreVencidos(db);
@@ -143,13 +146,13 @@ function convida(db, quem, matricula, email) {
     if (v.livres <= 0) throw new Recusa('sem_vaga', `As ${VAGAS} vagas estao ocupadas entre contas ativas e convites validos.`);
 
     const token = geraToken();
-    const tokenMail = semMat ? geraToken() : null;
+    const tokenMail = semMat && !zap ? geraToken() : null;
     const t = agora();
     const info = db.prepare(
-      `INSERT INTO convites (matricula, email, conv_hash, mail_hash, estado, criado_em, expira_em, confirmado_em)
-       VALUES (?,?,?,?,?,?,?,?)`
+      `INSERT INTO convites (matricula, email, conv_hash, mail_hash, estado, criado_em, expira_em, confirmado_em, canal)
+       VALUES (?,?,?,?,?,?,?,?,?)`
     ).run(matricula, email.trim(), hashToken(token), tokenMail ? hashToken(tokenMail) : null,
-      semMat ? 'confirmando' : 'pendente', t, t + CONVITE_VALE, semMat ? t : null);
+      tokenMail ? 'confirmando' : 'pendente', t, t + CONVITE_VALE, tokenMail ? t : null, zap ? 'whatsapp' : 'email');
     anota(db, quem.id, 'convite.criado', matricula || email.trim());
     return { id: Number(info.lastInsertRowid), matricula, email: email.trim(), token, tokenMail, expira_em: t + CONVITE_VALE };
   });
@@ -178,7 +181,7 @@ function renova(db, quem, id) {
       throw new Recusa('sem_vaga', `As ${VAGAS} vagas estao ocupadas entre contas ativas e convites validos.`);
     }
     const token = geraToken();
-    const tokenMail = c.matricula ? null : geraToken();   // convite so com e-mail: o link novo vai de novo pelo e-mail
+    const tokenMail = c.matricula || c.canal === 'whatsapp' ? null : geraToken();   // convite so com e-mail: o link novo vai de novo pelo e-mail
     const t = agora();
     db.prepare(
       `UPDATE convites SET conv_hash = ?, mail_hash = ?, estado = ?,
@@ -207,7 +210,7 @@ function listaConvites(db, quem) {
   if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador ve os convites.', 403);
   varreVencidos(db);
   const linhas = db.prepare(
-    `SELECT id, matricula, email, estado, criado_em, expira_em, confirmado_em FROM convites
+    `SELECT id, matricula, email, estado, canal, criado_em, expira_em, confirmado_em FROM convites
       WHERE estado IN ('pendente','confirmando') ORDER BY criado_em DESC`
   ).all();
   return { convites: linhas, vagas: contaVagas(db) };

@@ -308,7 +308,7 @@ function cria(op = {}) {
       exigeCabecalho(req);
       const eu = exigeConta(req);
       const b = await corpoJson(req);
-      const c = contas.convida(db, eu, b.matricula, b.email);
+      const c = contas.convida(db, eu, b.matricula, b.email, b.canal);
       return responde(res, 201, {
         id: c.id, matricula: c.matricula, email: c.email, expiraEm: c.expira_em, enviado: await mandaConvite(c),
         link: `${base()}/convite#${c.token}`,
