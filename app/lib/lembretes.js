@@ -16,7 +16,7 @@ const VALIDADE = 15 * MIN;             // passou disso sem conseguir avisar: nao
 const MAX_ABERTOS = 5;
 const MAX_APARELHOS = 6;
 const MAX_TENTATIVAS = 3;
-const MAX_AVISOS = 5;                  // o aviso insiste: ate 5 vezes, uma por minuto, ate a pessoa responder
+const MAX_AVISOS = 60;                 // o aviso insiste de minuto em minuto ate a pessoa responder; a trava e 1 hora, para um celular esquecido nao tocar a noite toda
 const ENTRE_AVISOS = MIN;
 
 const ESQUEMA = `
@@ -159,19 +159,20 @@ async function passada(db, meios, agora = Date.now()) {
   const fim = (id, estado) => db.prepare('UPDATE lembretes SET estado = ?, feito_em = ? WHERE id = ?').run(estado, Date.now(), id);
   let feitos = 0;
   for (const l of vencidos) {
-    if (agora - l.dispara_em > VALIDADE) { fim(l.id, l.avisos ? 'enviado' : 'expirado'); continue; }
+    if (!l.avisos && agora - l.dispara_em > VALIDADE) { fim(l.id, 'expirado'); continue; }      // so o primeiro aviso perde a validade; a insistencia segue ate a trava
     const conta = db.prepare('SELECT id, matricula, email, ativa FROM contas WHERE id = ?').get(l.conta_id);
     if (!conta || !conta.ativa) { fim(l.id, 'cancelado'); continue; }
     db.prepare("UPDATE lembretes SET estado = 'enviando', tentativas = tentativas + 1 WHERE id = ?").run(l.id);
     const ch = chaves(db);
     const aparelhos = db.prepare('SELECT * FROM aparelhos WHERE conta_id = ?').all(conta.id);
-    const dado = { t: 'lembrete', n: l.avisos + 1, id: l.codigo, quando: l.dispara_em, hora: hora(l.dispara_em, l.fuso), vence: l.dispara_em + VALIDADE };
+    const dado = { t: 'lembrete', n: l.avisos + 1, id: l.codigo, quando: l.dispara_em, hora: hora(l.dispara_em, l.fuso), vence: (l.avisos ? agora : l.dispara_em) + VALIDADE };
     let chegou = false, tentarDeNovo = false;
     for (const a of aparelhos) {
       let r;
       try {
         r = await meios.empurra({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, dado, ch,
-          { ttl: Math.max(60, Math.floor((l.dispara_em + VALIDADE - agora) / 1000)) });
+          { // repeticao: vale 1 minuto e substitui a anterior que ainda estiver na fila do servico (celular sem sinal nao recebe uma pilha de avisos)
+            ttl: l.avisos ? 60 : Math.max(60, Math.floor((l.dispara_em + VALIDADE - agora) / 1000)), topico: l.codigo });
       } catch (_) { r = { ok: false, status: 0 }; }
       if (!r.ok) console.error(`Lembrete: o servico de aviso respondeu ${r.status} (aparelho ${a.id}).`);   // sem endereco nem chave no registro
       if (r.ok) chegou = true;

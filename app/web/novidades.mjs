@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-12',
+    itens: ['O lembrete agora toca a cada minuto até você responder ("Já bati", "Adiar" ou abrir o Cartinhas), e não mais só 5 vezes. Sem resposta, ele para sozinho depois de 1 hora.'],
+  },
+  {
+    data: '2026-12-12',
     itens: ['Lembrete: o campo de tempo agora é "daqui a tantas horas e tantos minutos" (antes era um horário, e digitar 00:03 marcava para meia-noite e três, não para daqui a 3 minutos). A tela mostra na hora em que horário o aviso vai tocar.'],
   },
   {

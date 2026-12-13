@@ -90,6 +90,7 @@ async function envia(assinatura, dado, chaves, op = {}) {
         'content-encoding': 'aes128gcm',
         ttl: String(Math.max(0, Math.floor(op.ttl == null ? 900 : op.ttl))),
         urgency: 'high',
+        ...(op.topico && /^[A-Za-z0-9_-]{1,32}$/.test(op.topico) ? { topic: op.topico } : {}),   // o aviso novo toma o lugar do antigo na fila
         authorization: cabecalhoVapid(assinatura.endpoint, chaves, op.contato || 'mailto:cartinhas@localhost'),
       },
       body: corpo,

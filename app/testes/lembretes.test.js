@@ -239,21 +239,24 @@ caso('A hora do aviso é a do fuso de quem marcou (Manaus, Rio Branco, Brasília
   return { ok: h === '12:00 11:00 13:00 13:00', obs: 'o mesmo instante sai como ' + h + ' (Manaus, Rio Branco, Brasília, fuso inválido → Brasília)' };
 });
 
-caso('O aviso insiste a cada minuto, cinco vezes, e para sozinho', async () => {
+caso('O aviso insiste a cada minuto até a trava de 1 hora, e então para sozinho', async () => {
   const { db, a } = bancoNovo();
   const t0 = Date.now();
   lembretes.guardaAparelho(db, a, aparelho().assinatura);
   lembretes.cria(db, a, { emMin: 5 }, t0);
   const m = meiosFalsos({ ok: true, status: 201 });
   const quando = [];
-  for (let s = 0; s <= 10 * 60; s += 15) {                 // 10 minutos de relogio, de 15 em 15 segundos
+  for (let s = 0; s <= 70 * 60; s += 15) {                 // 70 minutos de relogio, de 15 em 15 segundos
     const antes = m.empurrados.length;
     await lembretes.passada(db, m, t0 + 5 * MIN + s * 1000);
     if (m.empurrados.length > antes) quando.push(s);
   }
   const ns = m.empurrados.map((x) => x.dado.n).join(',');
-  return { ok: quando.join(',') === '0,60,120,180,240' && ns === '1,2,3,4,5' && estado(db)[0].estado === 'enviado' && !m.emails.length && !lembretes.lista(db, a).length,
-    obs: `avisos aos ${quando.join(', ')} segundos · numerados ${ns} · depois disso, silêncio` };
+  const deMinutoEmMinuto = quando.every((s, i) => s === i * 60);
+  const repete = m.empurrados[7];
+  return { ok: quando.length === 60 && deMinutoEmMinuto && ns === Array.from({ length: 60 }, (_, i) => i + 1).join(',') && estado(db)[0].estado === 'enviado' && !m.emails.length && !lembretes.lista(db, a).length &&
+        repete.op.ttl === 60 && typeof repete.op.topico === 'string' && repete.dado.vence > t0 + 12 * MIN,
+    obs: `${quando.length} avisos, um por minuto, do minuto 0 ao ${quando[quando.length - 1] / 60} · depois disso, silêncio · cada repetição vale 1 min e substitui a anterior na fila` };
 });
 
 caso('"Já bati" (ou abrir o Cartinhas) para a insistência; "Adiar" para e recomeça 10 minutos depois', async () => {
