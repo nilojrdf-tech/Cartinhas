@@ -116,6 +116,7 @@ function intermediario(real) {
     if (!c) return;
     vivas.add(c);
     const g = new WebSocket(real, { headers: { 'x-goog-api-key': req.headers['x-goog-api-key'] } });
+    g.binaryType = 'arraybuffer';     // o Google manda JSON em quadros binários
     const fila = [];
     g.addEventListener('open', () => { for (const t of fila) g.send(t); fila.length = 0; });
     c.on('texto', (t) => {
