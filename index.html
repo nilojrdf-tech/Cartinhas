@@ -887,6 +887,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferiaDi
    Os números das regras moram só em FERIAS_PARAM. "A CONFIRMAR" = veio de levantamento,
    não do MANPES lido direto (seção 18 do plano); zero desliga a regra.
    ===================================================================================== */
+/* FERIAS-MOTOR:INICIO */
 const FERIAS_PARAM={
   /* configurável: da pessoa (a área grava a escolha dela em ferias.config) */
   diasTrabalhados:[1,2,3,4,5],      /* 0 = domingo … 6 = sábado */
@@ -1018,6 +1019,7 @@ const fPodeFracionar=saldo=>saldo>=FERIAS_PARAM.minMaior+FERIAS_PARAM.minDemais;
 const fMaxPer=(d,P)=>d&&d.abono>0?Math.min(P.maxPeriodos,P.maxPeriodosComAbono||P.maxPeriodos):P.maxPeriodos;
 const fIntencaoAbono=d=>!(d&&d.abono>0)&&!!(d&&d.opcoes&&d.opcoes.abono&&d.opcoes.abono.estado==='pretendo');
 const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,fCiclos,fSaldo,fCombinacao,fCompletavel,fPodeFracionar,fMaxPer};
+/* FERIAS-MOTOR:FIM */
 
 /* =====================================================================================
    PROGRAMAÇÃO DE FÉRIAS — o plano no arquivo de dados e a área (PLANO-FERIAS.md, 3, 11, 13).
@@ -1035,8 +1037,11 @@ try{if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches&&!ses
 const VERSAO_ARQ=2;   /* a maior versão de arquivo de dados que esta página sabe ler e gravar */
 const CAMPOS_ARQ=new Set(['app','versao','salvoEm','cur','months','calc','tema','ferias']);
 const KF=KEYM+'.ferias',KFC=KEYM+'.ferias.copiaExterna';
+/* FERIAS-MOTOR:INICIO */
 const ESTADOS_FER=['planejado','aprovado','usufruido'],ORIGENS_FER=['relatorio','digitado'];
+/* FERIAS-MOTOR:FIM */
 let ofertaFerias=null,fAvisoTxt='',fEditaAdm=false;
+/* FERIAS-MOTOR:INICIO */
 /* JSON com as chaves em ordem: dois planos iguais dão o mesmo texto, qualquer que seja a ordem */
 const canonJ=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,c)=>(o[c]=v[c],o),{}):v);
 const dataOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(new Date(s+'T12:00'))===s;
@@ -1085,6 +1090,7 @@ function validaFerias(f){
   const u=f.unidade;
   if(u!=null&&(typeof u!=='object'||['sei','gestor'].some(x=>u[x]!=null&&typeof u[x]!=='string')))return 'dados da unidade fora do formato';
   return null}
+/* FERIAS-MOTOR:FIM */
 
 /* ---- cópia no navegador: é também o plano de quem ainda não conectou o arquivo ---- */
 function feriasDoNavegador(){try{const v=JSON.parse(localStorage.getItem(KF));return v&&!validaFerias(v)?v:null}catch(e){return null}}
@@ -1118,6 +1124,7 @@ function mudaFerias(fn,importante){if(!ferias)return;fAvisoTxt='';fMemo={};
   fn(ferias);ferias.rev=(ferias.rev||0)+1;ferias.alteradoEm=new Date().toISOString();
   if(importante)ferias.revImportante=ferias.rev;
   gravaCopiaNavegador(ferias);save();renderFerias()}
+/* FERIAS-MOTOR:INICIO */
 const dadosCiclo=(c,criar)=>{if(!ferias)return cicloNovo();
   if(!ferias.ciclos[c.chave]){if(!criar)return cicloNovo();ferias.ciclos[c.chave]=cicloNovo()}
   return ferias.ciclos[c.chave]};
@@ -1143,6 +1150,7 @@ function mesesSemRelatorio(c,d){d=d||dadosCiclo(c,false);return d.historicoConfi
    de a área existir (no começo da página), por isso o try. */
 function mesesPedidosFerias(){try{const cs=ferias&&ferias.admissao?fCiclos(ferias.admissao,ferias.aquisitivoIni,todayISO):null;if(!cs)return [];
   const s=new Set();for(const c of cs.emConcessivo)for(const ym of mesesSemRelatorio(c))s.add(ym);return [...s].sort()}catch(e){return []}}
+/* FERIAS-MOTOR:FIM */
 function resumoPlano(f){
   if(!f)return 'sem plano';
   const ps=Object.values(f.ciclos||{}).flatMap(y=>y.periodos||[]);
@@ -1190,6 +1198,7 @@ function avaliaCopia(c,nome){
   renderFerias()}
 
 /* ---- fases 3 e 4: parâmetros da pessoa, calendário com a origem de cada dia, histórico ---- */
+/* FERIAS-MOTOR:INICIO */
 /* Feriados nacionais de data fixa. O 30/11 NÃO está aqui: é lei do DF (seção 8.5). */
 const FER_NACIONAIS=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25']);
 const FER_UF={DF:{'11-30':'Dia do Evangélico (lei do DF)'}};
@@ -1263,11 +1272,13 @@ function fFila0(){
     .map(h=>{const sug=cs&&cs.lista.find(c=>c.coIni<=h.ini&&h.ini<=c.coFim);
       const mesmo=ps.find(p=>p.estado!=='usufruido'&&p.ini===h.ini&&p.fim===h.fim),parcial=!mesmo&&(ps.find(p=>p.estado==='usufruido'&&sobrepoe(p,h))||ps.find(p=>p.estado!=='usufruido'&&sobrepoe(p,h)));
       return {...h,sugestao:sug?sug.chave:null,mesmo:mesmo||null,parcial:parcial||null}})}
+/* FERIAS-MOTOR:FIM */
 
 /* ---- fases 5 e 6: marcar no gráfico do mês e validar (PLANO-FERIAS.md, seções 8, 9 e 13) ---- */
 let fAbreDireito=false;  /* a marcação foi recusada por falta da concordância: a seção com o campo abre uma vez */
 let fMes=null,fIni=null,fPainel=null,fDigIni='',fDigDias='';  /* mês mostrado; início escolhido esperando o fim; resultado da última marcação */
 const NATUREZA={legal:'Proibição legal',interna:'Restrição interna dos Correios',aviso:'Aviso',logica:'Não dá'};
+/* FERIAS-MOTOR:INICIO */
 /* Dia de início: R1a (legal), R1c e R1b (normas internas a confirmar), separadas de propósito,
    cada uma com a sua natureza e o seu porquê (seções 8.2 e 8.3). */
 function fInicio(d,ctx){if(!ctx.ini0)return fInicio0(d,ctx);let r=ctx.ini0.get(d);if(!r){r=fInicio0(d,ctx);ctx.ini0.set(d,r)}return r}
@@ -1347,6 +1358,7 @@ function fValida(ini,fim,ctx,ignorarId,semDatas){
 function fBorda(d,passo,ctx){let n=0,x=fSoma(d,passo);while(n<60&&ctx.livre(x)){n++;x=fSoma(x,passo)}return n}
 function fAvalia(ini,dias,ctx){const fim=fSoma(ini,dias-1);let uteis=0;for(let d=ini;d<=fim;d=fSoma(d,1))if(!ctx.livre(d))uteis++;
   const antes=fBorda(ini,-1,ctx),depois=fBorda(fim,1,ctx);return {ini,fim,dias,uteis,antes,depois,descanso:antes+dias+depois}}
+/* FERIAS-MOTOR:FIM */
 function fCliqueDia(d){fAvisoTxt='';fConfirma=null;
   const p=todosPeriodos().find(x=>x.ini<=d&&d<=x.fim);
   if(!fIni&&p){fPainel={tipo:'periodo',id:p.id};renderFerias();return}
@@ -1595,6 +1607,7 @@ function htmlDicas(cs,ctx){const c=fCicloFoco(cs);if(!c)return '';
    dividir borda com ele (os que começam até a maior corrida de dias livres depois da borda dele)
    são olhados um a um; os demais vêm de uma tabela de sufixos. Com o intervalo de 30 dias o
    primeiro grupo fica vazio por construção, e a conta vira a soma simples. */
+/* FERIAS-MOTOR:INICIO */
 function fMelhorCombinacao(c,ctx,op){op=op||{};if(!c)return {vazio:true,motivo:'Sem período aquisitivo para programar.'};
   const P=ctx.P,d=dadosCiclo(c,false),durs=(op.durs||(d.periodos||[]).map(fDur));
   const resto=op.resto!=null?op.resto:fSaldo(c,d,null,todayISO).livre;if(resto<=0)return {vazio:true,motivo:'Não há saldo para distribuir neste período aquisitivo.'};
@@ -1645,8 +1658,10 @@ function fMelhorCombinacao(c,ctx,op){op=op||{};if(!c)return {vazio:true,motivo:'
   const ps=[];let i=TARG[raiz],r=resto,k=vagas,h=h0;
   while(i>=0){const cn=cands[i];ps.push({ini:dia(cn.s),fim:dia(cn.e),descanso:cn.desc,uteis:cn.uteis});r-=cn.L;k--;h=h||cn.L>=P.minMaior?1:0;i=WNX[cn.id*ST+at(r,k,h)]}
   return {periodos:ps,descanso:total,uteis:ps.reduce((a,p)=>a+p.uteis,0),dias:resto}}
+/* FERIAS-MOTOR:FIM */
 /* ---- Dica de Ouro: todos os cenários de uma vez ---- */
 let fOuroAberto=false,fOuroCache=null,fOuroEsc={venda:'',div:''};
+/* FERIAS-MOTOR:INICIO */
 function fDicaOuro(c,ctx){
   const P=ctx.P,d=dadosCiclo(c,false),s=fSaldo(c,d,null,todayISO),durs=(d.periodos||[]).map(fDur),cen=[];
   if(s.livre<=0)return {vazio:true,motivo:'Não há dias livres para planejar neste período aquisitivo.'};
@@ -1681,6 +1696,7 @@ function fOuroCabe(durs,resto,n,max){if(resto<n||durs.length+n>max)return false;
   if(n===2){for(let a=1;a*2<=resto;a++)if(ok([a,resto-a]))return true;return false}
   for(let a=1;a<resto;a++)for(let b=a;a+b<resto;b++)if(ok([a,b,resto-a-b]))return true;
   return false}
+/* FERIAS-MOTOR:FIM */
 function htmlOuro(cs,ctx){const c=fCicloFoco(cs);if(!c)return '';
   let h='<div class="fcard f-ouro" id="fOuro"><h3>💡 Dica de Ouro</h3>';
   const B=fOuroBase(c),E=fOuroEsc;
@@ -1739,10 +1755,12 @@ function fAvisosCiclo(c,s){const P=fParam(),h=todayISO,out=[];
     if(n<90)out.push(`<b>Prazo correndo:</b> faltam ${s.livre} dias sem data, e o prazo termina em ${br(c.coFim)}, daqui a ${n} dias. Fora do prazo, a remuneração das férias é paga em dobro.`)}
   return out}
 /* o prazo administrativo de cada período: programar com 40 dias, avisar com 30 */
+/* FERIAS-MOTOR:INICIO */
 function prazoPeriodo(p){const P=fParam(),h=todayISO;
   if(p.estado==='planejado'){const lim=fSoma(p.ini,-P.antecedenciaDias);return lim>=h?`programar até ${br(lim)}`:`a menos de ${P.antecedenciaDias} dias: pedido excepcional`}
   if(p.estado==='aprovado'&&p.ini>h){const lim=fSoma(p.ini,-P.avisoDias);return `aviso de férias até ${br(lim)}`}
   return ''}
+/* FERIAS-MOTOR:FIM */
 
 /* ---- fase 10: lançar na tabela do ponto (seção 13.6) ----
    É o único caminho pelo qual o plano mexe no ponto. Regras: só período aprovado; pré-visualização

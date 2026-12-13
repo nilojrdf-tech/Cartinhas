@@ -24,6 +24,7 @@ const SUITES = [
   { nome: 'Lembrete para bater o ponto', cwd: APP, arquivo: 'testes/lembretes.test.js' },
   { nome: 'Fase 3 — migração dos meses', cwd: APP, arquivo: 'testes/fase3.test.js' },
   { nome: 'Fase 6 — backup e restauração', cwd: APP, arquivo: 'testes/fase6.test.js' },
+  { nome: 'Motor de férias do servidor igual ao da página', cwd: APP, arquivo: 'testes/ferias-motor.test.js' },
 ];
 
 let totais = 0, falhas = 0, suitesRuins = 0;

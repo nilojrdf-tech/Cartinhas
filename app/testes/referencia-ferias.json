@@ -1,0 +1,8202 @@
+{
+ "hoje": "2026-12-13",
+ "cenarios": {
+  "sem_ciclo_gravado": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "571f384ab421ec80e04b"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "03ecb90cb2ffb2e89fe8",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 41,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-01-11",
+          "fim": "2027-01-15",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-02-08",
+          "fim": "2027-02-27",
+          "descanso": 23,
+          "uteis": 15
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cc47753b006596a1cf73",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-26",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "b87536aa13fbfab03347"
+     },
+     "ouroBase": {
+      "sha": "97c6376f08c7137a1a8b"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "planejado_um_periodo": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "e7af4352aa4f8cb88ed6",
+      "legivel": {
+       "direito": 30,
+       "livre": 10,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7d002cbce0713b937f39"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "074cd2f073179b443840",
+      "legivel": {
+       "cenarios": 2,
+       "melhor": {
+        "venda": 0,
+        "n": 2,
+        "fora": 19,
+        "periodos": [
+         {
+          "ini": "2026-12-28",
+          "fim": "2027-01-01",
+          "descanso": 10,
+          "uteis": 4
+         },
+         {
+          "ini": "2027-01-25",
+          "fim": "2027-01-29",
+          "descanso": 9,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "0e56d500048a6ab0d142",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há datas neste período concessivo onde o saldo caiba, com as regras de início e de intervalo."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e52145a7255b65e9b927"
+     },
+     "ouroBase": {
+      "sha": "7f571fd132f46e315cec"
+     },
+     "prazos": {
+      "sha": "6a69e83806e030a460e0"
+     },
+     "durs": {
+      "sha": "49e165525ebdb26f765e"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "usufruido_e_aprovado": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "8c3e84461fafdb1a56b1",
+      "legivel": {
+       "direito": 30,
+       "livre": 5,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "14b19e07b38b1d7168ad"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "52419aa6b1311e7acf5b",
+      "legivel": {
+       "cenarios": 1,
+       "melhor": {
+        "venda": 0,
+        "n": 1,
+        "fora": 9,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "c8ed9205c4922ca5caee",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-14",
+         "fim": "2026-12-18",
+         "descanso": 9,
+         "uteis": 5
+        }
+       ],
+       "descanso": 9
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "c8ed9205c4922ca5caee"
+     },
+     "ouroBase": {
+      "sha": "c4a78e1c637eecdf1a34"
+     },
+     "prazos": {
+      "sha": "36c9a3a3fba9cf2af2d7"
+     },
+     "durs": {
+      "sha": "ffa4c146a362ff690f61"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "tres_periodos_com_concordancia": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4f20321156c907754fd0",
+      "legivel": {
+       "direito": 30,
+       "livre": 6,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "f545e13c2e814a4f7906"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "de83345615472160289f",
+      "legivel": {
+       "cenarios": 1,
+       "melhor": {
+        "venda": 0,
+        "n": 1,
+        "fora": 10,
+        "periodos": [
+         {
+          "ini": "2026-12-28",
+          "fim": "2027-01-02",
+          "descanso": 10,
+          "uteis": 4
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "37836f26d36dc3b70fff",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-02",
+         "descanso": 10,
+         "uteis": 4
+        }
+       ],
+       "descanso": 10
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "37836f26d36dc3b70fff"
+     },
+     "ouroBase": {
+      "sha": "fe399fca7594336b7558"
+     },
+     "prazos": {
+      "sha": "439083f38956ba51ece9"
+     },
+     "durs": {
+      "sha": "b2f09fa5c01318b2fe8f"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "abono_informado": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "20de4115ca221e0a628f",
+      "legivel": {
+       "direito": 30,
+       "livre": 0,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "efb18c530456923162e3"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "1ea625346dcfee527465",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há dias livres para planejar neste período aquisitivo."
+      }
+     },
+     "melhor": {
+      "sha": "160de55d079a621fd461",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há saldo para distribuir neste período aquisitivo."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "160de55d079a621fd461"
+     },
+     "ouroBase": {
+      "sha": "2841c6d7178a9405ab84"
+     },
+     "prazos": {
+      "sha": "cf9438a103237740fc93"
+     },
+     "durs": {
+      "sha": "49e165525ebdb26f765e"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "c1bbf6dfd84dc8fd3e0b",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "direito_24_por_faltas": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "4e729225ce0f2a47a14d"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "1786532650a01e852919",
+      "legivel": {
+       "direito": 24,
+       "livre": 24,
+       "faltas": 8,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "2a12b9d3210abbce66d8"
+     },
+     "faltas": {
+      "sha": "cc79a37cbe63789938ee"
+     },
+     "dica": {
+      "sha": "e1eb04c6e6e3666f709d",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 34,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-01-11",
+          "fim": "2027-01-15",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-02-08",
+          "fim": "2027-02-21",
+          "descanso": 16,
+          "uteis": 10
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "0df11106a46a1631fdbe",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-20",
+         "descanso": 27,
+         "uteis": 17
+        }
+       ],
+       "descanso": 27
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "611086e31f5d38b61808"
+     },
+     "ouroBase": {
+      "sha": "c643ab040af6f70bc71c"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "direito_12_por_faltas": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "e529a63e2ceedb780fbb"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4f3c8f65dd35dbde1485",
+      "legivel": {
+       "direito": 12,
+       "livre": 12,
+       "faltas": 28,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "f52ab63f27514d4a7b89"
+     },
+     "faltas": {
+      "sha": "6fdfce7fc8132c48ae98"
+     },
+     "dica": {
+      "sha": "e174ecbb0a41c0f1c160",
+      "legivel": {
+       "cenarios": 1,
+       "melhor": {
+        "venda": 0,
+        "n": 1,
+        "fora": 17,
+        "periodos": [
+         {
+          "ini": "2026-12-28",
+          "fim": "2027-01-08",
+          "descanso": 17,
+          "uteis": 9
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "6b7e06d8f7246549cd85",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-08",
+         "descanso": 17,
+         "uteis": 9
+        }
+       ],
+       "descanso": 17
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "6b7e06d8f7246549cd85"
+     },
+     "ouroBase": {
+      "sha": "97604dca3ca62e9a7497"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "jornada_seis_por_um": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a33970098c08e7321f08"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "ca87010ce1be3270ef75"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "872db55c73e912f22b20"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e9b24c469de84f2b1171"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "4549e512512a0ee9ca79"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "571f384ab421ec80e04b"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "1e46aa7dff7b3f9dd40e",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 36,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-31",
+          "descanso": 20,
+          "uteis": 15
+         },
+         {
+          "ini": "2027-01-25",
+          "fim": "2027-01-30",
+          "descanso": 8,
+          "uteis": 6
+         },
+         {
+          "ini": "2027-02-22",
+          "fim": "2027-02-27",
+          "descanso": 8,
+          "uteis": 6
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "e9f0076ff1ca16bc057f",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-14",
+         "fim": "2027-01-12",
+         "descanso": 31,
+         "uteis": 24
+        }
+       ],
+       "descanso": 31
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "6caf47cda5945b8daeb3"
+     },
+     "ouroBase": {
+      "sha": "274dd05ef8834f496cc3"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "03b4f222f0f6f93d4ac2",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 40,
+        "periodos": [
+         {
+          "ini": "2027-04-12",
+          "fim": "2027-04-30",
+          "descanso": 22,
+          "uteis": 16
+         },
+         {
+          "ini": "2027-11-08",
+          "fim": "2027-11-13",
+          "descanso": 9,
+          "uteis": 6
+         },
+         {
+          "ini": "2027-12-27",
+          "fim": "2027-12-31",
+          "descanso": 9,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "e35ae2e53f6ddf81e8e7",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 32,
+         "uteis": 25
+        }
+       ],
+       "descanso": 32
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "9b7d23a38dda46e2cce4"
+     },
+     "ouroBase": {
+      "sha": "58a64ac22edf34911fc7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "46580f6081e103fd2800",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 40,
+        "periodos": [
+         {
+          "ini": "2028-04-10",
+          "fim": "2028-04-29",
+          "descanso": 23,
+          "uteis": 16
+         },
+         {
+          "ini": "2028-11-21",
+          "fim": "2028-11-25",
+          "descanso": 8,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-12-26",
+          "fim": "2028-12-30",
+          "descanso": 9,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da141591d673b1e90632",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-05-02",
+         "fim": "2028-05-31",
+         "descanso": 32,
+         "uteis": 26
+        }
+       ],
+       "descanso": 32
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "4be0edd491fd882af1bb"
+     },
+     "ouroBase": {
+      "sha": "58a64ac22edf34911fc7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "cca1347f1b20bad6fc9e"
+     }
+    }
+   }
+  },
+  "dsr_no_domingo_e_uf_df": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "571f384ab421ec80e04b"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "667eb27e73d3839907c0",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 41,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-01-11",
+          "fim": "2027-01-15",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-02-08",
+          "fim": "2027-02-27",
+          "descanso": 23,
+          "uteis": 15
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cb309df28b3ba214940f",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-21",
+         "fim": "2027-01-19",
+         "descanso": 33,
+         "uteis": 20
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "b87536aa13fbfab03347"
+     },
+     "ouroBase": {
+      "sha": "97c6376f08c7137a1a8b"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "181838ebe0e4533f78c0",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-15",
+          "fim": "2027-03-25",
+          "descanso": 16,
+          "uteis": 9
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-11-16",
+          "fim": "2027-11-29",
+          "descanso": 18,
+          "uteis": 10
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "1827047c58c5be987997"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "357d4e0e037cf158d282",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "fc524335dc998a9e92a4"
+     }
+    }
+   }
+  },
+  "leitura_estrita": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "9c18b19dc35a6b3c8e76"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "05cbfe5bd9c739ee8757"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e43b11bef27f168dcacd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "27c654d8c482a953b4bc"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b38e272435748d0ed274"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "571f384ab421ec80e04b"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "03ecb90cb2ffb2e89fe8",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 41,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-01-11",
+          "fim": "2027-01-15",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-02-08",
+          "fim": "2027-02-27",
+          "descanso": 23,
+          "uteis": 15
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cc47753b006596a1cf73",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-26",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "b87536aa13fbfab03347"
+     },
+     "ouroBase": {
+      "sha": "47feac302ea2e347524e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "c1bbf6dfd84dc8fd3e0b",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "aaa48e0aa4c4c0771698"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "aaa48e0aa4c4c0771698"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "admissao_29_de_fevereiro": {
+   "valida": null,
+   "ciclos": [
+    "2020-02-29",
+    "2021-03-01",
+    "2022-03-01",
+    "2023-03-01",
+    "2024-02-29",
+    "2025-03-01",
+    "2026-03-01",
+    "2027-03-01"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-01"
+   ],
+   "emAquisitivo": "2026-03-01",
+   "porCiclo": {
+    "2020-02-29": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "08a72270887e7ece6df1"
+     },
+     "faltas": {
+      "sha": "e395e53c00a6be958918"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "ec6a2b4b52e248c2c349"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "82784c1b65357da9aa41"
+     },
+     "faltas": {
+      "sha": "ce5fb315790be3c51c1a"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "10504b1bfe69be9f533a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "f1f494b5de722c045ea5"
+     },
+     "faltas": {
+      "sha": "28cc8b6b97acd02e68f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "f8abcebd8df29c8e999a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "e421da7b76f7af7265a8"
+     },
+     "faltas": {
+      "sha": "a1287e99eb1fc0641238"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "d970f5da51eac34b63ea"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-02-29": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "58bbe8c8459c7c1066a6"
+     },
+     "faltas": {
+      "sha": "46a1919d0529074d1508"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "026b40d54b4812b49328"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "571f384ab421ec80e04b"
+     },
+     "faltas": {
+      "sha": "8845c9c487b23112818e"
+     },
+     "dica": {
+      "sha": "ff0d15971e557ea97561",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 41,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-01-11",
+          "fim": "2027-01-15",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-02-08",
+          "fim": "2027-02-27",
+          "descanso": 23,
+          "uteis": 15
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cc47753b006596a1cf73",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-26",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "b87536aa13fbfab03347"
+     },
+     "ouroBase": {
+      "sha": "ac59694d28412bda796a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-01": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "1fa04afa1357553a860a",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-01",
+          "fim": "2027-03-05",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "7e76a1711a6a47f7f8e1"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-01": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "aquisitivo_ajustado": {
+   "valida": null,
+   "ciclos": [
+    "2018-05-14",
+    "2019-05-14",
+    "2020-05-14",
+    "2021-05-14",
+    "2022-05-14",
+    "2023-05-14",
+    "2024-05-14",
+    "2025-09-01",
+    "2026-09-01",
+    "2027-09-01"
+   ],
+   "emenda": {
+    "tipo": "vao",
+    "de": "2026-05-14",
+    "ate": "2026-08-31"
+   },
+   "emConcessivo": [
+    "2025-09-01"
+   ],
+   "emAquisitivo": "2026-09-01",
+   "porCiclo": {
+    "2018-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "824d7de21e3b42350ce5"
+     },
+     "faltas": {
+      "sha": "f2ab532e013b318c6775"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "66165b3a4923be1b5676"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2019-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "e856824d84e694b60759"
+     },
+     "faltas": {
+      "sha": "2d08d80f629e28a2378c"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "eededdbf7531deeb5d89"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2020-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "5bc8f75a71af3cc43758"
+     },
+     "faltas": {
+      "sha": "5eef3b452318c36cec9c"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "cbf6c61e9690c4a6fd4f"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "703b7602549e169208e3"
+     },
+     "faltas": {
+      "sha": "27998a696e422ff57815"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3fdc8e8917d4829a1c07"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "d857cadf56ccf84ddeb7"
+     },
+     "faltas": {
+      "sha": "b15dce4e896d42938172"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "d3324de347638c71914f"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "03f4b9f41c61b7ca2c1b"
+     },
+     "faltas": {
+      "sha": "3cb122f3027bcd71c103"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b0e5a9e24330175f1a36"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-05-14": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7f6b11e527c83e4ec261"
+     },
+     "faltas": {
+      "sha": "033a239f2684bbf0e5b8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b557f6522e5f6fd3b25a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-09-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "07b7993fc476aa8d4cad"
+     },
+     "faltas": {
+      "sha": "ef2dbc379b6c66f01289"
+     },
+     "dica": {
+      "sha": "0c0b3ea68d867a17240e",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2026-12-28",
+          "fim": "2027-01-01",
+          "descanso": 10,
+          "uteis": 4
+         },
+         {
+          "ini": "2027-01-25",
+          "fim": "2027-01-29",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-17",
+          "descanso": 24,
+          "uteis": 15
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cc47753b006596a1cf73",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-26",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "9b71e8bdf7936d3c2c02"
+     },
+     "ouroBase": {
+      "sha": "fed23bdaf0b703d3e88a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-09-01": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "f8a3d1d439be4cd9af27",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 44,
+        "periodos": [
+         {
+          "ini": "2027-09-13",
+          "fim": "2027-09-17",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-12",
+          "descanso": 24,
+          "uteis": 14
+         },
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-29",
+          "descanso": 11,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "78dcc9ce714681ea1c23",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-10-14",
+         "fim": "2027-11-12",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "bad66e2fb8f23a59b234"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-09-01": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "bdf9d45da2b5917017a0",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 44,
+        "periodos": [
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-22",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2029-04-02",
+          "fim": "2029-04-07",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "6eec364e0fa81d49426c",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-10-16",
+         "fim": "2028-11-14",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "bf05dc23a0997553cea1"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "virada_de_ano_no_concessivo": {
+   "valida": null,
+   "ciclos": [
+    "2020-12-01",
+    "2021-12-01",
+    "2022-12-01",
+    "2023-12-01",
+    "2024-12-01",
+    "2025-12-01",
+    "2026-12-01",
+    "2027-12-01"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-12-01"
+   ],
+   "emAquisitivo": "2026-12-01",
+   "porCiclo": {
+    "2020-12-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "c01b1b2c52ced78faecc"
+     },
+     "faltas": {
+      "sha": "482c047329f67cb60792"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "640739b0ea2bff5bb782"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-12-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "9077947cfb5bab5efed7"
+     },
+     "faltas": {
+      "sha": "9c1477e2fbeea73336d3"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "9a2ad4b4f5e6530febd0"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-12-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "4c89e8aaea744362a5d7"
+     },
+     "faltas": {
+      "sha": "d6726d0e015e79763a4d"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "9297d9e0db210890895b"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-12-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "44d4c333f9fceb617023"
+     },
+     "faltas": {
+      "sha": "9f0c4f1e1cb0dd4e59fd"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "5a5a1689fcb07f9f01d4"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-12-01": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b8496ee0686509ccb84b"
+     },
+     "faltas": {
+      "sha": "54342a0aa696d2329902"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "05174dbe5888cf54091d"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-12-01": {
+     "saldo": {
+      "sha": "fefc7c655c7d92225fb3",
+      "legivel": {
+       "direito": 30,
+       "livre": 12,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "fefc7c655c7d92225fb3"
+     },
+     "faltas": {
+      "sha": "4bc3261a1905a92dcb8c"
+     },
+     "dica": {
+      "sha": "1e4e7d867e9fdf273d4a",
+      "legivel": {
+       "cenarios": 2,
+       "melhor": {
+        "venda": 0,
+        "n": 2,
+        "fora": 20,
+        "periodos": [
+         {
+          "ini": "2026-12-28",
+          "fim": "2027-01-01",
+          "descanso": 10,
+          "uteis": 4
+         },
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-04",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "0e56d500048a6ab0d142",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há datas neste período concessivo onde o saldo caiba, com as regras de início e de intervalo."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "c9c876dcf787a701c960"
+     },
+     "ouroBase": {
+      "sha": "49fa211d80c1e8775cdb"
+     },
+     "prazos": {
+      "sha": "702704b1816c386b59e5"
+     },
+     "durs": {
+      "sha": "5c43cd9d0adb3c014f9d"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-12-01": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "6151f34b8b6dcaafbf5c",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 44,
+        "periodos": [
+         {
+          "ini": "2028-01-24",
+          "fim": "2028-01-28",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-18",
+          "descanso": 24,
+          "uteis": 13
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "4c0e1afc430ca650d98e"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-12-01": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7d7128dd896b4acee72e",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 44,
+        "periodos": [
+         {
+          "ini": "2028-12-04",
+          "fim": "2028-12-22",
+          "descanso": 24,
+          "uteis": 15
+         },
+         {
+          "ini": "2029-04-02",
+          "fim": "2029-04-06",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2029-09-10",
+          "fim": "2029-09-15",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "9a0a98c3bfc951cbc27f",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-12-26",
+         "fim": "2029-01-24",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "64915846f3bec94364b7"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "ciclo_vencendo_prazo_de_venda": {
+   "valida": null,
+   "ciclos": [
+    "2025-12-20",
+    "2026-12-20"
+   ],
+   "emenda": null,
+   "emConcessivo": [],
+   "emAquisitivo": "2025-12-20",
+   "porCiclo": {
+    "2025-12-20": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "4533992f4205c7f61c94"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "1aebc085695bec4e51c7",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 44,
+        "periodos": [
+         {
+          "ini": "2026-12-28",
+          "fim": "2027-01-01",
+          "descanso": 10,
+          "uteis": 4
+         },
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cc47753b006596a1cf73",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-26",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "ad63eee9f776fefc6d11"
+     },
+     "ouroBase": {
+      "sha": "4e6e6eb0b23ad8d7e638"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-12-20": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "530051ba491a6e4235fe",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 44,
+        "periodos": [
+         {
+          "ini": "2027-12-20",
+          "fim": "2027-12-24",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-18",
+          "descanso": 24,
+          "uteis": 13
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "49f6463962e91617a481"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "direito_informado_zero": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "571f384ab421ec80e04b"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "03ecb90cb2ffb2e89fe8",
+      "legivel": {
+       "cenarios": 3,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 41,
+        "periodos": [
+         {
+          "ini": "2026-12-14",
+          "fim": "2026-12-18",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-01-11",
+          "fim": "2027-01-15",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-02-08",
+          "fim": "2027-02-27",
+          "descanso": 23,
+          "uteis": 15
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "cc47753b006596a1cf73",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-28",
+         "fim": "2027-01-26",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "b87536aa13fbfab03347"
+     },
+     "ouroBase": {
+      "sha": "97c6376f08c7137a1a8b"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "periodos_sobrepostos": {
+   "valida": null,
+   "ciclos": [
+    "2020-03-02",
+    "2021-03-02",
+    "2022-03-02",
+    "2023-03-02",
+    "2024-03-02",
+    "2025-03-02",
+    "2026-03-02",
+    "2027-03-02"
+   ],
+   "emenda": null,
+   "emConcessivo": [
+    "2025-03-02"
+   ],
+   "emAquisitivo": "2026-03-02",
+   "porCiclo": {
+    "2020-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "710a42697945b2926b75"
+     },
+     "faltas": {
+      "sha": "02cb592cbddb8242c606"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "e8fc933192b2e8f61ed7"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2021-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6b6f5c60733b193b56f6"
+     },
+     "faltas": {
+      "sha": "4083a40740ec74b3fa40"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "b9898f9e62a31f9793fd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2022-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "082d59ac74a314c48d8c"
+     },
+     "faltas": {
+      "sha": "9b0471c486d7daf2e6f8"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "14047481a9e4a0aac3dd"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2023-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "7309923fba5cda7c6474"
+     },
+     "faltas": {
+      "sha": "d704fbfc32d689e55b34"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "a07e32e697f0e69a668a"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2024-03-02": {
+     "saldo": {
+      "sha": "4533992f4205c7f61c94",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "b30ef5840115de2f9a73"
+     },
+     "faltas": {
+      "sha": "ac387f9f32c99edaf309"
+     },
+     "dica": {
+      "sha": "ebb4abb94e6a11142e20",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Não há combinação que feche os dias neste período concessivo, com as regras de início, de intervalo e de fracionamento."
+      }
+     },
+     "melhor": {
+      "sha": "0f9085c0e0298f6a8887",
+      "legivel": {
+       "vazio": true,
+       "motivo": "Este período concessivo já acabou."
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "0f9085c0e0298f6a8887"
+     },
+     "ouroBase": {
+      "sha": "3ec53bf4e4ae61cdb3b6"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2025-03-02": {
+     "saldo": {
+      "sha": "e7af4352aa4f8cb88ed6",
+      "legivel": {
+       "direito": 30,
+       "livre": 10,
+       "faltas": 0,
+       "motivos": []
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "6a9314bf8ee838489821"
+     },
+     "faltas": {
+      "sha": "f62255a9456a3a77085c"
+     },
+     "dica": {
+      "sha": "6d9a985fd95341c46b51",
+      "legivel": {
+       "cenarios": 1,
+       "melhor": {
+        "venda": 0,
+        "n": 1,
+        "fora": 13,
+        "periodos": [
+         {
+          "ini": "2026-12-15",
+          "fim": "2026-12-24",
+          "descanso": 13,
+          "uteis": 8
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "b8bc51dada67f9d6d60b",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2026-12-15",
+         "fim": "2026-12-24",
+         "descanso": 13,
+         "uteis": 8
+        }
+       ],
+       "descanso": 13
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "b8bc51dada67f9d6d60b"
+     },
+     "ouroBase": {
+      "sha": "b422e4e835d944024e5c"
+     },
+     "prazos": {
+      "sha": "0bcce32c8232e71d5363"
+     },
+     "durs": {
+      "sha": "d39cbd2fe3e6483bd834"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2026-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "7768dd80e2d047579dda",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 43,
+        "periodos": [
+         {
+          "ini": "2027-03-29",
+          "fim": "2027-04-02",
+          "descanso": 10,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-04-26",
+          "fim": "2027-04-30",
+          "descanso": 9,
+          "uteis": 5
+         },
+         {
+          "ini": "2027-10-25",
+          "fim": "2027-11-13",
+          "descanso": 24,
+          "uteis": 14
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "da00d07d6f9727fb40c3",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2027-03-22",
+         "fim": "2027-04-20",
+         "descanso": 33,
+         "uteis": 21
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "8d80028e450c3be70781"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    },
+    "2027-03-02": {
+     "saldo": {
+      "sha": "febb075b363bec760485",
+      "legivel": {
+       "direito": 30,
+       "livre": 30,
+       "faltas": 0,
+       "motivos": [
+        "o abono ainda não foi informado"
+       ]
+      }
+     },
+     "saldoComPendencias": {
+      "sha": "febb075b363bec760485"
+     },
+     "faltas": {
+      "sha": "278de1ea89d1520501c1"
+     },
+     "dica": {
+      "sha": "af8c51fe5ec81882bea5",
+      "legivel": {
+       "cenarios": 5,
+       "melhor": {
+        "venda": 0,
+        "n": 3,
+        "fora": 45,
+        "periodos": [
+         {
+          "ini": "2028-04-24",
+          "fim": "2028-04-28",
+          "descanso": 11,
+          "uteis": 5
+         },
+         {
+          "ini": "2028-10-30",
+          "fim": "2028-11-17",
+          "descanso": 24,
+          "uteis": 13
+         },
+         {
+          "ini": "2028-12-18",
+          "fim": "2028-12-23",
+          "descanso": 10,
+          "uteis": 5
+         }
+        ]
+       }
+      }
+     },
+     "melhor": {
+      "sha": "1e4f6dbc4a34a97cd236",
+      "legivel": {
+       "periodos": [
+        {
+         "ini": "2028-03-15",
+         "fim": "2028-04-13",
+         "descanso": 33,
+         "uteis": 22
+        }
+       ],
+       "descanso": 33
+      }
+     },
+     "melhorComConcordancia": {
+      "sha": "e2717fbcc944a000570b"
+     },
+     "ouroBase": {
+      "sha": "06b15fa8ed2c59d6654e"
+     },
+     "prazos": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "durs": {
+      "sha": "4f53cda18c2baa0c0354"
+     },
+     "combinacao": {
+      "sha": "4062edaf750fb8074e7e"
+     },
+     "inicios": {
+      "sha": "2163cd58f1793715fe66"
+     },
+     "avalia": {
+      "sha": "42e8669824a320d37af5"
+     }
+    }
+   }
+  },
+  "sem_admissao": {
+   "valida": null,
+   "ciclos": null,
+   "emenda": null,
+   "emConcessivo": null,
+   "emAquisitivo": null,
+   "porCiclo": {}
+  },
+  "plano_invalido_data": {
+   "valida": "data de admissão inválida"
+  },
+  "plano_invalido_ciclos": {
+   "valida": "períodos aquisitivos fora do formato"
+  },
+  "plano_invalido_uf": {
+   "valida": "UF da lotação desconhecida: XX"
+  }
+ }
+}
