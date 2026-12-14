@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    itens: ['O assistente não diz mais que você tem 30 dias livres quando já tirou as férias do período de agora. Agora ele avisa que o período de agora não tem mais dias livres e que os dias do próximo período ainda estão sendo adquiridos, com a data em que o direito fica completo.'],
+  },
+  {
+    data: '2026-12-14',
     itens: ['Em Férias, na aba Pedido à chefia, o título "3. Rascunho" agora diz do que é: "3. Rascunho do e-mail para a chefia".'],
   },
   {

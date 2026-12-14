@@ -47,11 +47,21 @@ export function abre(ctx) {
   return { m, ctxMotor: m.fContexto(), hoje: ctx.hoje };
 }
 
+/* Os períodos que valem hoje, como na tela de Férias: os que estão no prazo para tirar e o que ainda
+   está sendo adquirido. Período que nem começou fica de fora: ele não dá dia nenhum agora. */
+function abertos(m) {
+  const cs = m.ciclosAgora();
+  if (!cs) return [];
+  const l = [...(cs.emConcessivo || [])];
+  if (cs.emAquisitivo && !l.includes(cs.emAquisitivo)) l.push(cs.emAquisitivo);
+  return l.filter((c) => c.aqIni);
+}
+
 /* Escolhe o período aquisitivo: o informado, ou o mais antigo, ainda dentro do prazo, que tem saldo. */
 function escolheCiclo(a, chave) {
   const { m, hoje } = a;
   if (!m.hoje()) return null;
-  const lista = m.ciclosAgora().lista.filter((c) => c.coFim >= hoje && c.aqIni);
+  const lista = abertos(m);
   if (chave) return lista.find((c) => c.chave === chave) || null;
   const comSaldo = lista.filter((c) => m.fSaldo(c, m.dadosCiclo(c, false), null, hoje).livre > 0);
   return (comSaldo[0] || lista[0]) || null;
@@ -81,14 +91,29 @@ export function situacao(ctx, entrada) {
   if (!c) return SEM_CICLO;
   const d = m.dadosCiclo(c, false), s = m.fSaldo(c, d, null, hoje), P = a.ctxMotor.P, per = d.periodos || [];
   const out = { ciclo: c.chave }, f = [];
-  const aberto = m.ciclosAgora().lista.filter((x) => x.coFim >= hoje && x.aqIni && x.chave !== c.chave
-    && m.fSaldo(x, m.dadosCiclo(x, false), null, hoje).livre > 0).length;
+  const livreDe = (x) => m.fSaldo(x, m.dadosCiclo(x, false), null, hoje).livre;
+  const aberto = abertos(m).filter((x) => x.chave !== c.chave && livreDe(x) > 0).length;
   if (aberto) out.outrosCiclos = aberto;
+  /* o período escolhido ainda está sendo adquirido: os dias dele só valem depois do fim do aquisitivo */
+  const adquirindo = hoje <= c.aqFim;
   const vistos = new Set(campos);
   if (vistos.has('saldo')) {
+    const usados = s.usufruido + s.aprovado + s.planejado;
     out.saldo = { direito: s.direito, gozados: s.usufruido, programados: s.aprovado + s.planejado, vendidos: s.abono, livre: s.livre };
-    f.push(`Você tem ${s.livre} ${plural(s.livre, 'dia livre', 'dias livres')} de ${s.direito}`
-      + (s.usufruido + s.aprovado + s.planejado ? `, com ${s.usufruido + s.aprovado + s.planejado} já ${plural(s.usufruido + s.aprovado + s.planejado, 'usado ou marcado', 'usados ou marcados')}` : '') + '.');
+    if (adquirindo) {
+      out.saldo.adquirido = false; out.saldo.completaEm = c.aqFim;
+      for (const x of abertos(m).filter((y) => y.chave !== c.chave && y.coIni <= hoje)) {
+        const sx = m.fSaldo(x, m.dadosCiclo(x, false), null, hoje);
+        f.push(sx.livre > 0
+          ? `No período de agora, para tirar até ${longa(x.coFim)}, você tem ${sx.livre} ${plural(sx.livre, 'dia livre', 'dias livres')}.`
+          : `No período de agora, para tirar até ${longa(x.coFim)}, você não tem mais dias livres: os ${sx.direito} já foram usados ou marcados.`);
+      }
+      f.push(`O próximo período terá ${s.direito} dias, mas você ainda está adquirindo esse direito: ele fica completo em ${longa(c.aqFim)}.`
+        + (usados ? ` Desses, ${usados} já ${plural(usados, 'está marcado', 'estão marcados')}, e ${plural(s.livre, 'sobra', 'sobram')} ${s.livre}.` : ''));
+    } else {
+      f.push(`Você tem ${s.livre} ${plural(s.livre, 'dia livre', 'dias livres')} de ${s.direito}`
+        + (usados ? `, com ${usados} já ${plural(usados, 'usado ou marcado', 'usados ou marcados')}` : '') + '.');
+    }
   }
   if (vistos.has('ciclo')) {
     out.ciclo = { chave: c.chave, aquisitivo: { de: c.aqIni, ate: c.aqFim }, concessivo: { de: c.coIni, ate: c.coFim } };
