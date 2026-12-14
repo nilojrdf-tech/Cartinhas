@@ -26,6 +26,7 @@ const SUITES = [
   { nome: 'Fase 6 — backup e restauração', cwd: APP, arquivo: 'testes/fase6.test.js' },
   { nome: 'Motor de férias do servidor igual ao da página', cwd: APP, arquivo: 'testes/ferias-motor.test.js' },
   { nome: 'Busca com janela de férias', cwd: APP, arquivo: 'testes/ferias-janela.test.js' },
+  { nome: 'Saldo de férias dito pelo assistente', cwd: APP, arquivo: 'testes/ferias-situacao.test.js' },
   { nome: 'Busca com preferências na tela de férias', cwd: APP, arquivo: 'testes/ferias-janela-tela.test.js' },
   { nome: 'Serviço de férias (contrato ferias/1)', cwd: APP, arquivo: 'testes/ferias-servico.test.js' },
   { nome: 'WebSocket do servidor (núcleo)', cwd: APP, arquivo: 'testes/ws.test.js' },
