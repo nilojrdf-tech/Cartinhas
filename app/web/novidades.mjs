@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    itens: ['Em Férias, na aba Pedido à chefia, o título "3. Rascunho" agora diz do que é: "3. Rascunho do e-mail para a chefia".'],
+  },
+  {
+    data: '2026-12-14',
     itens: [
       'Microfone do assistente: o Cartinhas só pede o microfone quando você toca em "Conversar por voz" ou em "Ativar a escuta", e nunca sozinho ao abrir. Assim o celular mostra a pergunta na hora certa. Se o microfone estiver bloqueado, a tela mostra o passo a passo para liberar no seu aparelho e diz o motivo do problema: bloqueado, sem microfone ou ocupado por outro aplicativo.',
     ],
