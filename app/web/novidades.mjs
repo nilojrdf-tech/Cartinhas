@@ -8,6 +8,12 @@ export const MUDANCAS = [
   {
     data: '2026-12-14',
     itens: [
+      'Microfone do assistente: o Cartinhas só pede o microfone quando você toca em "Conversar por voz" ou em "Ativar a escuta", e nunca sozinho ao abrir. Assim o celular mostra a pergunta na hora certa. Se o microfone estiver bloqueado, a tela mostra o passo a passo para liberar no seu aparelho e diz o motivo do problema: bloqueado, sem microfone ou ocupado por outro aplicativo.',
+    ],
+  },
+  {
+    data: '2026-12-14',
+    itens: [
       'As férias que aparecem nos relatórios do SRP que você importa agora entram sozinhas no saldo, como já tiradas, no período aquisitivo certo pela data. Você não precisa mais confirmar o que já informou. Só pergunto quando não dá para ter certeza (por exemplo, quando os dias não cabem no saldo daquele período).',
       'Em Férias, as quatro abas ficaram mais fáceis de ler: títulos maiores e em destaque, quadros com contorno visível, botões das seções com linha azul (a aberta fica toda azul) e textos de apoio maiores.',
       'O botão de acrescentar férias à mão ficou discreto: as férias já tiradas vêm dos relatórios.',
