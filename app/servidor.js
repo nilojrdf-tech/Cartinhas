@@ -20,6 +20,7 @@ const empurra = require('./lib/empurra');
 
 const { Recusa } = contas;
 const WEB = path.join(__dirname, 'web');
+const ARQUIVO_GRANDE = 2 * 1024 * 1024;
 
 const TIPOS_ARQUIVO = {
   '.html': 'text/html; charset=utf-8',
@@ -32,6 +33,7 @@ const TIPOS_ARQUIVO = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.gz': 'application/gzip',
 };
 
 /* ---------- ajudantes de requisicao ---------- */
@@ -189,6 +191,23 @@ function cria(op = {}) {
     if (!alvo.startsWith(WEB + path.sep) && alvo !== path.join(WEB, 'index.html')) {
       return responde(res, 403, { erro: 'caminho' });
     }
+    // arquivo grande (o modelo da chamada por voz, ~32 MB) vai em fluxo: ler tudo para a memória, a cada pedido,
+    // estouraria o limite do serviço
+    try {
+      const st = await fs.promises.stat(alvo);
+      if (st.isFile() && st.size > ARQUIVO_GRANDE) {
+        res.writeHead(200, {
+          'content-type': TIPOS_ARQUIVO[path.extname(alvo).toLowerCase()] || 'application/octet-stream',
+          'content-length': st.size, 'cache-control': 'public, max-age=86400',
+          'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow',
+        });
+        if (req.method === 'HEAD') return res.end();
+        const fluxo = fs.createReadStream(alvo);
+        fluxo.on('error', () => res.destroy());
+        res.on('close', () => fluxo.destroy());
+        return void fluxo.pipe(res);
+      }
+    } catch (_) { /* nao existe: segue o caminho normal */ }
     let dado;
     try { dado = await fs.promises.readFile(alvo); }
     catch (_) {
@@ -208,7 +227,7 @@ function cria(op = {}) {
       cab['cache-control'] = 'no-cache';
       cab['permissions-policy'] = 'microphone=(self)';      // o microfone so para esta pagina (voz do assistente)
       cab['content-security-policy'] =
-        "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; " +
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; " +
         "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' " + (cfg.endereco || 'http://' + (/^[A-Za-z0-9.:\[\]-]{1,100}$/.test(req.headers.host || '') ? req.headers.host : 'localhost')).replace(/^http/, 'ws') + "; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
     } else {

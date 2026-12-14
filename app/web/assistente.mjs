@@ -9,6 +9,7 @@
 
 import { carregaTexturas, montaGlobo } from './globo.mjs';
 import { criaAudio, audioSuportado } from './assistente-audio.mjs';
+import { criaEscuta } from './chamada.mjs';
 
 const TEXTOS = {
   parado: 'Toque para conversar sobre as suas férias.',
@@ -65,6 +66,7 @@ const CSS = `
 #cartinhas-ia .ia-mic .barra b{display:block;height:100%;width:0;background:#003e6b;transition:width .08s}
 #cartinhas-ia .ia-mic button{font-size:12px;padding:3px 8px}
 #cartinhas-ia button:disabled{opacity:.5;cursor:default}
+#cartinhas-ia .ia-globo.ia-escutando{box-shadow:0 0 0 3px #fc0,0 0 0 5px #003e6b}
 body.ia-ativa{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 `;
 
@@ -76,6 +78,13 @@ export function criaAssistente(opc) {
   const base = opc.base || '';
   const fazAudio = opc.criaAudio || criaAudio;
   const temAudio = opc.audioSuportado || audioSuportado;
+  const fazEscuta = opc.criaEscuta || criaEscuta;
+  const guarda = opc.armazenamento || (typeof localStorage !== 'undefined' ? localStorage : null);
+  const CHAVE_CHAMADA = 'cartinhas-chamada-por-voz';
+  // "Oi, Cartinhas": só no computador (o celular chama pelo globo), e só se a pessoa ligar
+  const ehComputador = () => (opc.computador != null ? !!opc.computador : (typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches));
+  const chamadaLigada = () => { try { return !!guarda && guarda.getItem(CHAVE_CHAMADA) === '1'; } catch (_) { return false; } };
+  const gravaChamada = (v) => { try { if (guarda) { if (v) guarda.setItem(CHAVE_CHAMADA, '1'); else guarda.removeItem(CHAVE_CHAMADA); } } catch (_) { /* sem armazenamento */ } };
   const reduzMovimento = () => !!(opc.reduzMovimento != null ? opc.reduzMovimento : (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
   const e = {};            // elementos
   const s = { estado: null, ws: null, pronto: false, aguardando: false, proposta: null, globo: null, diametro: 64, texturas: null, aberto: false, falhaGlobo: false, modo: 'texto', audio: null };
@@ -170,6 +179,11 @@ export function criaAssistente(opc) {
       const v = el('button', { type: 'button', class: 'sec', style: 'margin-left:8px', texto: s.estado.consentimento.voz ? 'Conversar por voz' : 'Ativar a voz' });
       v.addEventListener('click', () => { if (s.estado.consentimento.voz) inicia('voz'); else { e.corpo.textContent = ''; mostraConsentimentoVoz(); } });
       e.corpo.append(v);
+    }
+    if (s.estado.voz && temAudio() && s.estado.consentimento.voz && ehComputador()) {
+      const cx = el('input', { type: 'checkbox', id: 'ia-chamada' }); cx.checked = chamadaLigada();
+      cx.addEventListener('change', () => { gravaChamada(cx.checked); if (!cx.checked) paraEscuta(true); atualizaEscuta(); });
+      e.corpo.append(el('p', { class: 'ia-peq' }, el('label', {}, cx, ' Chamar falando "Oi, Cartinhas" (só com a aba Férias aberta; o som fica no seu computador até a chamada)')));
     }
     b.focus({ preventScroll: true });
   }
@@ -387,9 +401,38 @@ export function criaAssistente(opc) {
   }
 
   /* ---------------- ciclo de vida ---------------- */
+  /* ---------------- "Oi, Cartinhas" ---------------- */
+  function querEscutar() {
+    const visivel = !doc.hidden;
+    return chamadaLigada() && ehComputador() && !!(s.estado && s.estado.ligada && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz)
+      && temAudio() && ponte.ativo() && visivel && !s.ws && !s.aguardandoEscuta;
+  }
+  function paraEscuta(tudo) {
+    if (!s.escuta) return;
+    if (tudo) { s.escuta.desliga(); s.escuta = null; } else s.escuta.pausa();
+    e.botao.classList.remove('ia-escutando');
+  }
+  async function atualizaEscuta() {
+    if (!s.estado || !e.botao) return;
+    if (!querEscutar()) { paraEscuta(false); return; }
+    if (s.escuta && s.escuta.estado !== 'parado' && s.escuta.estado !== 'erro') return;
+    if (s.escutaFalhou) return;                          // negou o microfone ou o modelo não carregou: não insiste
+    s.escuta = s.escuta || fazEscuta({
+      criaAudio: fazAudio,
+      aoChamar: () => {
+        paraEscuta(false); s.aguardandoEscuta = true;       // até a conversa abrir, a escuta não volta sozinha
+        const vai = () => { s.aguardandoEscuta = false; if (!s.ws) inicia('voz'); };
+        if (!s.aberto) abrePainel().then(vai, vai); else vai();
+      },
+    });
+    try { await s.escuta.liga(); e.botao.classList.add('ia-escutando'); e.botao.title = TEXTOS.parado + ' (ouvindo "Oi, Cartinhas")'; }
+    catch (_) { s.escutaFalhou = true; paraEscuta(true); }
+  }
+
   function sincroniza() {
     const vivo = !!(s.estado && s.estado.ligada) && ponte.ativo();
     e.raiz.hidden = !vivo;
+    atualizaEscuta();
     doc.body.classList.toggle('ia-ativa', vivo);        // folga no fim da página para o globo não cobrir o conteúdo
     if (!vivo && s.aberto) fechaPainel();
   }
@@ -401,7 +444,7 @@ export function criaAssistente(opc) {
     preparaGlobo();
     sincroniza();
     const t = setInterval(sincroniza, 600);
-    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
+    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); paraEscuta(true); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
   }
   return { inicia: iniciaTudo };
 }

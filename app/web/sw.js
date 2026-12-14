@@ -7,6 +7,9 @@
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
 const CASCA = 'cartinhas-casca-17';
+/* O reconhecedor da chamada "Oi, Cartinhas" (~38 MB) NÃO entra na casca: só é guardado se a pessoa ligar a
+   opção, na primeira vez que usar, e depois abre do próprio aparelho (cache primeiro, sem baixar de novo). */
+const CASCA_VOSK = 'cartinhas-vosk-1';
 const ARQUIVOS = [
   '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/cairtinhas-logo.svg', '/cairtinhas-icone-192.png', '/cairtinhas-icone-512.png', '/cairtinhas-selo-96.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',
@@ -19,7 +22,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CASCA).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== CASCA && k !== CASCA_VOSK).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -30,6 +33,18 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/api/')) return;              // ponto nunca sai do cache
   if (url.pathname.endsWith('/versao.json')) return;         // a conferência de versão sempre vai à rede
   if (e.request.method !== 'GET') return;
+
+  if (url.pathname.startsWith('/vendor/vosk/')) {
+    e.respondWith((async () => {
+      const c = await caches.open(CASCA_VOSK);
+      const guardado = await c.match(e.request);
+      if (guardado) return guardado;
+      const res = await fetch(e.request);
+      if (res && res.ok) c.put(e.request, res.clone());
+      return res;
+    })());
+    return;
+  }
 
   e.respondWith((async () => {
     // rede primeiro, para o aparelho pegar a versao nova assim que houver sinal
