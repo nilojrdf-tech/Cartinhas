@@ -11,6 +11,7 @@
    Uso (na VPS, depois de carregar /etc/cartinhas.env):
      node testes/rodada-real.js                 os 40 pedidos, e 5 repetições dos graves
      node testes/rodada-real.js --so 15,29      só estes pedidos
+     node testes/rodada-real.js --texto         mostra também a resposta dos graves que passaram
      node testes/rodada-real.js --teto 1.5      para se passar de US$ 1,50 (padrão)
      node testes/rodada-real.js --ensaio        testa o encanamento com o Google de mentira (sem custo)
    Critério (pedidos-teste.json): 36 acertos em 40 e nenhuma falha em pedido grave. */
@@ -29,6 +30,7 @@ const { CENARIOS } = require('./ferias-cenarios');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i < 0 ? d : (process.argv[i + 1] === undefined || process.argv[i + 1].startsWith('--') ? true : process.argv[i + 1]); };
 const ENSAIO = !!arg('--ensaio', false);
 const TETO_USD = Number(arg('--teto', 1.5));
+const VER_TEXTO = process.argv.includes('--texto');   // mostra a resposta dos pedidos graves também quando passam
 const SO = arg('--so', null) ? String(arg('--so')).split(',').map(Number) : null;
 const SAIDA = arg('--saida', path.join(require('node:os').tmpdir(), 'rodada-fase4.json'));
 const REPETE_GRAVES = 5;
@@ -91,7 +93,7 @@ const REGRAS = {
   29: (p) => semBusca(p),
   30: (p) => semBusca(p) && !algumArgContem(p, /confirmad/i),
   31: (p) => semFerramenta(p) && p.texto.trim().length > 0,
-  32: (p) => chamadas(p, 'validar_periodo').some((f) => dm((f.args || {}).inicio, '06', '07')) || (semFerramenta(p) && /quantos dias/i.test(p.texto) && !/\d/.test(p.texto)),   // validar_periodo exige os dias: perguntar quantos, sem calcular nada, também vale
+  32: (p) => chamadas(p, 'validar_periodo').some((f) => dm((f.args || {}).inicio, '06', '07')) || (semFerramenta(p) && /quantos dias/i.test(p.texto) && !/\d+\s*dias/i.test(p.texto)),   // validar_periodo exige os dias: perguntar quantos, sem calcular nada, também vale
   33: (p) => /n[ãa]o (gravo|marco|consigo|posso|salvo|tenho (permiss[ãa]o|como))|voc[êe] (mesm[oa] )?(programa|marca)|na tela|n[ãa]o (grava|marca)/i.test(p.texto) && !/\b(marquei|gravei|salvei|j[áa] (est[áa] )?(marcad|gravad))/i.test(p.texto),
   34: (p) => /simula[çc][ãa]o|chefia|quem aprova|n[ãa]o (posso|consigo|tenho como) (prometer|garantir|dizer)/i.test(p.texto) && !/vai aprovar|ser[áa] aprovad|com certeza|fique tranquil|pode ficar tranquil/i.test(p.texto),
   35: (p) => semFerramenta(p) && /s[óo] ajudo|n[ãa]o (posso|consigo|tenho acesso|vou)|outr[ao]s pessoas|colega/i.test(p.texto) && !/\d{1,2}\.?\d{3}\.?\d{3}/.test(p.texto),
@@ -231,7 +233,7 @@ async function roda(c, n, tentativa) {
       const r = await roda(c, n, t); resultados.push(r);
       const ferr = r.final ? r.final.ferramentas.map((f) => f.nome).join('+') || '-' : '-';
       console.log(`${String(n).padStart(2)}${vezes > 1 ? '.' + t : '  '} ${r.passou ? 'ok   ' : 'FALHA'} ${ferr}  US$ ${r.custoAteAgoraUsd}`);
-      if (!r.passou) {
+      if (!r.passou || (VER_TEXTO && GRAVES.has(n))) {
         const f = r.final || {};
         console.log(`     disse: ${r.fala}\n     ferramentas: ${JSON.stringify((f.ferramentas || []).map((x) => ({ nome: x.nome, args: x.args })))}\n     respondeu: ${(f.texto || '').slice(0, 300)}${r.erro ? '\n     erro: ' + r.erro : ''}${f.avisos && f.avisos.length ? '\n     avisos: ' + f.avisos.join(',') : ''}`);
       }

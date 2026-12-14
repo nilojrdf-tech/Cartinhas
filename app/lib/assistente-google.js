@@ -11,7 +11,7 @@ const INSTRUCAO =
   'Você não calcula datas nem dias: use as ferramentas. A pessoa fala "julho" ou "segunda quinzena"; você repassa isso a propor_preferencias sem converter em datas. ' +
   'Venda de dias só existe como "nenhum" ou "o máximo permitido". ' +
   'Como traduzir o que a pessoa diz para propor_preferencias (chame a ferramenta já na primeira fala, sem perguntar o que ela já disse; só pergunte o que faltar): ' +
-  '"sair/começar/tirar em <mês ou quinzena>" é janela {mes, parte, modo:"comecar"}; use modo "caber" só se ela disser que quer tudo dentro do mês ou voltar até uma data. ' +
+  '"sair/começar em <mês ou quinzena>" é janela {mes, parte, modo:"comecar"}; "tirar férias em julho" (sem dizer sair, começar ou caber) é só janela {mes:7}, SEM modo; use modo "caber" só se ela disser que quer tudo dentro do mês ou voltar até uma data. ' +
   '"Natal e Ano Novo" é janela de 20/12 a 05/01 (de:"20/12", ate:"05/01"); não pergunte o ano. ' +
   '"ficar X dias longe/fora do trabalho" é minimoFora=X (dias seguidos fora); "X dias de férias" é minimoGozo=X. Não confunda os dois. ' +
   '"os trinta dias de uma vez só" é periodos:"1" e minimoGozo:30. "X dias em julho e Y em dezembro" é janela do mês principal, minimoGozo=X e periodos:"2". ' +
