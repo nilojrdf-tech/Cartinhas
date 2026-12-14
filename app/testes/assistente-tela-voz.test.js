@@ -178,6 +178,96 @@ const ate = async (f, ms = 4000) => { const t0 = Date.now(); for (;;) { const v 
     ui3.destroi();
   });
 
+  /* ---- microfone: nunca pedido sem um toque; pedido NO toque; negado vai direto ao passo a passo ---- */
+  const mic = { pedidos: 0, falha: null };
+  const pedeMicrofone = () => { mic.pedidos++; if (!mic.falha) return Promise.resolve(); const x = new Error('falhou'); x.name = mic.falha; return Promise.reject(x); };
+  const permissoes = (state) => ({ query: async () => ({ state, onchange: null }) });
+  const novaTela = async (extra) => {
+    const dd = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: c.base + '/computador', pretendToBeVisual: true }).window.document;
+    const u = await criaAssistente({ ...opc2, documento: dd, pedeMicrofone, ...extra }).inicia();
+    const bt = (txt) => [...dd.querySelectorAll('#cartinhas-ia button')].filter((b) => b.textContent.trim() === txt);
+    return { dd, u, bt, corpo: () => dd.querySelector('.ia-corpo').textContent };
+  };
+
+  await caso('"Oi, Cartinhas" ligado, microfone ainda não liberado: ao abrir a página NÃO pede o microfone; espera o toque em "Ativar a escuta"', async () => {
+    guarda.clear(); armazenamento.setItem('cartinhas-chamada-por-voz', '1'); escuta.liga = 0; mic.pedidos = 0; mic.falha = null;
+    const t = await novaTela({ permissoes: permissoes('prompt'), celular: true });
+    await espera(900);
+    assert.equal(escuta.liga, 0, 'a escuta não pode abrir o microfone sozinha'); assert.equal(mic.pedidos, 0, 'nenhum pedido sem toque');
+    t.dd.querySelector('.ia-globo').click();
+    const at = await ate(() => t.bt('Ativar a escuta')[0]);
+    at.click();
+    assert.equal(mic.pedidos, 1, 'o pedido sai no próprio toque, antes de baixar o modelo');
+    await ate(() => escuta.liga >= 1);
+    t.u.destroi();
+  });
+
+  await caso('microfone já liberado no navegador: a escuta do "Oi, Cartinhas" volta sozinha, sem pedir de novo', async () => {
+    escuta.liga = 0; escuta.estado = 'parado'; mic.pedidos = 0;
+    const t = await novaTela({ permissoes: permissoes('granted') });
+    await ate(() => escuta.liga >= 1);
+    assert.equal(mic.pedidos, 0);
+    t.u.destroi();
+  });
+
+  await caso('"Conversar por voz": o microfone é pedido no toque (antes de qualquer espera)', async () => {
+    guarda.clear(); mic.pedidos = 0; mic.falha = null; audio.ligado = false;
+    const t = await novaTela({ permissoes: permissoes('prompt') });
+    t.dd.querySelector('.ia-globo').click();
+    const v = await ate(() => t.bt('Conversar por voz')[0]);
+    v.click();
+    assert.equal(mic.pedidos, 1, 'pedido feito dentro do toque');
+    await ate(() => audio.ligado === true);
+    t.u.destroi();
+  });
+
+  await caso('celular com o microfone negado no navegador: nem pede, vai direto ao passo a passo do Android, mostra o código e não oferece "Tentar de novo"', async () => {
+    mic.pedidos = 0;
+    const t = await novaTela({ permissoes: permissoes('denied'), celular: true });
+    t.dd.querySelector('.ia-globo').click();
+    (await ate(() => t.bt('Conversar por voz')[0])).click();
+    await ate(() => /não deixou usar o microfone/.test(t.corpo()));
+    assert.equal(mic.pedidos, 0, 'negado: o Chrome não mostraria a pergunta, então não pede');
+    const txt = t.corpo();
+    assert.match(txt, /Apps → Chrome → Permissões → Microfone/); assert.match(txt, /Configurações do site → Microfone/); assert.match(txt, /Limpar e redefinir/);
+    assert.match(txt, /Detalhe técnico: NotAllowedError/);
+    assert.ok(!t.bt('Tentar de novo')[0], 'sem "Tentar de novo" com a permissão negada'); assert.ok(t.bt('Voltar')[0]);
+    t.u.destroi();
+  });
+
+  await caso('microfone ocupado por outro app ao ligar o "Oi, Cartinhas": diz a causa e o código técnico, e a escuta não abre', async () => {
+    guarda.clear(); escuta.liga = 0; mic.pedidos = 0; mic.falha = 'NotReadableError';
+    const t = await novaTela({ permissoes: permissoes('prompt') });
+    t.dd.querySelector('.ia-globo').click();
+    const cx = await ate(() => t.dd.querySelector('#ia-chamada'));
+    cx.checked = true; cx.dispatchEvent(new dom2.window.Event('change'));
+    await ate(() => /ocupado por outro aplicativo/.test(t.corpo()));
+    assert.match(t.corpo(), /Detalhe técnico: NotReadableError/);
+    assert.equal(escuta.liga, 0);
+    mic.falha = null; t.u.destroi();
+  });
+
+  await caso('microfone liberado no toque, mas o download do "Oi, Cartinhas" falha: o microfone do pedido já foi solto, nada fica aberto e a tela diz que foi o download', async () => {
+    guarda.clear(); escuta.liga = 0;
+    const faixas = []; let abertos = 0;
+    const nav = globalThis.navigator, antes = Object.getOwnPropertyDescriptor(nav, 'mediaDevices');
+    Object.defineProperty(nav, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => { abertos++; const f = { parada: false, stop() { this.parada = true; } }; faixas.push(f); return { getTracks: () => [f] }; } } });
+    const falhaEscuta = () => ({ get estado() { return 'erro'; }, async liga() { escuta.liga++; throw new Error('biblioteca da chamada não carregou'); }, pausa() {}, desliga() {} });
+    try {
+      const dd = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: c.base + '/computador', pretendToBeVisual: true }).window.document;
+      const u = await criaAssistente({ ...opc2, documento: dd, criaEscuta: falhaEscuta, permissoes: permissoes('prompt') }).inicia();   // sem pedeMicrofone de mentira: usa o de verdade
+      dd.querySelector('.ia-globo').click();
+      const cx = await ate(() => dd.querySelector('#ia-chamada'));
+      cx.checked = true; cx.dispatchEvent(new dom2.window.Event('change'));
+      assert.equal(abertos, 1, 'o pedido do microfone sai no toque');
+      await ate(() => /Não consegui preparar o "Oi, Cartinhas"/.test(dd.querySelector('.ia-corpo').textContent));
+      assert.equal(escuta.liga, 1);
+      assert.ok(faixas.length === 1 && faixas[0].parada, 'a faixa do pedido foi encerrada: o microfone não fica preso');
+      assert.ok(!dd.querySelector('.ia-globo').classList.contains('ia-escutando'));
+      u.destroi();
+    } finally { if (antes) Object.defineProperty(nav, 'mediaDevices', antes); else delete nav.mediaDevices; }
+  });
+
   await c.fecha();
   console.log(`\nTotal: ${ok + falhas} · passou ${ok} · falhou ${falhas}`);
   process.exit(falhas ? 1 : 0);
