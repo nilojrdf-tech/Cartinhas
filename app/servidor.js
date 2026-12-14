@@ -100,6 +100,9 @@ function cria(op = {}) {
     iaOrcamentoUsd: op.iaOrcamentoUsd != null ? op.iaOrcamentoUsd : Number(process.env.CARTINHAS_IA_ORCAMENTO_USD || 5),
     iaEndereco: op.iaEndereco || '',
     /* modo Desenvolvimento do globo (so o administrador): a chave do GitHub abre issues; sem ela, so "Copiar" */
+    /* ajuda com as despesas de IA: a chave Pix (so no servidor, nunca no codigo publico) e a cotacao usada para mostrar o gasto em reais */
+    pixChave: op.pixChave != null ? op.pixChave : (process.env.CARTINHAS_PIX_CHAVE || '').trim(),
+    dolarReais: op.dolarReais != null ? op.dolarReais : (Number(process.env.CARTINHAS_DOLAR_REAIS) > 0 ? Number(process.env.CARTINHAS_DOLAR_REAIS) : 6),
     devLigado: op.devLigado != null ? !!op.devLigado : process.env.CARTINHAS_DEV_LIGADO === '1',
     devGithubToken: op.devGithubToken != null ? op.devGithubToken : (process.env.CARTINHAS_GITHUB_TOKEN || ''),
     devRepo: op.devRepo || process.env.CARTINHAS_GITHUB_REPO || 'nilojrdf-tech/Cartinhas',

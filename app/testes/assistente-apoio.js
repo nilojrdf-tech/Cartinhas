@@ -117,6 +117,7 @@ async function sobe(extra = {}) {
   const postal = { modo: 'teste', async envia(msg) { enviadas.push(msg); return { modo: 'teste', para: msg.para }; } };
   const app = cria({ arquivo: ':memory:', porta: 0, endereco: '', adminMatricula: ADMIN.matricula, adminEmail: ADMIN.email, postal,
     iaLigada: extra.ligada !== false, iaVozLigada: !!extra.voz, iaChave: CHAVE, iaEndereco: google.url, iaOrcamentoUsd: extra.orcamento || 5, agoraFerias: () => HOJE,
+    pixChave: extra.pix || '', dolarReais: extra.dolar,
     devLigado: !!extra.dev, devGithubToken: extra.githubToken || '', fetchGithub: extra.fetchGithub, devRaiz: extra.devRaiz, guardaErros: extra.guardaErros });
   const base = `http://127.0.0.1:${await app.escuta()}`;
   const p = navegador(base);

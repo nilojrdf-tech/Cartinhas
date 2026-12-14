@@ -114,8 +114,17 @@ function criaAssistente({ db, cfg, ferias, dev = null, agora = () => Date.now(),
     const toqueInativo = () => { clearTimeout(s.inativo); s.inativo = setTimeout(() => encerra('inatividade'), INATIVO_MS); };
     toqueInativo();
 
+    /* O custo da conversa, em reais, para quem a usou (e quiser ajudar a pagar). Nao vale para o administrador, que ja
+       paga, nem para o modo Desenvolvimento; sem a chave Pix configurada, nao ha o que oferecer. */
+    function mostraCusto() {
+      if (s.dev || conta.admin || !cfg.pixChave || s.turnos === 0 || !s.recebeuUso) return;
+      const reais = custo.reaisDoCusto(s.custoMicro, cfg.dolarReais);
+      if (reais > 0) envia({ tipo: 'custo', reais, pix: cfg.pixChave });
+    }
+
     function encerra(motivo) {
       if (s.fechada) return;
+      mostraCusto();
       envia({ tipo: 'fim', motivo });
       s.fechada = true;
       sessoes.delete(s);
