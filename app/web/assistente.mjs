@@ -32,13 +32,13 @@ const TEXTOS = {
 const br = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 const CSS = `
-#cartinhas-ia{position:fixed;right:12px;bottom:76px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.4 system-ui,sans-serif}
+#cartinhas-ia{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.4 system-ui,sans-serif}
 #cartinhas-ia[hidden]{display:none}
 #cartinhas-ia .ia-globo{background:none;border:0;padding:0;cursor:pointer;border-radius:50%;line-height:0}
 #cartinhas-ia .ia-globo:focus-visible{outline:3px solid #ffcc00;outline-offset:2px}
 #cartinhas-ia .ia-globo canvas{display:block}
 #cartinhas-ia .ia-circ{border-radius:50%;background:radial-gradient(circle at 35% 35%,#6fb4ff,#0b3a73)}
-#cartinhas-ia .ia-painel{width:min(380px,calc(100vw - 24px));max-height:min(520px,70vh);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--tx,#1a1a1a);border:1px solid var(--line,#ccd);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);overflow:hidden}
+#cartinhas-ia .ia-painel{width:min(380px,calc(100vw - 24px));max-height:min(520px,70vh);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#1a1a1a);border:1px solid var(--line,#ccd);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);overflow:hidden}
 #cartinhas-ia .ia-painel[hidden]{display:none}
 #cartinhas-ia .ia-topo{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line,#ccd);font-weight:700}
 #cartinhas-ia .ia-topo span{flex:1}
@@ -65,7 +65,7 @@ const CSS = `
 #cartinhas-ia .ia-mic .barra b{display:block;height:100%;width:0;background:#003e6b;transition:width .08s}
 #cartinhas-ia .ia-mic button{font-size:12px;padding:3px 8px}
 #cartinhas-ia button:disabled{opacity:.5;cursor:default}
-@media (max-width:700px){#cartinhas-ia{bottom:70px}}
+body.ia-ativa{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 `;
 
 export function criaAssistente(opc) {
@@ -182,8 +182,8 @@ export function criaAssistente(opc) {
       el('ul', {}, el('li', { texto: 'o que você digitar na conversa;' }),
         el('li', { texto: 'dados das suas férias que a conversa precisar: saldo de dias, períodos, prazos, a data de admissão e a UF da lotação.' })),
       el('p', {}, el('b', { texto: 'Não vão: ' }), 'seu nome, sua matrícula, seu ponto, seu banco de horas nem dados de outras pessoas.'),
-      el('p', { texto: 'O Cartinhas não guarda o texto da conversa. O que o Google faz com o que recebe segue as regras dele, e esse serviço pode guardar o conteúdo por um tempo e processá-lo em outros países. Se você escrever o nome de alguém, ele também vai.' }),
-      el('p', { texto: 'Você pode desligar o assistente quando quiser, e usar o Cartinhas sem ele.' }),
+      el('p', { texto: 'O cAirtinhas não guarda o texto da conversa. O que o Google faz com o que recebe segue as regras dele, e esse serviço pode guardar o conteúdo por um tempo e processá-lo em outros países. Se você escrever o nome de alguém, ele também vai.' }),
+      el('p', { texto: 'Você pode desligar o assistente quando quiser, e usar o cAirtinhas sem ele.' }),
       el('label', {}, caixaTexto, ' Aceito conversar por escrito com o assistente.'),
     );
     const ok = el('button', { type: 'button', class: 'pri', texto: 'Aceitar', disabled: '' });
@@ -208,7 +208,7 @@ export function criaAssistente(opc) {
     e.corpo.append(
       el('h3', { texto: 'Antes de conversar por voz' }),
       el('p', { texto: 'Por voz, o som do seu microfone é enviado em tempo real ao Google, que o transforma em texto e responde falando. Só funciona enquanto a conversa está aberta, e um indicador de microfone fica sempre visível.' }),
-      el('p', { texto: 'O Cartinhas não grava o áudio nem o texto da conversa. O que o Google faz com o que recebe segue as regras dele. Evite falar nomes, matrículas ou assuntos que não sejam as suas férias, e use em lugar onde ninguém ouça por perto.' }),
+      el('p', { texto: 'O cAirtinhas não grava o áudio nem o texto da conversa. O que o Google faz com o que recebe segue as regras dele. Evite falar nomes, matrículas ou assuntos que não sejam as suas férias, e use em lugar onde ninguém ouça por perto.' }),
       el('p', { texto: 'Os números que o assistente fala são conferidos pelo programa; se algo não bater, ele corrige ou a tela vale mais que a voz.' }),
       el('label', {}, caixa, ' Aceito conversar por voz com o assistente.'),
     );
@@ -390,6 +390,7 @@ export function criaAssistente(opc) {
   function sincroniza() {
     const vivo = !!(s.estado && s.estado.ligada) && ponte.ativo();
     e.raiz.hidden = !vivo;
+    doc.body.classList.toggle('ia-ativa', vivo);        // folga no fim da página para o globo não cobrir o conteúdo
     if (!vivo && s.aberto) fechaPainel();
   }
 
@@ -400,7 +401,7 @@ export function criaAssistente(opc) {
     preparaGlobo();
     sincroniza();
     const t = setInterval(sincroniza, 600);
-    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); }, _s: s, _e: e };
+    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
   }
   return { inicia: iniciaTudo };
 }
