@@ -6,7 +6,7 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-17';
+const CASCA = 'cartinhas-casca-18';
 /* O reconhecedor da chamada "Oi, Cartinhas" (~38 MB) NÃO entra na casca: só é guardado se a pessoa ligar a
    opção, na primeira vez que usar, e depois abre do próprio aparelho (cache primeiro, sem baixar de novo). */
 const CASCA_VOSK = 'cartinhas-vosk-1';

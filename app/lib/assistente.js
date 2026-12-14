@@ -111,7 +111,10 @@ function criaAssistente({ db, cfg, ferias, dev = null, agora = () => Date.now(),
     sessoes.add(s);
     const envia = (o) => { if (!s.fechada) { try { conn.enviaTexto(JSON.stringify(o)); } catch (_) { /* ja caiu */ } } };
     const aviso = (codigo, frase) => envia({ tipo: 'aviso', codigo, frase });
-    const toqueInativo = () => { clearTimeout(s.inativo); s.inativo = setTimeout(() => encerra('inatividade'), INATIVO_MS); };
+    /* "falta de uso" conta do ultimo sinal de conversa de QUALQUER lado: mensagem da tela, a fala da pessoa (que em voz
+       chega como transcricao do Google, nao como texto da tela) e a resposta do modelo, inclusive as consultas */
+    const inativoMs = cfg.iaInativoMs || INATIVO_MS;
+    const toqueInativo = () => { clearTimeout(s.inativo); s.inativo = setTimeout(() => encerra('inatividade'), inativoMs); };
     toqueInativo();
 
     /* O custo da conversa, em reais, para quem a usou (e quiser ajudar a pagar). Nao vale para o administrador, que ja
@@ -276,6 +279,7 @@ function criaAssistente({ db, cfg, ferias, dev = null, agora = () => Date.now(),
 
     async function doGoogle(m) {
       if (s.fechada) return;
+      if (m.serverContent || m.toolCall) toqueInativo();
       if (m.usageMetadata) s.usoTurno = m.usageMetadata;
       const c = m.serverContent;
       if (c && c.inputTranscription && c.inputTranscription.text) {

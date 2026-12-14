@@ -306,6 +306,24 @@ caso('Aviso que só falha na repetição não vira e-mail; cancelar no meio para
 
 /* ---------- 3. as rotas ---------- */
 
+caso('Tela, "Às…": o horário vale para hoje se ainda vem, senão amanhã; horário inválido não marca', async () => {
+  // o módulo da tela só precisa de janela e documento para carregar; a conta não usa nenhum dos dois
+  const antes = { window: globalThis.window, document: globalThis.document };
+  globalThis.window = globalThis; globalThis.document = { getElementById: () => null, addEventListener() {} };
+  try {
+    const { proximaVez } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'web', 'lembrete.mjs')).href);
+    const agora = new Date(2026, 11, 14, 12, 40, 25).getTime();          // 14/12/2026 12:40:25, no relógio do aparelho
+    const em = (hhmm) => { const q = proximaVez(hhmm, agora); return q && new Date(q); };
+    const tarde = em('14:34'), cedo = em('00:03'), ja = em('12:40'), quase = em('12:41');
+    const ok = tarde.getDate() === 14 && tarde.getHours() === 14 && tarde.getMinutes() === 34 &&
+      cedo.getDate() === 15 && cedo.getHours() === 0 && cedo.getMinutes() === 3 &&
+      ja.getDate() === 15 && quase.getDate() === 14 && quase.getMinutes() === 41 &&
+      proximaVez('', agora) === null && proximaVez('25:00', agora) === null && proximaVez('14:3', agora) === null &&
+      (tarde.getTime() - agora) / 60000 < 24 * 60 && (ja.getTime() - agora) / 60000 <= 24 * 60;
+    return { ok, obs: `14:34 → ${tarde.toLocaleString('pt-BR')} · 00:03 → ${cedo.toLocaleString('pt-BR')} · 12:40 (já passou) → ${ja.toLocaleString('pt-BR')}` };
+  } finally { globalThis.window = antes.window; globalThis.document = antes.document; }
+});
+
 caso('Pelas rotas: precisa estar logado, e uma conta não vê nem mexe no lembrete de outra', async () => {
   const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'cartinhas-lemb-'));
   const enviados = [];

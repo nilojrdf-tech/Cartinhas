@@ -275,6 +275,26 @@ const pcm = (n) => Buffer.alloc(n);
     return `${f.n} sessões, maior gasto ${f.mx} micro-US$`;
   });
 
+  await caso('falta de uso: em voz, a fala da pessoa e a resposta do modelo seguram a conversa; só o silêncio dos dois encerra', async () => {
+    const c2 = await sobe({ voz: true, inativoMs: 700, criaGoogle: () => googleVoz(hooks) });
+    try {
+      assert.equal((await consente(c2.nav, true)).status, 200);
+      const k = await conversa(c2, undefined, 'voz');
+      // a pessoa fala por ~2 s (bem mais que o limite) sem a tela mandar nenhum texto: o relógio não pode vencer
+      for (let i = 0; i < 10; i++) { k.mandaBin(pcm(3200)); c2.google.api.ouve('palavra '); await espera(200); }
+      assert.ok(!k.msgs.some((m) => m.tipo === 'fim'), 'encerrou com a pessoa falando');
+      // o modelo responde devagar, em pedaços: também segura
+      for (let i = 0; i < 5; i++) { c2.google.api.fala('pedaço ' + i, { fim: false }); await espera(300); }
+      c2.google.api.manda({ serverContent: { turnComplete: true } });
+      assert.ok(!k.msgs.some((m) => m.tipo === 'fim'), 'encerrou com o modelo falando');
+      // agora ninguém fala: encerra por falta de uso
+      const t0 = Date.now();
+      const fim = await k.ate((m) => m.tipo === 'fim');
+      assert.equal(fim.motivo, 'inatividade');
+      return 'encerrou ' + (Date.now() - t0) + ' ms depois do silêncio';
+    } finally { await c2.fecha(); }
+  });
+
   await c.fecha();
   console.log(`\nTotal: ${ok + falhas} · passou ${ok} · falhou ${falhas}`);
   process.exit(falhas ? 1 : 0);

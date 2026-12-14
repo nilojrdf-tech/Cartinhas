@@ -7,6 +7,14 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    itens: ['Lembrete: o antigo "Outro" virou dois botões. "Daqui a…" é para horas e minutos a contar de agora; "Às…" é para um horário do relógio (se o horário já passou hoje, o aviso fica para amanhã, e o botão diz isso). Assim não dá mais para marcar um pensando no outro.'],
+  },
+  {
+    data: '2026-12-14',
+    itens: ['Conversa por voz com o assistente: ela não é mais encerrada "por falta de uso" enquanto você ainda está falando. O tempo sem uso só conta quando nem você nem o assistente dizem nada.'],
+  },
+  {
+    data: '2026-12-14',
     soAdmin: true,
     itens: ['Só para você: o globo agora aparece em todas as abas (Ponto, Férias e Usuários), e não só em Férias. Dentro da conversa, no alto do painel, ficou um botão para trocar entre o assistente de Férias e o de Desenvolvimento, sem precisar sair. O globo lembra o último modo que você usou.'],
   },

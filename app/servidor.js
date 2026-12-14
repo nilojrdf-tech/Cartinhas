@@ -98,6 +98,8 @@ function cria(op = {}) {
     /* a conversa por voz so abre com CARTINHAS_IA_VOZ_LIGADA=1 (a fase 5 se prova antes de ir para todos) */
     iaVozLigada: op.iaVozLigada != null ? !!op.iaVozLigada : process.env.CARTINHAS_IA_VOZ_LIGADA === '1',
     iaOrcamentoUsd: op.iaOrcamentoUsd != null ? op.iaOrcamentoUsd : Number(process.env.CARTINHAS_IA_ORCAMENTO_USD || 5),
+    /* so os testes encurtam: quanto tempo sem nenhum sinal de conversa antes de encerrar (padrao 100 s) */
+    iaInativoMs: op.iaInativoMs || 0,
     iaEndereco: op.iaEndereco || '',
     /* modo Desenvolvimento do globo (so o administrador): a chave do GitHub abre issues; sem ela, so "Copiar" */
     /* ajuda com as despesas de IA: a chave Pix (so no servidor, nunca no codigo publico) e a cotacao usada para mostrar o gasto em reais */

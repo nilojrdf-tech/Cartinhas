@@ -85,11 +85,13 @@ button[disabled]{opacity:.55;cursor:default}
 .lembFixo>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px;position:sticky;top:0;background:var(--card);
   list-style:none;text-align:center;display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;justify-content:center}
 .lembFixo>summary::-webkit-details-marker{display:none}
-.lembOp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lembOp{display:grid;grid-template-columns:1fr 1fr 1.6fr 1.2fr;gap:6px}
+.lembOp button{padding-left:2px;padding-right:2px;white-space:nowrap}
 .lembOp button[aria-pressed=true]{border-color:var(--b);color:var(--b);background:color-mix(in srgb,var(--b) 14%,transparent)}
 .lembOutro{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}
 .lembOutro[hidden]{display:none}
 .lembOutro input{width:4.6em;text-align:center}
+.lembOutro input[type=time]{width:auto;min-width:7em}
 .lembMarca{width:100%;margin-top:12px}
 .lembLista{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .lembLista:empty{display:none}
@@ -298,17 +300,23 @@ button[disabled]{opacity:.55;cursor:default}
   </div>
   <details class="cartao lembFixo" id="lembrete" hidden>
     <summary><span aria-hidden="true">⏰ </span>Lembrete para bater o ponto<span class="mut" id="lembResumo" style="font-weight:400"></span></summary>
-    <p class="mut" style="margin:12px 0 6px">Me avise daqui a</p>
-    <div class="lembOp" id="lembAtalhos" role="group" aria-label="Daqui a quanto tempo">
-      <button class="leve" type="button" data-min="60" aria-pressed="true">1 h</button>
-      <button class="leve" type="button" data-min="360" aria-pressed="false">6 h</button>
-      <button class="leve" type="button" data-min="outro" aria-pressed="false">Outro</button>
+    <p class="mut" style="margin:12px 0 6px">Me avise</p>
+    <div class="lembOp" id="lembAtalhos" role="group" aria-label="Quando avisar">
+      <button class="leve" type="button" data-min="60" aria-pressed="true" aria-label="Daqui a 1 hora">1 h</button>
+      <button class="leve" type="button" data-min="360" aria-pressed="false" aria-label="Daqui a 6 horas">6 h</button>
+      <button class="leve" type="button" data-min="daqui" aria-pressed="false">Daqui a…</button>
+      <button class="leve" type="button" data-min="as" aria-pressed="false" aria-label="Num horário do relógio">Às…</button>
     </div>
     <div class="lembOutro" id="lembOutro" hidden>
+      <span>daqui a</span>
       <input id="lembH" type="number" inputmode="numeric" min="0" max="23" placeholder="0" aria-label="Horas">
       <span>h</span>
       <input id="lembM" type="number" inputmode="numeric" min="0" max="59" placeholder="0" aria-label="Minutos">
       <span>min</span>
+    </div>
+    <div class="lembOutro" id="lembHora" hidden>
+      <span>às</span>
+      <input id="lembAs" type="time" aria-label="Horário do aviso">
     </div>
     <button class="pri lembMarca" type="button" id="lembMarca">Marcar</button>
     <ul class="lembLista" id="lembLista"></ul>

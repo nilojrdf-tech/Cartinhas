@@ -121,6 +121,17 @@ function pinta(d) {
   $('lembTesta').hidden = !aqui;
 }
 
+/* "Às HH:MM": o próximo instante com esse horário no relógio do aparelho (hoje, ou amanhã se já passou) */
+export function proximaVez(hhmm, agora = Date.now()) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ''));
+  if (!m || +m[1] > 23 || +m[2] > 59) return null;
+  const d = new Date(agora); d.setHours(+m[1], +m[2], 0, 0);
+  if (d.getTime() <= agora + 30 * 1000) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+const ehAmanha = (ms, agora = Date.now()) => new Date(ms).toDateString() !== new Date(agora).toDateString();
+const quandoTexto = (ms) => (ehAmanha(ms) ? 'amanhã às ' : 'às ') + hm(ms);
+
 async function marca(pedido) {
   diz('');
   const primeira = !aqui;
@@ -131,41 +142,61 @@ async function marca(pedido) {
   const r = await api('POST', 'api/lembretes', pedido);
   if (!r.ok) { diz(r.dado.recado || 'Sem conexão agora. Tente de novo.'); return; }
   pinta(r.dado);
-  const h = Math.floor(pedido.emMin / 60), m = pedido.emMin % 60;
-  const dur = (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : '');
-  diz(`Lembrete marcado: daqui a ${dur}, às ${hm(r.dado.agora + pedido.emMin * 60000)}.` + (sobra ? ' ' + sobra : ''));
+  const quando = pedido.quando || r.dado.agora + pedido.emMin * 60000;
+  const total = Math.round((quando - r.dado.agora) / 60000);
+  const h = Math.floor(total / 60), m = total % 60;
+  const dur = (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : '');
+  diz(pedido.quando
+    ? `Lembrete marcado para ${quandoTexto(quando)} (daqui a ${dur}).` + (sobra ? ' ' + sobra : '')
+    : `Lembrete marcado: daqui a ${dur}, ${quandoTexto(quando)}.` + (sobra ? ' ' + sobra : ''));
 }
 
 function monta() {
   montado = true;
-  /* Escolhe 1 h, 6 h ou "Outro" (horas e minutos a contar de agora, e não hora do relógio);
-     o botão largo diz em que horário o aviso vai tocar, para não haver engano. */
+  /* Escolhe 1 h, 6 h, "Daqui a…" (horas e minutos a contar de agora) ou "Às…" (um horário do relógio).
+     São duas caixas separadas, para não confundir uma coisa com a outra (já aconteceu nos dois sentidos),
+     e o botão largo diz quando o aviso vai tocar. */
   let escolha = 60;
   const minutos = () => {
-    if (escolha !== 'outro') return escolha;
+    if (escolha !== 'daqui') return escolha;
     const h = Number($('lembH').value || 0), m = Number($('lembM').value || 0);
     if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0 || h > 24 || m > 59) return NaN;
     return h * 60 + m;
   };
-  const rotulo = () => {
+  const instante = () => {
+    if (escolha === 'as') return proximaVez($('lembAs').value);
     const n = minutos();
-    $('lembMarca').textContent = n > 0 && n <= 24 * 60 ? `Marcar · toca às ${hm(Date.now() + n * 60000)}` : 'Marcar';
+    return n > 0 && n <= 24 * 60 ? Date.now() + n * 60000 : null;
+  };
+  const rotulo = () => {
+    const q = instante();
+    $('lembMarca').textContent = q ? `Marcar · toca ${quandoTexto(q)}` : 'Marcar';
   };
   for (const b of document.querySelectorAll('#lembAtalhos button')) {
     b.addEventListener('click', () => {
-      escolha = b.dataset.min === 'outro' ? 'outro' : Number(b.dataset.min);
+      escolha = b.dataset.min === 'daqui' || b.dataset.min === 'as' ? b.dataset.min : Number(b.dataset.min);
       for (const x of document.querySelectorAll('#lembAtalhos button')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
-      $('lembOutro').hidden = escolha !== 'outro';
-      if (escolha === 'outro') $('lembM').focus();
+      $('lembOutro').hidden = escolha !== 'daqui';
+      $('lembHora').hidden = escolha !== 'as';
+      if (escolha === 'daqui') $('lembH').focus();
+      if (escolha === 'as') $('lembAs').focus();
       diz(''); rotulo();
     });
   }
   $('lembH').addEventListener('input', rotulo);
   $('lembM').addEventListener('input', rotulo);
+  $('lembAs').addEventListener('input', rotulo);
   $('lembrete').addEventListener('toggle', rotulo);
   setInterval(rotulo, 15000);                        // o horário do botão acompanha o relógio
   rotulo();
   $('lembMarca').addEventListener('click', () => {
+    if (escolha === 'as') {
+      const q = proximaVez($('lembAs').value);
+      if (!q) { diz('Escolha o horário do aviso.'); return; }
+      marca({ quando: q });
+      $('lembAs').value = ''; rotulo();
+      return;
+    }
     const n = minutos();
     if (!n || Number.isNaN(n)) { diz('Digite daqui a quanto tempo quer o aviso: horas, minutos, ou os dois.'); return; }
     if (n > 24 * 60) { diz('O lembrete vale para as próximas 24 horas.'); return; }
