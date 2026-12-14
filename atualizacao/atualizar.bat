@@ -17,7 +17,7 @@ if exist "%PASTA%\Cartinhas.html" set "ALVO=%PASTA%\Cartinhas.html"
 rem 2) senao, pergunta ao atalho "Cartinhas" da Area de Trabalho para onde ele aponta:
 rem    o atalho comum (Cartinhas.url) ou o de janela propria (Cartinhas.lnk)
 if not defined ALVO (
-  for /f "usebackq delims=" %%A in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='SilentlyContinue';$d=if($env:CARTINHAS_ATALHOS){$env:CARTINHAS_ATALHOS}else{[Environment]::GetFolderPath('Desktop')};$p='';if($d){$c=Join-Path $d 'Cartinhas.url';if(Test-Path $c){$l=(Select-String -Path $c -Pattern 'URL=' -SimpleMatch | Select-Object -First 1).Line;$u=$l -replace 'URL=','';try{$p=([uri]$u).LocalPath}catch{$p=''}};if(-not $p){$w=New-Object -ComObject WScript.Shell;$q=[char]34;foreach($nome in 'Cartinhas.lnk','cAirtinhas instalado.lnk'){$c=Join-Path $d $nome;if((-not $p) -and (Test-Path $c)){$a=$w.CreateShortcut($c).Arguments;$m=[regex]::Match($a,'--app='+$q+'(file:.+?)'+$q);if(-not $m.Success){$m=[regex]::Match($a,'--app=(file:\S+)')};if($m.Success){try{$p=([uri]$m.Groups[1].Value).LocalPath}catch{$p=''}}}}}};if($p -and (Test-Path $p)){Write-Output $p}" 2^>nul`) do set "ALVO=%%A"
+  for /f "usebackq delims=" %%A in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='SilentlyContinue';$d=if($env:CARTINHAS_ATALHOS){$env:CARTINHAS_ATALHOS}else{[Environment]::GetFolderPath('Desktop')};$p='';if($d){$c=Join-Path $d 'cAirtinhas.url';if(-not (Test-Path $c)){$c=Join-Path $d 'Cartinhas.url'};if(Test-Path $c){$l=(Select-String -Path $c -Pattern 'URL=' -SimpleMatch | Select-Object -First 1).Line;$u=$l -replace 'URL=','';try{$p=([uri]$u).LocalPath}catch{$p=''}};if(-not $p){$w=New-Object -ComObject WScript.Shell;$q=[char]34;foreach($nome in 'Cartinhas.lnk','Cartinhas instalado.lnk'){$c=Join-Path $d $nome;if((-not $p) -and (Test-Path $c)){$a=$w.CreateShortcut($c).Arguments;$m=[regex]::Match($a,'--app='+$q+'(file:.+?)'+$q);if(-not $m.Success){$m=[regex]::Match($a,'--app=(file:\S+)')};if($m.Success){try{$p=([uri]$m.Groups[1].Value).LocalPath}catch{$p=''}}}}}};if($p -and (Test-Path $p)){Write-Output $p}" 2^>nul`) do set "ALVO=%%A"
 )
 if not defined ALVO goto semInstalacao
 
@@ -55,12 +55,15 @@ if errorlevel 1 goto naoGravou
 for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "$m=Select-String -Path $env:ALVO -Pattern ('const VERSAO='+[char]39+'([0-9.]+)') | Select-Object -First 1;if($m){$m.Matches[0].Groups[1].Value}" 2^>nul`) do set "VNOVA=%%V"
 del "%NOVO%" >nul 2>&1
 echo.
+set "FONTEICO=https://raw.githubusercontent.com/nilojrdf-tech/Cartinhas/main/instalacao/cartinhas.ico"
+rem renova o icone e o nome do atalho (o atalho antigo so sai se for o desta instalacao)
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='SilentlyContinue';$dir=Split-Path $env:ALVO;$ico=Join-Path $dir 'cartinhas.ico';try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;Invoke-WebRequest -Uri $env:FONTEICO -OutFile ($ico+'.novo') -UseBasicParsing;if((Get-Item ($ico+'.novo')).Length -gt 1000){Move-Item -Force ($ico+'.novo') $ico}else{Remove-Item ($ico+'.novo')}}catch{};$d=if($env:CARTINHAS_ATALHOS){$env:CARTINHAS_ATALHOS}else{[Environment]::GetFolderPath('Desktop')};$velho=Join-Path $d 'Cartinhas.url';$novo=Join-Path $d 'cAirtinhas.url';$u='file:///'+($env:ALVO -replace '\\','/');if(Test-Path $velho){$l=(Select-String -Path $velho -Pattern 'URL=' -SimpleMatch | Select-Object -First 1).Line;if($l -and (($l -replace 'URL=','') -ieq $u)){Set-Content -Path $novo -Value @('[InternetShortcut]',('URL='+$u),('IconFile='+$ico),'IconIndex=0') -Encoding ASCII;Remove-Item $velho}}" >nul 2>&1
 echo  Pronto, o cAirtinhas esta atualizado.
 if defined VNOVA if defined VANTES echo  Versao: passou de !VANTES! para !VNOVA!.
 if defined VNOVA if not defined VANTES echo  Versao instalada agora: !VNOVA!.
 echo.
-echo  Abra pelo atalho de sempre: nada mudou de lugar e nenhum atalho novo
-echo  foi criado. Seus dados continuam no cartinhas-dados.json.
+echo  Abra pelo atalho cAirtinhas da Area de Trabalho: o icone e o nome do atalho
+echo  foram renovados. Seus dados continuam no cartinhas-dados.json.
 echo  Se a tela ainda parecer a antiga, aperte Ctrl+F5 na pagina.
 echo.
 pause

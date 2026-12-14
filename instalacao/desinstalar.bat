@@ -15,7 +15,7 @@ echo  Para desistir, feche esta janela agora.
 pause
 
 rem o atalho so sai se for o desta instalacao; atalho para outro lugar fica
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='SilentlyContinue';$d=[Environment]::GetFolderPath('Desktop');if(-not $d){exit 1};$c=Join-Path $d 'Cartinhas.url';if(-not (Test-Path $c)){exit 1};$l=(Select-String -Path $c -Pattern 'URL=' -SimpleMatch | Select-Object -First 1).Line;$u=$l -replace '^URL=','';try{$p=([uri]$u).LocalPath}catch{exit 1};if(-not $p){exit 1};$alvo=Join-Path $env:DEST 'Cartinhas.html';if($p -eq $alvo){Remove-Item $c -Force;exit 0};exit 1" 2^>nul
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='SilentlyContinue';$d=[Environment]::GetFolderPath('Desktop');if(-not $d){exit 1};$c=Join-Path $d 'cAirtinhas.url';if(-not (Test-Path $c)){$c=Join-Path $d 'Cartinhas.url'};if(-not (Test-Path $c)){exit 1};$l=(Select-String -Path $c -Pattern 'URL=' -SimpleMatch | Select-Object -First 1).Line;$u=$l -replace '^URL=','';try{$p=([uri]$u).LocalPath}catch{exit 1};if(-not $p){exit 1};$alvo=Join-Path $env:DEST 'Cartinhas.html';if($p -eq $alvo){Remove-Item $c -Force;exit 0};exit 1" 2^>nul
 if errorlevel 1 (set "ATALHO=outro") else (set "ATALHO=removido")
 del /Q "%DEST%\Cartinhas.html" 2>nul
 del /Q "%DEST%\cartinhas.ico" 2>nul
