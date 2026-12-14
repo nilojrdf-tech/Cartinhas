@@ -77,6 +77,7 @@ const ate = async (f, ms = 4000) => { const t0 = Date.now(); for (;;) { const v 
     botoes('Conversar por voz')[0].click();
     await ate(() => /Pode falar/.test(log()));
     assert.equal(d.querySelector('.ia-mic').hidden, false, 'o indicador de microfone tem de estar à vista');
+    assert.notEqual(d.activeElement, d.querySelector('.ia-pe textarea'), 'na voz a caixa de texto não recebe foco (não abre o teclado do celular)');
     assert.ok(audio.chamadas.some((x) => x[0] === 'apito' && x[1] === true));
     const w0 = ui._s.ws, orig = w0.send.bind(w0);
     w0.send = (x) => { enviados.push(x); return orig(x); };       // espiona o que a tela manda ao servidor

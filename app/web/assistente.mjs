@@ -33,19 +33,20 @@ const TEXTOS = {
 const br = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 const CSS = `
-#cartinhas-ia{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.4 system-ui,sans-serif}
+#cartinhas-ia{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--ia-sobe,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font:14px/1.4 system-ui,sans-serif}
 #cartinhas-ia[hidden]{display:none}
 #cartinhas-ia .ia-globo{background:none;border:0;padding:0;cursor:pointer;border-radius:50%;line-height:0}
 #cartinhas-ia .ia-globo:focus-visible{outline:3px solid #ffcc00;outline-offset:2px}
 #cartinhas-ia .ia-globo canvas{display:block}
 #cartinhas-ia .ia-circ{border-radius:50%;background:radial-gradient(circle at 35% 35%,#6fb4ff,#0b3a73)}
-#cartinhas-ia .ia-painel{width:min(380px,calc(100vw - 24px));max-height:min(520px,70vh);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#1a1a1a);border:1px solid var(--line,#ccd);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);overflow:hidden}
+#cartinhas-ia .ia-painel{width:min(380px,calc(100vw - 24px));max-height:min(520px,70vh,calc(var(--ia-alto,100vh) - 24px - var(--ia-globo,76px)));display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#1a1a1a);border:1px solid var(--line,#ccd);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);overflow:hidden}
 #cartinhas-ia .ia-painel[hidden]{display:none}
 #cartinhas-ia .ia-topo{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line,#ccd);font-weight:700}
 #cartinhas-ia .ia-topo span{flex:1}
 #cartinhas-ia .ia-topo button,#cartinhas-ia .ia-link{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:2px 6px}
 #cartinhas-ia .ia-link{text-decoration:underline;font-weight:400;font-size:12px}
-#cartinhas-ia .ia-corpo{padding:10px 12px;overflow:auto;flex:1}
+#cartinhas-ia .ia-corpo{padding:10px 12px;overflow:auto;flex:1;min-height:0}
+#cartinhas-ia.ia-teclado .ia-globo{display:none}
 #cartinhas-ia .ia-log p{margin:6px 0;padding:6px 10px;border-radius:10px;max-width:92%}
 #cartinhas-ia .ia-log .voce{background:#e6f0ff;color:#0b2a55;margin-left:auto}
 #cartinhas-ia .ia-log .asst{background:var(--bg,#f1f1f4)}
@@ -581,7 +582,8 @@ export function criaAssistente(opc) {
         s.pronto = true; e.corpo.textContent = ''; mostraConversa();
         if (s.audio) s.audio.apito(true);
         fala('asst', s.modo === 'voz' ? 'Pode falar. Por exemplo: "quero férias em julho, sem vender dias".' : 'Oi! Diga o que você quer, por exemplo: "quero férias em julho, sem vender dias".');
-        e.entrada.focus({ preventScroll: true }); break;
+        if (s.modo !== 'voz') e.entrada.focus({ preventScroll: true });   // na voz não abre o teclado do celular
+        break;
       }
       case 'estado': globoEstado(m.estado === 'pensando' ? 'pensando' : m.estado === 'falando' ? 'falando' : 'ouvindo'); s.aguardando = m.estado === 'pensando'; e.enviar.disabled = !s.pronto || s.aguardando; break;
       case 'legenda': fala(m.quem === 'voce' ? 'voce' : 'asst', m.texto); break;
@@ -721,15 +723,42 @@ export function criaAssistente(opc) {
     if (!vivo && s.aberto) fechaPainel();
   }
 
+  /* Teclado do celular: em vários navegadores (Chrome no Android, Safari no iPhone e iPad) ele encolhe só a área
+     visível (visualViewport) e o elemento fixo continua preso ao fim da altura de layout, atrás do teclado.
+     Aqui o assistente sobe o quanto falta e limita a altura do painel ao que está visível. Onde o navegador já
+     encolhe a altura de layout junto, a diferença é zero e nada é compensado duas vezes. Com zoom de pinça não
+     mexe (o fixo acompanha o layout). Sem visualViewport (navegadores antigos), fica como era. */
+  function acompanhaTeclado() {
+    const janela = opc.janela || (typeof window !== 'undefined' ? window : null);
+    const vv = opc.visualViewport !== undefined ? opc.visualViewport : (janela && janela.visualViewport) || null;
+    if (!vv || !janela || typeof vv.addEventListener !== 'function') return () => {};
+    let pendente = null;
+    const ajusta = () => {
+      pendente = null;
+      const zoom = (vv.scale || 1) > 1.01;
+      const sobe = zoom ? 0 : Math.max(0, Math.round(janela.innerHeight - (vv.offsetTop + vv.height)));
+      const teclado = sobe > 80;                        // mais que uma barra de navegador: é o teclado
+      e.raiz.style.setProperty('--ia-sobe', sobe + 'px');
+      e.raiz.style.setProperty('--ia-alto', Math.round(zoom ? janela.innerHeight : vv.height) + 'px');
+      e.raiz.style.setProperty('--ia-globo', (teclado ? 0 : (janela.innerWidth >= 700 && !s.falhaGlobo ? 120 : 64) + 12) + 'px');
+      e.raiz.classList.toggle('ia-teclado', teclado);   // com o teclado aberto, o globo sai e o espaço fica para o painel
+    };
+    const agenda = () => { if (pendente) return; pendente = true; if (janela.requestAnimationFrame) janela.requestAnimationFrame(ajusta); else setTimeout(ajusta, 16); };
+    vv.addEventListener('resize', agenda); vv.addEventListener('scroll', agenda); janela.addEventListener('resize', agenda);
+    ajusta();
+    return () => { vv.removeEventListener('resize', agenda); vv.removeEventListener('scroll', agenda); janela.removeEventListener('resize', agenda); };
+  }
+
   async function iniciaTudo() {
     await atualizaEstado();
     if (!s.estado || !s.estado.ligada) return null;     // desligado: nada aparece
     monta();
+    const soltaTeclado = acompanhaTeclado();
     preparaGlobo();
     await confereMic();
     sincroniza();
     const t = setInterval(sincroniza, 600);
-    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); cancelaTeste(); paraEscuta(true); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
+    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); soltaTeclado(); cancelaTeste(); paraEscuta(true); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
   }
   return { inicia: iniciaTudo };
 }

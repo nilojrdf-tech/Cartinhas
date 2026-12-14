@@ -18,6 +18,7 @@ async function caso(nome, fn) {
   try { const o = await fn(); ok++; R.push({ nome, ok: true, obs: o || '' }); console.log('  ok    ' + nome + (o ? '  [' + o + ']' : '')); }
   catch (e) { falhas++; R.push({ nome, ok: false, obs: e.message }); console.log('  FALHA ' + nome + '\n        ' + e.message.split('\n').join('\n        ')); }
 }
+const CSS_PAINEL = (d) => [...d.querySelectorAll('style')].map((x) => x.textContent).join('\n').match(/#cartinhas-ia \.ia-painel\{[^}]*\}/)[0];
 const ate = async (f, ms = 4000) => { const t0 = Date.now(); for (;;) { const v = f(); if (v) return v; if (Date.now() - t0 > ms) throw new Error('prazo esperando a tela'); await espera(25); } };
 
 function abreTela(c, ponte, extra = {}) {
@@ -134,6 +135,40 @@ function abreTela(c, ponte, extra = {}) {
     t2.d.querySelector('.ia-globo').click();
     await ate(() => /Sem conexão/.test(t2.d.querySelector('.ia-corpo').textContent));
     u2.destroi();
+  });
+
+  await caso('teclado do celular: o painel sobe o quanto o teclado cobre e cabe na área visível; fechou, volta', async () => {
+    const ouvintes = { vv: {}, janela: {} };
+    const ouve = (k) => ({ addEventListener: (ev, f) => { (ouvintes[k][ev] = ouvintes[k][ev] || new Set()).add(f); }, removeEventListener: (ev, f) => { ouvintes[k][ev] && ouvintes[k][ev].delete(f); } });
+    const vv = { height: 805, offsetTop: 0, scale: 1, ...ouve('vv') };
+    const janela = { innerHeight: 805, innerWidth: 412, requestAnimationFrame: (f) => { f(); return 1; }, ...ouve('janela') };
+    const dispara = () => { for (const f of [...(ouvintes.vv.resize || [])]) f(); };
+    const t3 = abreTela(c, ponte, { visualViewport: vv, janela });
+    const u3 = await criaAssistente(t3.opc).inicia();
+    const r3 = t3.d.getElementById('cartinhas-ia');
+    const v = (k) => r3.style.getPropertyValue(k);
+    assert.equal(v('--ia-sobe'), '0px'); assert.equal(v('--ia-alto'), '805px'); assert.ok(!r3.classList.contains('ia-teclado'));
+    vv.height = 419.43; dispara();                       // medido no Galaxy S22: teclado aberto
+    assert.equal(v('--ia-sobe'), '386px'); assert.equal(v('--ia-alto'), '419px'); assert.ok(r3.classList.contains('ia-teclado'), 'globo sai com o teclado');
+    assert.equal(v('--ia-globo'), '0px');
+    vv.offsetTop = 120; dispara();                       // a página rolou com o teclado aberto (iPhone)
+    assert.equal(v('--ia-sobe'), '266px');
+    vv.offsetTop = 0; vv.height = 805; dispara();        // teclado fechou
+    assert.equal(v('--ia-sobe'), '0px'); assert.ok(!r3.classList.contains('ia-teclado'));
+    janela.innerHeight = 419; vv.height = 419; dispara(); // navegador que já encolhe o layout: não compensa duas vezes
+    assert.equal(v('--ia-sobe'), '0px');
+    janela.innerHeight = 805; vv.height = 300; vv.scale = 2; dispara();   // zoom de pinça: não mexe
+    assert.equal(v('--ia-sobe'), '0px');
+    assert.match(CSS_PAINEL(t3.d), /var\(--ia-alto/, 'a altura do painel usa a área visível');
+    u3.destroi();
+    assert.equal((ouvintes.vv.resize || new Set()).size + (ouvintes.vv.scroll || new Set()).size + (ouvintes.janela.resize || new Set()).size, 0, 'ouvintes soltos ao destruir');
+  });
+
+  await caso('navegador sem visualViewport: o assistente funciona como antes', async () => {
+    const t4 = abreTela(c, ponte, { visualViewport: null });
+    const u4 = await criaAssistente(t4.opc).inicia();
+    assert.ok(t4.d.getElementById('cartinhas-ia')); assert.equal(t4.d.getElementById('cartinhas-ia').style.getPropertyValue('--ia-sobe'), '');
+    u4.destroi();
   });
 
   ui.destroi();

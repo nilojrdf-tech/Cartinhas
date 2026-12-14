@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    itens: ['No celular, o teclado não esconde mais a conversa por escrito com o assistente: o painel sobe junto com o teclado, e a caixa de texto e o botão Enviar ficam à vista. Na conversa por voz, o teclado não abre sozinho.'],
+  },
+  {
+    data: '2026-12-14',
     itens: [
       'Assistente sem limite de mensagens por dia ou por mês: converse quanto precisar.',
       'Tocar no globo já abre a conversa por voz. Para escrever, toque em "Trocar para escrito" durante a conversa, ou em "Conversar por escrito" no painel.',
