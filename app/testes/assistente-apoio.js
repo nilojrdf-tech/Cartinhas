@@ -45,6 +45,10 @@ function googleFalso(opcoes = {}) {
           const id = /proposta "([^"]+)"/.exec(txt)[1], v = +/versao (\d+)/.exec(txt)[1];
           return manda({ toolCall: { functionCalls: [{ id: 'c3', name: 'buscar_opcoes', args: { proposta: id, versao: v } }] } });
         }
+        // modo Desenvolvimento
+        if (/procure no c[oó]digo/i.test(txt)) return manda({ toolCall: { functionCalls: [{ id: 'd1', name: 'buscar_no_codigo', args: { termo: 'acompanhaTeclado', pasta: 'app/web' } }] } });
+        if (/leia o env/i.test(txt)) return manda({ toolCall: { functionCalls: [{ id: 'd2', name: 'ler_trecho', args: { arquivo: '../.env', de: 1 } }] } });
+        if (/rascunho/i.test(txt)) return manda({ toolCall: { functionCalls: [{ id: 'd3', name: 'rascunhar_pedido', args: { titulo: 'Teclado cobre o painel', aconteceu: 'O teclado cobriu a caixa. Me avise em fulano@exemplo.test', certeza: 'hipotese', achados: 'app/web/assistente.mjs:42 max-height', prompt: 'Claude, confira o painel com o teclado aberto.' } }] } });
         if (/julho/i.test(txt)) return manda({ toolCall: { functionCalls: [{ id: 'c1', name: 'propor_preferencias', args: { janela: { mes: 1, modo: 'comecar' }, vender: 'nao', periodos: '1', minimoGozo: null } }] } });
         if (/situa/i.test(txt)) return manda({ toolCall: { functionCalls: [{ id: 'c2', name: 'situacao_ferias', args: { campos: ['saldo'] } }] } });
         if (/html/i.test(txt)) return fala('<img src=x onerror=window.__xss=1> <b>negrito</b> & "aspas"');
@@ -112,7 +116,8 @@ async function sobe(extra = {}) {
   const enviadas = [];
   const postal = { modo: 'teste', async envia(msg) { enviadas.push(msg); return { modo: 'teste', para: msg.para }; } };
   const app = cria({ arquivo: ':memory:', porta: 0, endereco: '', adminMatricula: ADMIN.matricula, adminEmail: ADMIN.email, postal,
-    iaLigada: extra.ligada !== false, iaVozLigada: !!extra.voz, iaChave: CHAVE, iaEndereco: google.url, iaOrcamentoUsd: extra.orcamento || 5, agoraFerias: () => HOJE });
+    iaLigada: extra.ligada !== false, iaVozLigada: !!extra.voz, iaChave: CHAVE, iaEndereco: google.url, iaOrcamentoUsd: extra.orcamento || 5, agoraFerias: () => HOJE,
+    devLigado: !!extra.dev, devGithubToken: extra.githubToken || '', fetchGithub: extra.fetchGithub, devRaiz: extra.devRaiz, guardaErros: extra.guardaErros });
   const base = `http://127.0.0.1:${await app.escuta()}`;
   const p = navegador(base);
   await p.post('/api/recuperar', { matricula: ADMIN.matricula });

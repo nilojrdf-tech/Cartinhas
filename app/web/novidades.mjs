@@ -2,9 +2,14 @@
    Mudou algo que quem usa vê: acrescente uma entrada NO ALTO, no mesmo commit, em palavras simples
    (sem termo técnico), e rode `node montar-versao.cjs`. A data é a do dia, nunca uma futura; no mesmo
    dia pode haver várias entradas (a de cima é a mais nova). Quem ainda não viu a de cima vê a tela
-   depois de tocar em Atualizar. */
+   depois de tocar em Atualizar. Entrada com soAdmin: true só aparece para o administrador (o que só ele usa). */
 
 export const MUDANCAS = [
+  {
+    data: '2026-12-14',
+    soAdmin: true,
+    itens: ['Só para você: o globo agora tem o modo Desenvolvimento, em todas as abas. Conte um erro ou uma dúvida, por voz ou por escrito; ele lê o código que está no ar e o manual, explica o que achou (dizendo se é hipótese ou se confirmou) e prepara o pedido para o Claude. O pedido só vai ao GitHub quando você tocar em Enviar; sem a chave do GitHub configurada, use Copiar.'],
+  },
   {
     data: '2026-12-14',
     itens: ['No celular, o teclado não esconde mais a conversa por escrito com o assistente: o painel sobe junto com o teclado, e a caixa de texto e o botão Enviar ficam à vista. Na conversa por voz, o teclado não abre sozinho.'],

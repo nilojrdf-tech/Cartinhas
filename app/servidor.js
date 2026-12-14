@@ -16,6 +16,8 @@ const lembretes = require('./lib/lembretes');
 const feriasServico = require('./lib/ferias-servico');
 const assistenteCusto = require('./lib/assistente-custo');
 const { criaAssistente } = require('./lib/assistente');
+const devLeitura = require('./lib/dev-leitura');
+const devPedido = require('./lib/dev-pedido');
 const empurra = require('./lib/empurra');
 
 const { Recusa } = contas;
@@ -97,11 +99,20 @@ function cria(op = {}) {
     iaVozLigada: op.iaVozLigada != null ? !!op.iaVozLigada : process.env.CARTINHAS_IA_VOZ_LIGADA === '1',
     iaOrcamentoUsd: op.iaOrcamentoUsd != null ? op.iaOrcamentoUsd : Number(process.env.CARTINHAS_IA_ORCAMENTO_USD || 5),
     iaEndereco: op.iaEndereco || '',
+    /* modo Desenvolvimento do globo (so o administrador): a chave do GitHub abre issues; sem ela, so "Copiar" */
+    devLigado: op.devLigado != null ? !!op.devLigado : process.env.CARTINHAS_DEV_LIGADO === '1',
+    devGithubToken: op.devGithubToken != null ? op.devGithubToken : (process.env.CARTINHAS_GITHUB_TOKEN || ''),
+    devRepo: op.devRepo || process.env.CARTINHAS_GITHUB_REPO || 'nilojrdf-tech/Cartinhas',
+    devGithubEndereco: op.devGithubEndereco || 'https://api.github.com',
   };
   const arquivo = cfg.arquivo || path.join(cfg.dados, 'cartinhas.sqlite');
   const db = banco.abre(arquivo);
   const feriasSrv = feriasServico.criaServico({ db, ...(op.agoraFerias ? { agora: op.agoraFerias } : {}) });
-  const assistente = criaAssistente({ db, cfg, ferias: feriasSrv });
+  /* matriculas e e-mails cadastrados: o filtro do modo Desenvolvimento os tira de erros e pedidos */
+  const extrasPessoais = () => { try { return db.prepare('SELECT matricula, email FROM contas').all().flatMap((c) => [c.matricula, c.email]).filter(Boolean); } catch (_) { return []; } };
+  const errosGuardados = op.guardaErros === false ? null : devLeitura.guardaErros();
+  const leitura = devLeitura.criaLeitura({ raiz: op.devRaiz || path.resolve(__dirname, '..'), pastaDados: cfg.dados, erros: errosGuardados ? errosGuardados.lista : () => [], extrasPessoais });
+  const assistente = criaAssistente({ db, cfg, ferias: feriasSrv, dev: { leitura, extrasPessoais } });
 
   const correioCfg = op.correio || {
     modo: process.env.CARTINHAS_EMAIL_MODO || 'arquivo',
@@ -426,7 +437,7 @@ function cria(op = {}) {
 
     if (p === '/api/assistente' && GET) {
       const eu = exigeConta(req);
-      return responde(res, 200, assistente.estado(eu.id));
+      return responde(res, 200, assistente.estado(eu.id, eu));
     }
     if (p === '/api/assistente/consentimento' && m === 'POST') {
       exigeCabecalho(req);
@@ -434,14 +445,14 @@ function cria(op = {}) {
       const b = await corpoJson(req, 1024);
       const r = assistenteCusto.aceita(db, eu.id, { versao: b.versao, texto: b.texto === true, voz: b.voz === true });
       if (r.erro) throw new Recusa(r.erro, r.recado, 400);
-      return responde(res, 200, assistente.estado(eu.id));
+      return responde(res, 200, assistente.estado(eu.id, eu));
     }
     if (p === '/api/assistente/consentimento' && m === 'DELETE') {
       exigeCabecalho(req);
       const eu = exigeConta(req);
       assistenteCusto.revoga(db, eu.id);
       assistente.fechaConta(eu.id, 'revogou');
-      return responde(res, 200, assistente.estado(eu.id));
+      return responde(res, 200, assistente.estado(eu.id, eu));
     }
     if (p === '/api/assistente/bilhete' && m === 'POST') {
       exigeCabecalho(req);
@@ -451,6 +462,23 @@ function cria(op = {}) {
       const bilhete = assistente.bilhete(eu);
       if (!bilhete) throw new Recusa('ocupado', 'Muitos pedidos agora. Tente de novo.', 503);
       return responde(res, 200, { bilhete });
+    }
+
+    /* ----- modo Desenvolvimento do globo: o envio do pedido (so por um toque do administrador) ----- */
+
+    if (p === '/api/dev/pedido' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      if (!eu.admin || !assistente.ligado() || !cfg.devLigado) throw new Recusa('sem_permissao', 'Somente o administrador envia pedidos.', 403);
+      const b = await corpoJson(req, 64 * 1024);
+      try {
+        const r = await devPedido.criaIssue({ token: cfg.devGithubToken, repo: cfg.devRepo, titulo: b.titulo, corpo: b.corpo, extras: extrasPessoais(), fetch: op.fetchGithub || fetch, endereco: cfg.devGithubEndereco });
+        try { banco.anota(db, eu.id, 'assistente.dev.enviado', String(r.numero)); } catch (_) { /* so registro */ }
+        return responde(res, 200, r);
+      } catch (e) {
+        if (e.codigo) throw new Recusa(e.codigo, e.recado, e.status || 502);
+        throw e;
+      }
     }
 
     /* ----- lembrete para bater o ponto ----- */
@@ -560,7 +588,7 @@ function cria(op = {}) {
     servidor, db, cfg, postal, passaLembretes, assistente,
     endereco: base,
     escuta: () => new Promise((ok) => servidor.listen(cfg.porta, () => ok(servidor.address().port))),
-    fecha: () => new Promise((ok) => { assistente.fechaTudo(); feriasSrv.fecha(); clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
+    fecha: () => new Promise((ok) => { assistente.fechaTudo(); if (errosGuardados) errosGuardados.solta(); feriasSrv.fecha(); clearInterval(limpeza); clearInterval(relogio); servidor.close(() => { try { db.close(); } catch (_) {} ok(); }); }),
   };
 }
 

@@ -19,6 +19,7 @@ const custo = require('./assistente-custo');
 const google = require('./assistente-google');
 const { confere, esperadoDe, prepara } = require('./assistente-confere');
 const { anota } = require('./banco');
+const devPedido = require('./dev-pedido');
 
 const BILHETE_MS = 30 * 1000;
 const FERRAMENTA_PARA_OPERACAO = { situacao_ferias: 'situacao', propor_preferencias: 'propor', buscar_opcoes: 'buscar', validar_periodo: 'validar' };
@@ -29,6 +30,18 @@ const MAX_QUADRO_AUDIO = 16 * 1024;       // bytes de microfone por quadro (o na
 const MAX_AUDIO_PERDIDO = 20;             // quadros de voz que nao couberam na fila antes de cortar a fala
 /* Frases que valem como "Buscar" (a fala final INTEIRA, normalizada). "Pode" sozinho, "ok" e "sim" nao valem. */
 const FRASES_ACEITE = new Set(['pode buscar', 'buscar essas opcoes', 'sim busca', 'busca']);
+/* Modo Desenvolvimento (so o administrador): conversa mais longa e mais consultas, porque ler codigo pede varias */
+const LIMITES_DEV = { turnosPorSessao: 40, segundosPorSessao: 600, chamadasPorTurno: 12, chamadasPorSessao: 80 };
+const CONTEXTO_DEV = ['versaoAparelho', 'aba', 'sistema', 'navegador', 'tela', 'idioma'];
+
+/* o que a tela manda do aparelho: so as chaves conhecidas, texto curto, sem quebra de linha */
+function contextoDoAparelho(c) {
+  const r = {};
+  if (!c || typeof c !== 'object') return r;
+  for (const k of CONTEXTO_DEV) if (typeof c[k] === 'string' && c[k].trim()) r[k] = c[k].replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60);
+  if (typeof c.instalado === 'boolean') r.instalado = c.instalado;
+  return r;
+}
 
 /* o modelo as vezes manda numero como texto e campo vazio: arruma antes de o servico validar */
 function arruma(a) {
@@ -40,15 +53,19 @@ function arruma(a) {
   return a;
 }
 
-function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = google.abreLive }) {
+function criaAssistente({ db, cfg, ferias, dev = null, agora = () => Date.now(), abreLive = google.abreLive }) {
   const bilhetes = new Map();
   const sessoes = new Set();
   const ligado = () => !!(cfg.iaLigada && cfg.iaChave);
   const vozLigada = () => ligado() && !!cfg.iaVozLigada;
 
-  function estado(contaId) {
+  /* o modo Desenvolvimento so existe para o administrador, com o assistente ligado e as ferramentas prontas */
+  const podeDev = (conta) => !!(conta && conta.admin && dev && ligado() && cfg.devLigado);
+
+  function estado(contaId, conta) {
     return {
       ligada: ligado(), voz: vozLigada(), versaoAviso: custo.VERSAO_AVISO,
+      dev: podeDev(conta) ? { envio: !!cfg.devGithubToken } : null,
       consentimento: custo.consentimento(db, contaId),
       limites: { turnosPorSessao: custo.LIMITES.turnosPorSessao, segundosPorSessao: custo.LIMITES.segundosPorSessao, caracteresPorTexto: custo.LIMITES.caracteresPorTexto },
     };
@@ -88,7 +105,9 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       entrada: '', falou: false, perdidos: 0, descarta: false,
       esperado: null, emCorrecao: false,
       ultimoEntendi: null, mostrada: null, armado: null, aceitouPorVoz: null, buscouNoTurno: false,
+      dev: false, contexto: {},
     };
+    const lim = () => (s.dev ? LIMITES_DEV : custo.LIMITES);
     sessoes.add(s);
     const envia = (o) => { if (!s.fechada) { try { conn.enviaTexto(JSON.stringify(o)); } catch (_) { /* ja caiu */ } } };
     const aviso = (codigo, frase) => envia({ tipo: 'aviso', codigo, frase });
@@ -113,7 +132,7 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
 
     /* limites da conta e da sessao antes de abrir mais um turno; devolve null se pode */
     function limiteDoTurno() {
-      if (s.turnos >= custo.LIMITES.turnosPorSessao) return { codigo: 'LIMITE_TURNOS', frase: 'Chegamos ao limite desta conversa.' };
+      if (s.turnos >= lim().turnosPorSessao) return { codigo: 'LIMITE_TURNOS', frase: 'Chegamos ao limite desta conversa.' };
       return null;
     }
 
@@ -180,9 +199,36 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       if (s.encerrarNoFim && !s.emTurno) encerra('despedida');
     }
 
+    /* Modo Desenvolvimento: so leitura. rascunhar_pedido mostra o cartao na tela; o envio e um toque. */
+    async function chamaDev(c) {
+      const a = (c.args && typeof c.args === 'object') ? c.args : {};
+      if (++s.chamadasTurno > LIMITES_DEV.chamadasPorTurno || ++s.chamadasSessao > LIMITES_DEV.chamadasPorSessao) return { erro: 'LIMITE_CHAMADAS', frase: 'Já consultei o que podia nesta conversa.' };
+      try {
+        switch (c.name) {
+          case 'buscar_no_codigo': return dev.leitura.buscar(a);
+          case 'ler_trecho': return dev.leitura.ler(a);
+          case 'listar_arquivos': return dev.leitura.listar(a);
+          case 'consultar_manual': return dev.leitura.consultarManual(a);
+          case 'ver_erros_recentes': return dev.leitura.errosRecentes(a);
+          case 'versao_publicada': return dev.leitura.versaoPublicada();
+          case 'rascunhar_pedido': {
+            const p = devPedido.monta(a, s.contexto, dev.extrasPessoais ? dev.extrasPessoais() : []);
+            envia({ tipo: 'pedido', titulo: p.titulo, corpo: p.corpo, envio: !!cfg.devGithubToken });
+            try { anota(db, conta.id, 'assistente.dev.rascunho', ''); } catch (_) { /* so registro */ }
+            return { frase: 'O rascunho está na tela. Revise e, se estiver certo, toque em Enviar.' };
+          }
+          default: return { erro: 'ferramenta_desconhecida', frase: 'Não conheço essa ferramenta.' };
+        }
+      } catch (e) {
+        console.error('assistente dev:', c.name, e.message);
+        return { erro: 'falhou', frase: 'Não consegui consultar agora.' };
+      }
+    }
+
     async function chamaFerramenta(c) {
-      const op = FERRAMENTA_PARA_OPERACAO[c.name];
       if (c.name === 'encerrar_conversa') { s.encerrarNoFim = true; return { frase: 'Conversa encerrada.' }; }
+      if (s.dev) return chamaDev(c);
+      const op = FERRAMENTA_PARA_OPERACAO[c.name];
       if (!op) return { erro: 'ferramenta_desconhecida', frase: 'Não conheço essa ferramenta.' };
       if (++s.chamadasTurno > custo.LIMITES.chamadasPorTurno || ++s.chamadasSessao > 20) return { erro: 'LIMITE_CHAMADAS', frase: 'Já consultei o que podia nesta conversa.' };
       if (op === 'buscar') s.buscouNoTurno = true;
@@ -263,9 +309,18 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       catch (_) { s.aceitouPorVoz = null; }
     }
 
-    async function inicio(modo) {
+    async function inicio(modo, area, contexto) {
       if (s.iniciada) return;
       s.iniciada = true;
+      if (area === 'dev') {
+        // conferido aqui, a cada conversa: a tela so esconde o botao por conforto
+        if (!podeDev(conta)) { aviso('SEM_PERMISSAO', 'O modo Desenvolvimento é só do administrador.'); return encerra('modo'); }
+        s.dev = true;
+        s.contexto = { ...contextoDoAparelho(contexto) };
+        const v = dev.leitura.versaoPublicada();
+        if (v.app) s.contexto.versaoServidor = v.app;
+        if (v.commit) s.contexto.commit = v.commit;
+      }
       if (modo === 'voz') {
         const cs = custo.consentimento(db, conta.id);
         if (!vozLigada()) { aviso('VOZ_DESLIGADA', 'A voz não está ligada. Converse por escrito.'); return encerra('modo'); }
@@ -279,6 +334,7 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       try {
         s.live = await abreLive({
           endereco: cfg.iaEndereco, chave: cfg.iaChave, modelo: cfg.iaModelo, voz: cfg.iaVoz,
+          dev: s.dev, contexto: s.dev ? devPedido.linhaDeContexto(s.contexto) : '',
           // uma mensagem por vez, na ordem em que o Google mandou
           aoMensagem: (m) => { s.cadeia = s.cadeia.then(() => doGoogle(m)).catch((e) => { console.error('assistente:', e.message); encerra('erro'); }); },
           aoFechar: () => encerra('google_fechou'),
@@ -290,9 +346,9 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       }
       if (s.fechada) { s.live.fecha(); return; }
       s.pronta = true;
-      s.limiteTempo = setTimeout(() => encerra('tempo'), custo.LIMITES.segundosPorSessao * 1000);
-      anota(db, conta.id, 'assistente.abriu', s.voz ? 'voz' : 'texto');
-      envia({ tipo: 'pronto', modo: s.voz ? 'voz' : 'texto', limites: { turnos: custo.LIMITES.turnosPorSessao, segundos: custo.LIMITES.segundosPorSessao } });
+      s.limiteTempo = setTimeout(() => encerra('tempo'), lim().segundosPorSessao * 1000);
+      anota(db, conta.id, 'assistente.abriu', (s.voz ? 'voz' : 'texto') + (s.dev ? ' dev' : ''));
+      envia({ tipo: 'pronto', modo: s.voz ? 'voz' : 'texto', area: s.dev ? 'dev' : 'ferias', limites: { turnos: lim().turnosPorSessao, segundos: lim().segundosPorSessao } });
     }
 
     function texto(t) {
@@ -310,6 +366,7 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
     }
 
     async function aceite(p, v, porVoz = false) {
+      if (s.dev) return;                                   // no modo Desenvolvimento nao ha busca de ferias
       if (!s.pronta) return aviso('AINDA_NAO', 'Espere a conexão terminar.');
       if (s.emTurno) return aviso('ESPERE', 'Espere a resposta terminar.');
       let r;
@@ -326,7 +383,7 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
     /* a tela mostrou o "Entendi assim" desta versao: a busca por voz pode armar quando o assistente terminar */
     function mostrei(p, v) {
       const u = s.ultimoEntendi;
-      if (!s.voz || !u || u.id !== p || u.versao !== v) return;
+      if (s.dev || !s.voz || !u || u.id !== p || u.versao !== v) return;
       s.mostrada = u;
       if (!s.emTurno && !s.armado) s.armado = { ...u, em: agora() };
     }
@@ -337,7 +394,7 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       if (!m || typeof m !== 'object') return;
       if (m.tipo === 'inicio') {
         if (m.modo !== 'texto' && m.modo !== 'voz') { aviso('MODO', 'Modo de conversa desconhecido.'); return encerra('modo'); }
-        inicio(m.modo).catch((e) => { console.error('assistente:', e.message); encerra('erro'); });
+        inicio(m.modo, m.area, m.contexto).catch((e) => { console.error('assistente:', e.message); encerra('erro'); });
       } else if (m.tipo === 'texto') texto(m.texto);
       else if (m.tipo === 'aceite') aceite(m.proposta, m.versao).catch(() => encerra('erro'));
       else if (m.tipo === 'mostrei') mostrei(m.proposta, m.versao);
@@ -362,4 +419,4 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
   return { estado, bilhete, upgrade, fechaConta, fechaTudo, sessoesAbertas: () => sessoes.size, ligado };
 }
 
-module.exports = { criaAssistente, arruma, FRASES_ACEITE };
+module.exports = { criaAssistente, arruma, contextoDoAparelho, FRASES_ACEITE, LIMITES_DEV };
