@@ -55,10 +55,14 @@ const CSS = `
 #cartinhas-ia .ia-cartao ul{margin:4px 0;padding-left:18px}
 #cartinhas-ia .ia-cartao .row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
 #cartinhas-ia .ia-pe{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line,#ccd)}
+#cartinhas-ia .ia-pe[hidden]{display:none}
 #cartinhas-ia .ia-pe textarea{flex:1;resize:none;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#ccd);background:var(--bg,#fff);color:inherit;min-height:38px}
 #cartinhas-ia .ia-peq{font-size:12px;opacity:.8;margin:6px 0 0}
 #cartinhas-ia .ia-erro-mic ol{padding-left:18px;margin:6px 0 0}
 #cartinhas-ia .ia-erro-mic li{margin:3px 0}
+#cartinhas-ia .ia-passos[hidden]{display:none}
+#cartinhas-ia .ia-barra-teste{display:block;height:8px;margin:8px 0;background:#0002;border-radius:4px;overflow:hidden}
+#cartinhas-ia .ia-barra-teste b{display:block;height:100%;width:0;background:#003e6b;transition:width .08s}
 #cartinhas-ia .ia-tecnico{font-family:ui-monospace,monospace;font-size:11px;opacity:.65}
 #cartinhas-ia button.pri{background:#003e6b;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
 #cartinhas-ia button.sec{background:none;border:1px solid var(--line,#99a);color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
@@ -98,22 +102,75 @@ export function criaAssistente(opc) {
   // Pede o microfone JÁ, no toque. No Chrome do Android o gesto vale por pouco tempo: se o pedido vier depois de
   // baixar o modelo do "Oi, Cartinhas" (38 MB) ou de preparar o áudio, o navegador já não o liga ao toque e pode
   // negar sem perguntar. Aqui só se obtém a licença e o microfone é solto na hora; quem usa abre o seu depois.
-  const pedeMicrofone = opc.pedeMicrofone || (() => {
-    const md = typeof navigator !== 'undefined' && navigator.mediaDevices;
-    if (!md || typeof md.getUserMedia !== 'function') return Promise.resolve();      // sem a API: quem abrir o áudio decide
-    return md.getUserMedia({ audio: true }).then((st) => { for (const t of st.getTracks()) t.stop(); });
+  // Um caminho só para abrir o microfone (só áudio). O pedido no toque e o teste local passam por aqui.
+  const temMicApi = () => !!(opc.abreMicrofone || opc.pedeMicrofone || (typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function'));
+  const abreMicrofone = opc.abreMicrofone || (() => {
+    if (!temMicApi()) { const x = new Error('Este navegador não oferece o microfone para sites'); x.name = 'SemMicrofone'; return Promise.reject(x); }
+    return navigator.mediaDevices.getUserMedia({ audio: true, video: false });
   });
+  const paraFaixas = (st) => { try { for (const t of st.getTracks()) t.stop(); } catch (_) { /* já parou */ } };
+  const pedeMicrofone = opc.pedeMicrofone || (() => abreMicrofone().then(paraFaixas,
+    (err) => { if (err && err.name === 'SemMicrofone') return; throw err; }));        // sem a API: quem abrir o áudio decide
   const erroNegado = () => { const x = new Error('Permission denied'); x.name = 'NotAllowedError'; return x; };
+  // "Microfone testado" só serve para não repetir a configuração onde o navegador não conta o estado da
+  // permissão; não prova que ela continua valendo: o pedido real no toque confirma toda vez.
+  const CHAVE_MIC_OK = 'cartinhas-microfone-testado';
+  const micTestado = () => { try { return !!guarda && guarda.getItem(CHAVE_MIC_OK) === '1'; } catch (_) { return false; } };
+  const gravaMicTestado = () => { try { if (guarda) guarda.setItem(CHAVE_MIC_OK, '1'); } catch (_) { /* sem armazenamento */ } };
+  const precisaConfigurar = () => s.permMic === 'prompt' || (s.permMic !== 'granted' && s.permMic !== 'denied' && !micTestado());
+
+  /* Aparelho e navegador, para mostrar o caminho certo de liberar o microfone em cada um. */
+  function plataforma() {
+    if (opc.plataforma) return opc.plataforma;
+    const nav = typeof navigator !== 'undefined' ? navigator : {};
+    const ua = nav.userAgent || '';
+    const toque = (nav.maxTouchPoints || 0) > 1;
+    const so = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && toque) ? 'ios'
+      : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Mac OS X|Macintosh/.test(ua) ? 'mac' : 'outro';
+    const navegador = /SamsungBrowser/.test(ua) ? 'samsung' : /EdgA?\/|EdgiOS|Edg\//.test(ua) ? 'edge' : /Firefox|FxiOS/.test(ua) ? 'firefox'
+      : /CriOS|Chrome\//.test(ua) ? 'chrome' : /Safari/.test(ua) ? 'safari' : 'outro';
+    const instalado = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || nav.standalone === true;
+    return { so, navegador, instalado };
+  }
+  const NOME_NAV = { chrome: 'Chrome', samsung: 'Samsung Internet', edge: 'Edge', firefox: 'Firefox', safari: 'Safari', outro: 'navegador' };
+  function passosLiberar() {
+    const p = plataforma(), site = (typeof location !== 'undefined' && location.hostname) || 'o cAirtinhas';
+    const nn = NOME_NAV[p.navegador] || 'navegador';
+    if (p.so === 'android') return [
+      p.navegador === 'chrome'
+        ? `No Chrome: ⋮ → Configurações → Configurações do site → Microfone. Deixe ligada a opção "Os sites podem pedir acesso ao microfone" e, se ${site} estiver em Bloqueado, toque nele e escolha Permitir.`
+        : `No ${nn}: abra o menu → Configurações → permissões (ou configurações) do site → Microfone, e permita ${site}.`,
+      `Se ainda não funcionar, no Android: Configurações → Apps → ${nn} → Permissões → Microfone → "Permitir durante o uso do app".`,
+      'Confira também se o acesso geral ao microfone do celular está ligado (Configurações → Privacidade, ou o atalho no painel rápido).',
+    ];
+    if (p.so === 'ios') return [
+      p.navegador === 'safari' || p.instalado
+        ? `No Safari: toque em "aA" na barra de endereço → Ajustes do Site → Microfone → Permitir.${p.instalado ? ' No app da Tela de Início, use Ajustes do iPhone/iPad → Apps → Safari → Microfone → Permitir.' : ''}`
+        : `Em Ajustes do iPhone/iPad → Apps → ${nn}: ligue o Microfone.`,
+      'Confira em Ajustes → Privacidade e Segurança → Microfone se o acesso está ligado para o navegador.',
+      'Feche o cAirtinhas e abra de novo: o aparelho volta a perguntar.',
+    ];
+    const l = [p.navegador === 'firefox'
+      ? 'Clique no ícone à esquerda do endereço, tire o bloqueio do microfone e recarregue a página.'
+      : p.navegador === 'safari'
+        ? `No Safari: menu Safari → Ajustes → Sites → Microfone → ${site}: Permitir. Recarregue a página.`
+        : 'Clique no ícone à esquerda do endereço → Microfone → Permitir, e recarregue a página.'];
+    if (p.so === 'windows') l.push('No Windows: Configurações → Privacidade e segurança → Microfone: deixe ligado o acesso ao microfone e o dos aplicativos da área de trabalho.');
+    if (p.so === 'mac') l.push(`No Mac: Ajustes do Sistema → Privacidade e Segurança → Microfone: ligue o ${nn}.`);
+    return l;
+  }
+
   /* Chamado DIRETO no evento de toque: o pedido sai antes de qualquer await. Com a licença já negada no navegador,
-     nem pede (o Chrome não mostraria a pergunta): devolve o erro para a tela ir direto ao passo a passo. */
-  function liberaMicNoToque() {
-    if (s.permMic === 'denied') return Promise.reject(erroNegado());
+     nem pede (o Chrome não mostraria a pergunta): devolve o erro para a tela ir direto ao passo a passo.
+     "forca" é o "Tentar novamente": um toque novo da pessoa, que pode ter acabado de liberar nas configurações. */
+  function liberaMicNoToque(forca) {
+    if (s.permMic === 'denied' && !forca) return Promise.reject(erroNegado());
     let p; try { p = pedeMicrofone(); } catch (err) { p = Promise.reject(err); }
     return Promise.resolve(p).then(() => { s.micToque = true; s.escutaFalhou = false; s.erroEscuta = null; });
   }
   const e = {};            // elementos
   const s = { estado: null, ws: null, pronto: false, aguardando: false, proposta: null, globo: null, diametro: 64, texturas: null, aberto: false, falhaGlobo: false, modo: 'texto', audio: null,
-    micToque: false, permMic: 'desconhecido', erroEscuta: null };
+    micToque: false, permMic: 'desconhecido', erroEscuta: null, teste: null, adiouConfig: false };
 
   const el = (tag, atrib, ...filhos) => {
     const x = doc.createElement(tag);
@@ -135,28 +192,130 @@ export function criaAssistente(opc) {
 
   /* O erro do microfone com a causa e o caminho para liberar — no aparelho da pessoa — e o código técnico
      em letra pequena, para saber na hora se foi permissão, aparelho sem microfone ou microfone ocupado. */
-  function blocoErroMic(err, daEscuta) {
+  /* NotAllowedError nem sempre é "você negou" (pode ser o navegador, o sistema ou a página): a mensagem
+     é curta e neutra; o passo a passo, do aparelho e do navegador em uso, só abre em "Como liberar".
+     opc: { daEscuta, tentar } — tentar() é o "Tentar novamente", chamado no próprio toque. */
+  function blocoErroMic(err, o = {}) {
     const nome = (err && err.name) || 'Erro';
-    const site = (typeof location !== 'undefined' && location.hostname) || 'este site';
-    let msg, passos = null;
+    let msg, passos = null, tenta = !!o.tentar;
     if (nome === 'NotAllowedError' || nome === 'SecurityError') {
-      msg = 'O navegador não deixou usar o microfone. Para liberar:';
-      passos = ehCelular() ? [
-        'Nas Configurações do Android: Apps → Chrome → Permissões → Microfone → "Permitir somente durante o uso do app".',
-        `No Chrome: ⋮ → Configurações → Configurações do site → Microfone. Deixe a chave ligada e, se ${site} estiver em "Bloqueado", toque nele e escolha Permitir.`,
-        `Se o Chrome não pergunta mais nada: ⋮ → Configurações → Configurações do site → Todos os sites → ${site} → "Limpar e redefinir". Depois entre de novo na sua conta (seus dados ficam guardados no servidor) e toque em "Conversar por voz": o Chrome volta a perguntar.`,
-      ] : [
-        'Clique no ícone à esquerda do endereço → Microfone → Permitir, e recarregue a página.',
-        'No Windows: Configurações → Privacidade e segurança → Microfone: deixe ligado o acesso ao microfone e o dos aplicativos da área de trabalho.',
-      ];
-    } else if (nome === 'NotFoundError' || nome === 'OverconstrainedError') msg = 'Não achei microfone neste aparelho. Converse por escrito.';
+      msg = 'Não conseguimos acessar o microfone. Confira a permissão do cAirtinhas no navegador e tente novamente. Você também pode conversar por escrito.';
+      passos = passosLiberar();
+    } else if (nome === 'SemMicrofone') { msg = 'Este navegador não oferece o microfone para sites. Converse por escrito ou abra o cAirtinhas no Chrome, no Edge ou no Safari atualizado.'; tenta = false; }
+    else if (nome === 'NotFoundError' || nome === 'OverconstrainedError') { msg = 'Não achei microfone neste aparelho. Converse por escrito.'; tenta = false; }
     else if (nome === 'NotReadableError' || nome === 'AbortError') msg = 'O microfone está ocupado por outro aplicativo (ligação, gravador). Feche o outro e tente de novo.';
-    else if (daEscuta) msg = 'Não consegui preparar o "Oi, Cartinhas" (o reconhecimento é baixado na primeira vez). Confira a internet e desmarque e marque a opção de novo. A conversa por voz e por escrito continua funcionando.';
-    else msg = 'Não consegui abrir o microfone. Converse por escrito.';
+    else if (o.daEscuta) msg = 'Não consegui preparar o "Oi, Cartinhas" (o reconhecimento é baixado na primeira vez). Confira a internet e desmarque e marque a opção de novo. A conversa por voz e por escrito continua funcionando.';
+    else msg = 'Não consegui abrir o microfone. Tente novamente ou converse por escrito.';
     const caixa = el('div', { class: 'ia-erro-mic' }, el('p', { class: 'ia-aviso', texto: msg }));
-    if (passos) caixa.append(el('ol', { class: 'ia-peq' }, ...passos.map((t) => el('li', { texto: t }))), el('p', { class: 'ia-peq', texto: 'Ou converse por escrito.' }));
+    const botoes = el('div', { class: 'row', style: 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap' });
+    if (passos) {
+      const lista = el('div', { class: 'ia-passos', hidden: '' },
+        el('ol', { class: 'ia-peq' }, ...passos.map((t) => el('li', { texto: t }))),
+        el('p', { class: 'ia-peq', texto: 'Se o cAirtinhas abrir em outro navegador, confira as permissões dele; os nomes dos menus podem variar. Não precisa reinstalar nem limpar os dados.' }));
+      const como = el('button', { type: 'button', class: 'sec', 'aria-expanded': 'false', texto: 'Como liberar' });
+      como.addEventListener('click', () => { lista.hidden = !lista.hidden; como.setAttribute('aria-expanded', String(!lista.hidden)); });
+      botoes.append(como); caixa.append(lista);
+    }
+    if (tenta) { const t = el('button', { type: 'button', class: 'sec', texto: 'Tentar novamente' }); t.addEventListener('click', o.tentar); botoes.append(t); }
+    if (!o.daEscuta) { const w = el('button', { type: 'button', class: 'sec', texto: 'Conversar por escrito' }); w.addEventListener('click', () => inicia('texto')); botoes.append(w); }
+    if (botoes.childNodes.length) caixa.insertBefore(botoes, caixa.childNodes[1] || null);
     caixa.append(el('p', { class: 'ia-peq ia-tecnico', texto: 'Detalhe técnico: ' + nome + (err && err.message ? ' — ' + err.message : '') }));
     return caixa;
+  }
+  /* o erro da voz no lugar do painel, com "Tentar novamente" pedindo de novo no toque */
+  function mostraErroMic(err) {
+    cancelaTeste();
+    e.corpo.textContent = ''; e.pe.hidden = true;
+    e.corpo.append(blocoErroMic(err, { tentar: () => { liberaMicNoToque(true).then(() => inicia('voz'), mostraErroMic); } }));
+  }
+
+  /* ---------------- configurar a voz: ativar e testar o microfone, só no aparelho ---------------- */
+  /* Caminho único para a voz, chamado no toque: aviso da voz → configuração → conversa. */
+  function vozNoToque() {
+    if (!s.estado || !s.estado.consentimento) return mostra();
+    if (!s.estado.consentimento.voz) { e.corpo.textContent = ''; mostraConsentimentoVoz(); return; }
+    if (!temMicApi()) return mostraErroMic(Object.assign(new Error('Este navegador não oferece o microfone para sites'), { name: 'SemMicrofone' }));
+    if (s.permMic === 'denied') return mostraErroMic(erroNegado());
+    if (precisaConfigurar()) return mostraConfigMic();
+    liberaMicNoToque().then(() => inicia('voz'), mostraErroMic);
+  }
+  function mostraConfigMic() {
+    cancelaTeste();
+    e.corpo.textContent = ''; e.pe.hidden = true;
+    if (!temMicApi()) return mostraErroMic(Object.assign(new Error('Este navegador não oferece o microfone para sites'), { name: 'SemMicrofone' }));
+    const ativa = el('button', { type: 'button', class: 'pri', texto: 'Ativar e testar microfone' });
+    const nao = el('button', { type: 'button', class: 'sec', texto: 'Agora não' });
+    ativa.addEventListener('click', testaMicrofone);
+    nao.addEventListener('click', () => { s.adiouConfig = true; mostra(); });
+    e.corpo.append(
+      el('h3', { texto: 'Configurar a voz' }),
+      el('p', { texto: 'Para conversar por voz, precisamos da sua autorização para usar o microfone.' }),
+      el('p', { class: 'ia-peq', texto: 'O teste é feito só neste aparelho: o som não é gravado nem enviado, e nenhuma conversa com o assistente é aberta.' }),
+      el('div', { class: 'row', style: 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap' }, ativa, nao),
+    );
+    ativa.focus({ preventScroll: true });
+  }
+  /* Chamado DIRETO no toque. Pede só áudio, mostra uma barra de volume por alguns segundos e solta o
+     microfone no fim, no Cancelar e ao fechar o painel. Se a licença chegar depois do cancelamento, o
+     microfone recebido é solto na hora. Nada é gravado nem enviado. */
+  function testaMicrofone() {
+    cancelaTeste();
+    const t = { cancelado: false, stream: null, ctx: null, timer: null, pico: 0 };
+    s.teste = t;
+    let p; try { p = abreMicrofone(); } catch (err) { p = Promise.reject(err); }
+    const nivel = el('b');
+    const msg = el('p', { texto: 'Quando aparecer a pergunta do navegador, escolha Permitir (no Chrome: "Permitir ao acessar o site").' });
+    const cancela = el('button', { type: 'button', class: 'sec', texto: 'Cancelar' });
+    cancela.addEventListener('click', () => { cancelaTeste(); mostra(); });
+    e.corpo.textContent = ''; e.pe.hidden = true;
+    e.corpo.append(el('h3', { texto: 'Testando o microfone' }), msg, el('span', { class: 'ia-barra-teste', 'aria-hidden': 'true' }, nivel), cancela);
+    Promise.resolve(p).then((st) => {
+      if (t.cancelado || s.teste !== t) { paraFaixas(st); return; }       // a licença chegou depois do Cancelar
+      t.stream = st; s.micToque = true; s.escutaFalhou = false; s.erroEscuta = null;
+      if (s.permMic === 'prompt') s.permMic = 'granted';                  // o aviso de mudança do navegador pode atrasar
+      msg.textContent = 'Fale alguma coisa perto do aparelho…';
+      const AC = opc.AudioContext !== undefined ? opc.AudioContext : (globalThis.AudioContext || globalThis.webkitAudioContext);
+      let le = null;
+      try {
+        if (AC) {
+          t.ctx = new AC();
+          const an = t.ctx.createAnalyser(); an.fftSize = 512;
+          t.ctx.createMediaStreamSource(st).connect(an);
+          const buf = new Uint8Array(an.fftSize);
+          le = () => { an.getByteTimeDomainData(buf); let q = 0; for (const v of buf) { const x = (v - 128) / 128; q += x * x; } return Math.sqrt(q / buf.length); };
+        }
+      } catch (_) { le = null; }                                             // sem medidor: o teste vale pela licença
+      const ini = Date.now(), dur = opc.tempoTesteMic != null ? opc.tempoTesteMic : 4000;
+      t.timer = setInterval(() => {
+        if (le) { const n = Math.min(1, le() * 4); t.pico = Math.max(t.pico, n); nivel.style.width = Math.round(n * 100) + '%'; }
+        if (Date.now() - ini >= dur) fimDoTeste(t, !le || t.pico >= 0.08);
+      }, 100);
+    }, (err) => { if (t.cancelado || s.teste !== t) return; s.teste = null; mostraErroMic(err); });
+  }
+  function cancelaTeste() {
+    const t = s.teste; if (!t) return;
+    t.cancelado = true; s.teste = null; clearInterval(t.timer);
+    if (t.stream) paraFaixas(t.stream);
+    if (t.ctx && t.ctx.close) { try { const r = t.ctx.close(); if (r && r.catch) r.catch(() => {}); } catch (_) { /* já fechou */ } }
+  }
+  function fimDoTeste(t, ouviu) {
+    if (s.teste !== t) return;
+    cancelaTeste();                                                          // solta o microfone antes de qualquer outra coisa
+    gravaMicTestado();
+    if (!s.aberto) return;
+    e.corpo.textContent = '';
+    const voz = el('button', { type: 'button', class: 'pri', texto: 'Conversar por voz' });
+    voz.addEventListener('click', vozNoToque);
+    const esc = el('button', { type: 'button', class: 'sec', texto: 'Conversar por escrito' });
+    esc.addEventListener('click', () => inicia('texto'));
+    const fila = el('div', { class: 'row', style: 'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap' }, voz, esc);
+    if (ouviu) e.corpo.append(el('p', { texto: 'Microfone pronto. Agora você pode conversar por voz.' }), fila);
+    else {
+      const de = el('button', { type: 'button', class: 'sec', texto: 'Testar de novo' });
+      de.addEventListener('click', testaMicrofone); fila.append(de);
+      e.corpo.append(el('p', { texto: 'O navegador liberou o microfone, mas não captei som. Fale mais perto do aparelho, confira se não está no mudo e teste de novo.' }), fila);
+    }
+    voz.focus({ preventScroll: true });
   }
   const post = (c, corpo) => $f(base + c, { method: 'POST', headers: { 'x-cartinhas': '1', 'content-type': 'application/json' }, body: JSON.stringify(corpo || {}) });
 
@@ -176,10 +335,12 @@ export function criaAssistente(opc) {
     e.micNivel = el('b');
     e.micFone = el('input', { type: 'checkbox', id: 'ia-fone' });
     e.micParar = el('button', { type: 'button', class: 'sec', texto: 'Interromper' });
-    e.mic = el('div', { class: 'ia-mic', role: 'status', hidden: '' }, el('i', { 'aria-hidden': 'true' }), el('span', { texto: 'Microfone ligado' }), el('span', { class: 'barra', 'aria-hidden': 'true' }, e.micNivel), el('label', {}, e.micFone, ' fone'), e.micParar);
+    e.paraEscrito = el('button', { type: 'button', class: 'sec', id: 'ia-para-escrito', texto: 'Trocar para escrito' });
+    e.mic = el('div', { class: 'ia-mic', role: 'status', hidden: '' }, el('i', { 'aria-hidden': 'true' }), el('span', { texto: 'Microfone ligado' }), el('span', { class: 'barra', 'aria-hidden': 'true' }, e.micNivel), el('label', {}, e.micFone, ' fone'), e.micParar, e.paraEscrito);
     e.painel.append(e.topo, e.corpo, e.mic, e.pe);
     e.micFone.addEventListener('change', () => { if (s.audio) s.audio.setFone(e.micFone.checked); });
     e.micParar.addEventListener('click', interrompe);
+    e.paraEscrito.addEventListener('click', trocaParaEscrito);
     e.botao = el('button', { type: 'button', class: 'ia-globo', 'aria-label': TEXTOS.parado, title: TEXTOS.parado, 'aria-expanded': 'false' });
     e.canvas = el('canvas', { 'aria-hidden': 'true' });
     e.botao.append(e.canvas);
@@ -209,13 +370,37 @@ export function criaAssistente(opc) {
   const globoEstado = (x) => { if (s.globo) s.globo.setEstado(x); };
 
   /* ---------------- painel ---------------- */
-  function alterna() { s.aberto ? fechaPainel() : abrePainel(); }
-  async function abrePainel() {
+  function alterna() { s.aberto ? fechaPainel() : abrePainel(true); }
+  /* a voz é o jeito padrão: quem já aceitou a voz e não bloqueou o microfone entra direto nela */
+  const vozDireto = () => !!(s.estado && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz
+    && temAudio() && s.permMic !== 'denied');
+  async function abrePainel(toque) {
+    // tocar no globo já abre a conversa por voz; o pedido do microfone sai aqui, ainda dentro do toque.
+    // Na primeira vez (o navegador ainda não perguntou), vem antes a configuração com o teste local.
+    const vozAceita = !!(s.estado && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz && temAudio() && temMicApi());
+    if (toque === true && !s.ws && vozAceita && s.permMic === 'denied' && !s.adiouConfig) {
+      // bloqueado no navegador: o toque não traria a pergunta; vai direto ao "Como liberar"
+      s.aberto = true; e.painel.hidden = false; e.botao.setAttribute('aria-expanded', 'true');
+      await atualizaEstado();
+      if (s.aberto && !s.ws) mostraErroMic(erroNegado());
+      return;
+    }
+    const viaToque = toque === true && !s.ws && vozDireto() && temMicApi();
+    const mic = viaToque && !precisaConfigurar() && !s.adiouConfig
+      ? liberaMicNoToque().then(() => null, (err) => err || new Error('microfone')) : null;
     s.aberto = true; e.painel.hidden = false; e.botao.setAttribute('aria-expanded', 'true');
     await atualizaEstado();
+    if (!s.aberto || s.ws) return;
+    if (mic) {
+      const err = await mic;
+      if (!s.aberto || s.ws) return;
+      if (!err && vozDireto()) return inicia('voz');
+      if (err) return mostraErroMic(err);
+    } else if (viaToque && !s.adiouConfig && vozDireto() && precisaConfigurar()) return mostraConfigMic();
     mostra();
   }
   function fechaPainel() {
+    cancelaTeste();                                       // fechar no meio do teste solta o microfone
     s.aberto = false; e.painel.hidden = true; e.botao.setAttribute('aria-expanded', 'false');
     if (s.ws) fimDaConversa('pessoa', true);
     e.botao.focus({ preventScroll: true });
@@ -235,17 +420,23 @@ export function criaAssistente(opc) {
       el('p', { texto: TEXTOS.parado }),
       el('p', { class: 'ia-peq', texto: 'O assistente só ajuda com a programação de férias e não grava nada: quem marca é você.' }),
     );
-    const b = el('button', { type: 'button', class: 'pri', texto: 'Conversar por escrito' });
-    b.addEventListener('click', () => inicia('texto'));
-    e.corpo.append(b);
+    // a voz vem primeiro e em destaque; por escrito fica ao lado, para quem preferir
+    let b = null;
     if (s.estado.voz && temAudio()) {
-      const v = el('button', { type: 'button', class: 'sec', style: 'margin-left:8px', texto: s.estado.consentimento.voz ? 'Conversar por voz' : 'Ativar a voz' });
-      v.addEventListener('click', () => {
-        if (!s.estado.consentimento.voz) { e.corpo.textContent = ''; mostraConsentimentoVoz(); return; }
-        liberaMicNoToque().then(() => inicia('voz'), (err) => { e.corpo.textContent = ''; e.corpo.append(blocoErroMic(err)); mostraDepois(); });
-      });
-      e.corpo.append(v);
+      b = el('button', { type: 'button', class: 'pri', texto: s.estado.consentimento.voz ? 'Conversar por voz' : 'Ativar a voz' });
+      b.addEventListener('click', vozNoToque);
+      e.corpo.append(b);
     }
+    const t = el('button', { type: 'button', class: b ? 'sec' : 'pri', style: b ? 'margin-left:8px' : '', texto: 'Conversar por escrito' });
+    t.addEventListener('click', () => inicia('texto'));
+    e.corpo.append(t);
+    if (b && s.estado.consentimento.voz && temMicApi()) {
+      // a configuração guiada fica à mão depois também, para testar de novo ou depois de liberar nas configurações
+      const tm = el('button', { type: 'button', class: 'ia-link', texto: 'Testar o microfone' });
+      tm.addEventListener('click', testaMicrofone);
+      e.corpo.append(el('p', { class: 'ia-peq' }, tm));
+    }
+    b = b || t;
     if (s.estado.voz && temAudio() && s.estado.consentimento.voz) {
       const cx = el('input', { type: 'checkbox', id: 'ia-chamada' }); cx.checked = chamadaLigada();
       // marcar a caixa é um toque: é aqui que o microfone pode ser pedido pela primeira vez
@@ -257,7 +448,7 @@ export function criaAssistente(opc) {
         liberaMicNoToque().then(depoisDoToque, falhouNoToque);
       });
       e.corpo.append(el('p', { class: 'ia-peq' }, el('label', {}, cx, ' Chamar falando "Oi, Cartinhas" (só com a aba Férias aberta; o som fica no seu aparelho até a chamada)' + (ehCelular() ? '. Baixa uns 38 MB na primeira vez (use Wi-Fi) e gasta mais bateria.' : ''))));
-      if (chamadaLigada() && s.escutaFalhou && s.erroEscuta) e.corpo.append(blocoErroMic(s.erroEscuta, true));
+      if (chamadaLigada() && s.escutaFalhou && s.erroEscuta) e.corpo.append(blocoErroMic(s.erroEscuta, { daEscuta: true }));
       else if (chamadaLigada() && !s.micToque && s.permMic !== 'granted') {
         // a opção está ligada, mas o microfone ainda não foi liberado: espera o toque, não pede sozinho
         const at = el('button', { type: 'button', class: 'sec', id: 'ia-ativa-escuta', texto: 'Ativar a escuta' });
@@ -317,6 +508,7 @@ export function criaAssistente(opc) {
         if (!r.ok) throw new Error('recusado');
         s.estado = await r.json();
       } catch (_) { e.corpo.append(el('p', { class: 'ia-aviso', texto: TEXTOS.erro })); ok.disabled = false; return; }
+      if (temMicApi() && temAudio() && precisaConfigurar()) return mostraConfigMic();   // primeira vez: configura o microfone
       mostra();
     });
     e.corpo.append(el('div', { class: 'row', style: 'display:flex;gap:8px;margin-top:8px' }, ok, nao));
@@ -341,6 +533,7 @@ export function criaAssistente(opc) {
   function aviso(texto) { const l = log(); (l || e.corpo).append(el('p', { class: 'ia-aviso', texto })); rola(); }
 
   async function inicia(modo = 'texto') {
+    cancelaTeste();                                        // um microfone de cada vez: o teste local sai antes da conversa
     e.corpo.textContent = ''; s.pronto = false; s.proposta = null; s.modo = modo;
     s.ws = {}; mostraConversa(); aviso('Conectando…');
     if (modo === 'voz') {                                  // o microfone só abre por um toque da pessoa, com o indicador à vista
@@ -355,9 +548,8 @@ export function criaAssistente(opc) {
         s.micToque = true;                                 // liberou por um toque: a escuta do "Oi, Cartinhas" pode voltar sozinha
         e.mic.hidden = false;
       } catch (err) {
-        s.audio = null; s.ws = null; e.corpo.textContent = '';
-        e.corpo.append(blocoErroMic(err));
-        return mostraDepois();
+        s.audio = null; s.ws = null;
+        return mostraErroMic(err);
       }
     }
     let b;
@@ -378,13 +570,6 @@ export function criaAssistente(opc) {
     w.addEventListener('error', () => { /* o close vem em seguida */ });
   }
   function mostraDepois() {
-    // microfone negado no navegador: o toque não traria a pergunta de volta; fica só o passo a passo
-    if (s.permMic === 'denied' && e.corpo.querySelector('.ia-erro-mic')) {
-      const t = el('button', { type: 'button', class: 'sec', texto: 'Voltar' });
-      t.addEventListener('click', () => { mostra(); });
-      e.corpo.append(t);
-      return;
-    }
     const b = el('button', { type: 'button', class: 'sec', texto: 'Tentar de novo' });
     b.addEventListener('click', () => { mostra(); });
     e.corpo.append(b);
@@ -475,6 +660,16 @@ export function criaAssistente(opc) {
     e.entrada.value = '';
   }
 
+  /* sai da voz e abre a conversa por escrito; espera o servidor fechar a de voz (uma conversa por conta) */
+  function trocaParaEscrito() {
+    const w = s.ws;
+    fimDaConversa('pessoa', true);
+    let foi = false;
+    const vai = () => { if (foi) return; foi = true; if (s.aberto && !s.ws) inicia('texto'); };
+    if (w && w.addEventListener && w.readyState !== 3) { w.addEventListener('close', () => setTimeout(vai, 200)); setTimeout(vai, 2000); }
+    else vai();
+  }
+
   function fimDaConversa(motivo, daqui) {
     const w = s.ws; s.ws = null; s.pronto = false; s.aguardando = false; paraAudio();
     if (w && w.close && daqui) { try { w.send(JSON.stringify({ tipo: 'fim' })); w.close(); } catch (_) { /* ja fechou */ } }
@@ -534,7 +729,7 @@ export function criaAssistente(opc) {
     await confereMic();
     sincroniza();
     const t = setInterval(sincroniza, 600);
-    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); paraEscuta(true); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
+    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); cancelaTeste(); paraEscuta(true); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); doc.body.classList.remove('ia-ativa'); }, _s: s, _e: e };
   }
   return { inicia: iniciaTudo };
 }

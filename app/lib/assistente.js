@@ -113,9 +113,6 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
 
     /* limites da conta e da sessao antes de abrir mais um turno; devolve null se pode */
     function limiteDoTurno() {
-      const u = custo.usoDaConta(db, conta.id, agora());
-      if (u.turnosHoje + s.turnos >= custo.LIMITES.mensagensPorDia) return { codigo: 'LIMITE_DIA', frase: 'Você usou as mensagens de hoje. Volte amanhã ou use os controles da tela.' };
-      if (u.turnosMes + s.turnos >= custo.LIMITES.mensagensPorMes) return { codigo: 'LIMITE_MES', frase: 'Você usou as mensagens do mês.' };
       if (s.turnos >= custo.LIMITES.turnosPorSessao) return { codigo: 'LIMITE_TURNOS', frase: 'Chegamos ao limite desta conversa.' };
       return null;
     }

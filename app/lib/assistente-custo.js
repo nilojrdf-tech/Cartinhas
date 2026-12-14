@@ -17,9 +17,6 @@ const LIMITES = {
   turnosPorSessao: 20,
   caracteresPorTexto: 4000,
   segundosPorSessao: 300,
-  mensagensPorDia: 15,
-  mensagensPorMes: 60,
-  segundosPorMes: 30 * 60,
   sessoesGlobais: 2,
   chamadasPorTurno: 4,
 };
@@ -72,10 +69,7 @@ function reserva(db, contaId, { agoraMs = Date.now(), orcamentoUsd, sessoesAbert
     if (!consentimento(db, contaId)) return { recusa: 'SEM_CONSENTIMENTO', recado: 'Aceite o aviso do assistente antes de conversar.' };
     if (daConta >= 1) return { recusa: 'SESSAO_ABERTA', recado: 'Você já tem uma conversa aberta.' };
     if (sessoesAbertas >= LIMITES.sessoesGlobais) return { recusa: 'OCUPADO', recado: 'O assistente está ocupado agora. Tente de novo em instantes.' };
-    const u = usoDaConta(db, contaId, agoraMs);
-    if (u.turnosHoje >= LIMITES.mensagensPorDia) return { recusa: 'LIMITE_DIA', recado: 'Você usou as mensagens de hoje. Volte amanhã ou use os controles da tela.' };
-    if (u.turnosMes >= LIMITES.mensagensPorMes) return { recusa: 'LIMITE_MES', recado: 'Você usou as mensagens do mês.' };
-    if (u.segundosMes >= LIMITES.segundosPorMes) return { recusa: 'LIMITE_TEMPO', recado: 'Você usou o tempo de conversa do mês.' };
+    /* sem limite de mensagens ou de tempo por pessoa: o teto é o gasto do mês, logo abaixo */
     const novo = Math.round(LIMITES.reservaUsd * MICRO), teto = Math.round(orcamentoUsd * LIMITES.fracaoOrcamento * MICRO);
     if (gastoDoMes(db, agoraMs) + novo > teto) return { recusa: 'ORCAMENTO', recado: 'O assistente descansa até o mês que vem. Os controles da tela seguem funcionando.' };
     const r = db.prepare('INSERT INTO assistente_reservas (conta_id, aberta_em, reservado_micro_usd) VALUES (?,?,?)').run(contaId, agoraMs, novo);

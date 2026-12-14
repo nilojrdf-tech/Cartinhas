@@ -60,7 +60,6 @@ const pcm = (n) => Buffer.alloc(n);
 
 (async () => {
   console.log('Assistente de férias por voz (servidor)');
-  const limiteOriginal = custo.LIMITES.mensagensPorDia; custo.LIMITES.mensagensPorDia = 1000;   // o teste conversa muito mais que 15 vezes
   let modoNarra = 'certa';        // certa | trocada (só a primeira) | sempre_errada
   const hooks = {
     aoTexto(t, api) {
@@ -276,7 +275,6 @@ const pcm = (n) => Buffer.alloc(n);
     return `${f.n} sessões, maior gasto ${f.mx} micro-US$`;
   });
 
-  custo.LIMITES.mensagensPorDia = limiteOriginal;
   await c.fecha();
   console.log(`\nTotal: ${ok + falhas} · passou ${ok} · falhou ${falhas}`);
   process.exit(falhas ? 1 : 0);
