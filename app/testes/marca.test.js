@@ -19,7 +19,7 @@ const manifesto = JSON.parse(le('app', 'web', 'manifest.webmanifest'));
 
 caso('o nome que a pessoa lê é cAirtinhas (manifesto, título, avisos, e-mails)', () => {
   assert.equal(manifesto.short_name, 'cAirtinhas');
-  assert.match(manifesto.name, /^cAirtinhas/);
+  assert.equal(manifesto.name, 'cAirtinhas', 'o nome do app é só cAirtinhas, sem subtítulo');
   assert.match(le('app', 'web', 'index.html'), /<title>cAirtinhas<\/title>/);
   assert.match(le('app', 'web', 'sw.js'), /cAirtinhas — bater o ponto/);
   assert.ok(!/\bCartinhas\b/.test(le('app', 'lib', 'correio.js').replace(/CARTINHAS_\w+/g, '')), 'e-mail ainda com o nome antigo');

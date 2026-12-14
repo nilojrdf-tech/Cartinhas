@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "cAirtinhas — banco de horas",
+  "name": "cAirtinhas",
   "short_name": "cAirtinhas",
   "description": "Ferramenta de apoio que lê o Relatório Espelho de Ponto do SRP e mostra o banco de horas. Não oficial: o registro que vale é o do SRP.",
   "lang": "pt-BR",
