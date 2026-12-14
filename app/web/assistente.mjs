@@ -85,6 +85,8 @@ const CSS = `
 #cartinhas-ia .ia-pedido textarea{min-height:180px;resize:vertical}
 #cartinhas-ia .ia-pedido input{font-family:inherit}
 #cartinhas-ia .ia-pedido a{color:inherit}
+#cartinhas-ia .ia-pix{background:#fff8dc;color:#3b2f00;border-color:#e6cf7a}
+#cartinhas-ia .ia-pix code{font:600 14px ui-monospace,monospace;user-select:all;word-break:break-all}
 #cartinhas-ia .ia-area{display:flex;gap:6px;margin:0 0 8px}
 #cartinhas-ia .ia-area button[aria-pressed=true]{background:#003e6b;color:#fff;border-color:#003e6b}
 #cartinhas-ia .ia-globo.ia-escutando{box-shadow:0 0 0 3px #fc0,0 0 0 5px #003e6b}
@@ -649,6 +651,7 @@ export function criaAssistente(opc) {
       case 'interrompido': if (s.audio) s.audio.corta(); break;
       case 'correcao': cartaoCorrecao(m); break;
       case 'pedido': cartaoPedido(m); break;
+      case 'custo': s.custo = (m && m.reais > 0 && m.pix) ? { reais: m.reais, pix: String(m.pix) } : null; break;   // chega logo antes do fim
       case 'fim': fimDaConversa(m.motivo, false); break;
       default: break;
     }
@@ -671,6 +674,33 @@ export function criaAssistente(opc) {
     l.append(c); rola();
     // avisa o servidor que a pessoa JÁ viu o cartão: só então "pode buscar" por voz vale
     if (s.modo === 'voz' && !(p.duvidas && p.duvidas.length) && s.ws && s.ws.send) s.ws.send(JSON.stringify({ tipo: 'mostrei', proposta: p.id, versao: p.versao }));
+  }
+
+  const areaDeTransferencia = () => {
+    const cb = opc.areaDeTransferencia !== undefined ? opc.areaDeTransferencia : (typeof navigator !== 'undefined' ? navigator.clipboard : null);
+    if (!cb || typeof cb.writeText !== 'function') throw new Error('sem área de transferência');
+    return cb;
+  };
+  const emReais = (v) => 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+  /* No fim da conversa, quanto ela custou em reais e a chave Pix, para quem quiser ajudar a pagar. É opcional, não
+     bloqueia nada e some com "Agora não". A chave vem do servidor; não está no código. */
+  function cartaoPix(custo) {
+    const l = log() || e.corpo; if (!l) return;
+    const situacao = el('p', { class: 'ia-peq', role: 'status' });
+    const copiar = el('button', { type: 'button', class: 'pri', texto: 'Copiar a chave Pix' });
+    const nao = el('button', { type: 'button', class: 'sec', texto: 'Agora não' });
+    const c = el('div', { class: 'ia-cartao ia-pix' },
+      el('h4', { texto: `Esta conversa custou cerca de ${emReais(custo.reais)} em inteligência artificial.` }),
+      el('p', { texto: 'O cAirtinhas é gratuito e mantido por um colega, e essa conta sai do bolso dele. Se o assistente te ajudou e você quiser dividir o custo, pode mandar um Pix de qualquer valor. É totalmente opcional.' }),
+      el('p', { class: 'ia-peq' }, 'Chave Pix: ', el('code', { texto: custo.pix })),
+      el('div', { class: 'row' }, copiar, nao), situacao);
+    copiar.addEventListener('click', async () => {
+      try {
+        await areaDeTransferencia().writeText(custo.pix); situacao.textContent = 'Chave copiada. Abra o app do seu banco e cole em Pix. Obrigado!';
+      } catch (_) { situacao.textContent = 'Não consegui copiar sozinho: toque na chave acima, copie pelo menu do aparelho e cole no app do seu banco.'; }
+    });
+    nao.addEventListener('click', () => c.remove());
+    l.append(c); rola();
   }
 
   /* O aparelho, para o pedido: versão com que a página abriu, aba, sistema, navegador, se está instalado e a tela.
@@ -722,8 +752,7 @@ export function criaAssistente(opc) {
 
 ${corpo.value}`;
       try {
-        if (typeof navigator === 'undefined' || !navigator.clipboard) throw new Error('sem área de transferência');
-        await navigator.clipboard.writeText(txt); situacao.textContent = 'Copiado. Cole onde quiser.';
+        await areaDeTransferencia().writeText(txt); situacao.textContent = 'Copiado. Cole onde quiser.';
       } catch (_) { corpo.focus(); corpo.select(); situacao.textContent = 'Não consegui copiar sozinho: o texto está selecionado, copie pelo menu do aparelho.'; }
     });
     descartar.addEventListener('click', () => { c.remove(); });
@@ -788,6 +817,7 @@ ${corpo.value}`;
 
   function fimDaConversa(motivo, daqui) {
     const w = s.ws; s.ws = null; s.pronto = false; s.aguardando = false; paraAudio();
+    if (daqui) s.custo = null;                         // a pessoa fechou a conversa: nada de cartão
     if (w && w.close && daqui) { try { w.send(JSON.stringify({ tipo: 'fim' })); w.close(); } catch (_) { /* ja fechou */ } }
     globoEstado('ouvindo');
     if (!s.aberto) return;
@@ -795,6 +825,8 @@ ${corpo.value}`;
     const txt = TEXTOS.fim[motivo] || TEXTOS.erro;
     if (l && motivo !== 'pessoa') { aviso(txt); }
     e.pe.hidden = true;
+    const custo = s.custo; s.custo = null;
+    if (custo && !daqui) cartaoPix(custo);
     if (!daqui) { const b = el('button', { type: 'button', class: 'sec', texto: 'Nova conversa' }); b.addEventListener('click', () => { atualizaEstado().then(mostra); }); (l || e.corpo).append(b); }
     else mostra();
   }

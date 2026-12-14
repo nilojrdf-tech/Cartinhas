@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    itens: ['No fim de cada conversa com o assistente, o app agora mostra quanto ela custou em inteligência artificial, em reais. O cAirtinhas é gratuito e mantido por um colega: quem quiser ajudar a pagar essa conta pode copiar a chave Pix. É totalmente opcional, e o botão "Agora não" some com o aviso.'],
+  },
+  {
+    data: '2026-12-14',
     soAdmin: true,
     itens: ['Só para você: o globo agora tem o modo Desenvolvimento, em todas as abas. Conte um erro ou uma dúvida, por voz ou por escrito; ele lê o código que está no ar e o manual, explica o que achou (dizendo se é hipótese ou se confirmou) e prepara o pedido para o Claude. O pedido só vai ao GitHub quando você tocar em Enviar; sem a chave do GitHub configurada, use Copiar.'],
   },

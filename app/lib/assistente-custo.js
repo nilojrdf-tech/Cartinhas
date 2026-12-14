@@ -31,6 +31,13 @@ function custoDoUso(u) {
   return Math.round((soma(u.promptTokensDetails, PRECO.ent) + soma(u.responseTokensDetails, PRECO.sai)) * MICRO);
 }
 
+/* Quanto a conversa custou, em reais, para mostrar a quem usou. Arredonda para CIMA, no centavo, e usa a cotacao
+   configurada (CARTINHAS_DOLAR_REAIS, folgada de proposito): o valor mostrado nunca fica abaixo do custo real. */
+function reaisDoCusto(custoMicro, dolarReais) {
+  if (!(custoMicro > 0) || !(dolarReais > 0)) return 0;
+  return Math.max(0.01, Math.ceil(custoMicro / MICRO * dolarReais * 100 - 1e-9) / 100);
+}
+
 function consentimento(db, contaId) {
   const l = db.prepare('SELECT versao, texto, voz, aceito_em FROM assistente_consentimento WHERE conta_id = ?').get(contaId);
   return l ? { versao: l.versao, texto: !!l.texto, voz: !!l.voz, aceitoEm: l.aceito_em } : null;
@@ -92,4 +99,4 @@ function fecha(db, contaId, reservaId, { custoMicro, turnos = 0, segundos = 0, a
   });
 }
 
-module.exports = { VERSAO_AVISO, LIMITES, PRECO, custoDoUso, consentimento, aceita, revoga, reserva, fecha, gastoDoMes, usoDaConta, diaDe };
+module.exports = { VERSAO_AVISO, LIMITES, PRECO, custoDoUso, reaisDoCusto, consentimento, aceita, revoga, reserva, fecha, gastoDoMes, usoDaConta, diaDe };
