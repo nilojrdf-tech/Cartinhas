@@ -30,6 +30,12 @@ const TEXTOS = {
     servidor: 'O servidor reiniciou. Toque no globo para começar outra.',
   },
 };
+const TEXTOS_DEV = {
+  parado: 'Toque para conversar sobre um erro ou uma dúvida do cAirtinhas.',
+  peq: 'Modo Desenvolvimento, só para você. Ele lê o código que está no ar e o manual, e prepara o pedido para o Claude. Nada é enviado sem o seu toque.',
+  pronto: 'Conte o erro ou a dúvida: o que você fez, o que esperava e o que apareceu.',
+  publico: 'O repositório é público: confira se não há nome, matrícula, e-mail ou dado pessoal antes de enviar.',
+};
 const br = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 const CSS = `
@@ -74,6 +80,13 @@ const CSS = `
 #cartinhas-ia .ia-mic .barra b{display:block;height:100%;width:0;background:#003e6b;transition:width .08s}
 #cartinhas-ia .ia-mic button{font-size:12px;padding:3px 8px}
 #cartinhas-ia button:disabled{opacity:.5;cursor:default}
+#cartinhas-ia .ia-pedido label{display:block;font-size:12px;margin:6px 0 2px;opacity:.85}
+#cartinhas-ia .ia-pedido input,#cartinhas-ia .ia-pedido textarea{width:100%;box-sizing:border-box;font:13px/1.35 ui-monospace,monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#ccd);background:var(--bg,#fff);color:inherit}
+#cartinhas-ia .ia-pedido textarea{min-height:180px;resize:vertical}
+#cartinhas-ia .ia-pedido input{font-family:inherit}
+#cartinhas-ia .ia-pedido a{color:inherit}
+#cartinhas-ia .ia-area{display:flex;gap:6px;margin:0 0 8px}
+#cartinhas-ia .ia-area button[aria-pressed=true]{background:#003e6b;color:#fff;border-color:#003e6b}
 #cartinhas-ia .ia-globo.ia-escutando{box-shadow:0 0 0 3px #fc0,0 0 0 5px #003e6b}
 body.ia-ativa{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 `;
@@ -328,7 +341,8 @@ export function criaAssistente(opc) {
     e.painel = el('section', { class: 'ia-painel', role: 'dialog', 'aria-label': 'Assistente de férias', hidden: '' });
     e.fechar = el('button', { type: 'button', 'aria-label': 'Fechar o assistente', texto: '×' });
     e.desligar = el('button', { type: 'button', class: 'ia-link', texto: 'Desligar', hidden: '' });
-    e.topo = el('div', { class: 'ia-topo' }, el('span', { texto: 'Assistente de férias' }), e.desligar, e.fechar);
+    e.titulo = el('span', { texto: 'Assistente de férias' });
+    e.topo = el('div', { class: 'ia-topo' }, e.titulo, e.desligar, e.fechar);
     e.corpo = el('div', { class: 'ia-corpo' });
     e.entrada = el('textarea', { rows: '1', maxlength: '4000', 'aria-label': 'Escreva para o assistente', placeholder: 'Escreva aqui…' });
     e.enviar = el('button', { type: 'button', class: 'pri', texto: 'Enviar' });
@@ -375,7 +389,21 @@ export function criaAssistente(opc) {
   /* a voz é o jeito padrão: quem já aceitou a voz e não bloqueou o microfone entra direto nela */
   const vozDireto = () => !!(s.estado && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz
     && temAudio() && s.permMic !== 'denied');
+  /* Modo Desenvolvimento (só o administrador): o servidor diz se pode (estado.dev) e confere de novo a cada conversa.
+     Na aba Férias o globo abre no assistente de férias; nas outras abas, que só o administrador vê, no Desenvolvimento. */
+  const CHAVE_AVISO_DEV = 'cartinhas-dev-aviso';
+  const podeDev = () => !!(s.estado && s.estado.dev);
+  const avisoDevVisto = () => { try { return !!guarda && guarda.getItem(CHAVE_AVISO_DEV) === '1'; } catch (_) { return false; } };
+  const areaPadrao = () => (podeDev() && (!ponte.ativo() || s.escolheuDev) ? 'dev' : 'ferias');
+  function poeArea(a) {
+    s.area = a === 'dev' && podeDev() ? 'dev' : 'ferias';
+    const dev = s.area === 'dev';
+    e.titulo.textContent = dev ? 'Desenvolvimento' : 'Assistente de férias';
+    e.painel.setAttribute('aria-label', dev ? 'Assistente de desenvolvimento' : 'Assistente de férias');
+  }
   async function abrePainel(toque) {
+    if (!s.ws) poeArea(areaPadrao());
+    const semAvisoDev = s.area === 'dev' && !avisoDevVisto();      // o aviso do modo vem antes da primeira conversa
     // tocar no globo já abre a conversa por voz; o pedido do microfone sai aqui, ainda dentro do toque.
     // Na primeira vez (o navegador ainda não perguntou), vem antes a configuração com o teste local.
     const vozAceita = !!(s.estado && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz && temAudio() && temMicApi());
@@ -386,12 +414,13 @@ export function criaAssistente(opc) {
       if (s.aberto && !s.ws) mostraErroMic(erroNegado());
       return;
     }
-    const viaToque = toque === true && !s.ws && vozDireto() && temMicApi();
+    const viaToque = toque === true && !s.ws && vozDireto() && temMicApi() && !semAvisoDev;
     const mic = viaToque && !precisaConfigurar() && !s.adiouConfig
       ? liberaMicNoToque().then(() => null, (err) => err || new Error('microfone')) : null;
     s.aberto = true; e.painel.hidden = false; e.botao.setAttribute('aria-expanded', 'true');
     await atualizaEstado();
     if (!s.aberto || s.ws) return;
+    if (s.area === 'dev' && !podeDev()) poeArea('ferias');
     if (mic) {
       const err = await mic;
       if (!s.aberto || s.ws) return;
@@ -417,9 +446,20 @@ export function criaAssistente(opc) {
     if (!s.estado.consentimento) return mostraConsentimento();
     e.desligar.hidden = false;
     if (s.ws) return mostraConversa();
+    if (s.area === 'dev' && !podeDev()) poeArea('ferias');
+    if (podeDev()) {
+      // seletor só para o administrador; nas abas sem Férias, só o Desenvolvimento existe
+      const fer = el('button', { type: 'button', class: 'sec', 'aria-pressed': String(s.area !== 'dev'), texto: 'Férias' });
+      const dv = el('button', { type: 'button', class: 'sec', 'aria-pressed': String(s.area === 'dev'), texto: 'Desenvolvimento' });
+      fer.disabled = !ponte.ativo();
+      fer.addEventListener('click', () => { s.escolheuDev = false; poeArea('ferias'); mostra(); });
+      dv.addEventListener('click', () => { s.escolheuDev = true; poeArea('dev'); mostra(); });
+      e.corpo.append(el('div', { class: 'ia-area', role: 'group', 'aria-label': 'Modo do assistente' }, fer, dv));
+    }
+    if (s.area === 'dev' && !avisoDevVisto()) return mostraAvisoDev();
     e.corpo.append(
-      el('p', { texto: TEXTOS.parado }),
-      el('p', { class: 'ia-peq', texto: 'O assistente só ajuda com a programação de férias e não grava nada: quem marca é você.' }),
+      el('p', { texto: s.area === 'dev' ? TEXTOS_DEV.parado : TEXTOS.parado }),
+      el('p', { class: 'ia-peq', texto: s.area === 'dev' ? TEXTOS_DEV.peq : 'O assistente só ajuda com a programação de férias e não grava nada: quem marca é você.' }),
     );
     // a voz vem primeiro e em destaque; por escrito fica ao lado, para quem preferir
     let b = null;
@@ -438,7 +478,7 @@ export function criaAssistente(opc) {
       e.corpo.append(el('p', { class: 'ia-peq' }, tm));
     }
     b = b || t;
-    if (s.estado.voz && temAudio() && s.estado.consentimento.voz) {
+    if (s.estado.voz && temAudio() && s.estado.consentimento.voz && s.area !== 'dev') {
       const cx = el('input', { type: 'checkbox', id: 'ia-chamada' }); cx.checked = chamadaLigada();
       // marcar a caixa é um toque: é aqui que o microfone pode ser pedido pela primeira vez
       const depoisDoToque = () => atualizaEscuta().then(() => { if (s.aberto && !s.ws) mostra(); });
@@ -458,6 +498,20 @@ export function criaAssistente(opc) {
       }
     }
     b.focus({ preventScroll: true });
+  }
+
+  function mostraAvisoDev() {
+    e.corpo.append(
+      el('h3', { texto: 'Modo Desenvolvimento' }),
+      el('p', { texto: 'Aqui você conversa sobre um erro ou uma dúvida do cAirtinhas. O assistente lê o código que está no ar e o manual, explica o que achou e prepara um pedido para o Claude.' }),
+      el('p', { texto: 'Vão para o Google: o que você falar ou escrever, trechos do código (que já é público) e as últimas mensagens de erro do servidor, sem e-mails, matrículas e senhas. Não vão: o banco, o ponto e as férias de ninguém.' }),
+      el('p', { texto: 'O pedido só vira uma issue no GitHub quando você tocar em Enviar. O repositório é público: tudo o que for enviado fica visível.' }),
+      el('p', { class: 'ia-peq', texto: 'O assistente pode errar: ele marca o que é hipótese e o que foi confirmado no código.' }),
+    );
+    const ok = el('button', { type: 'button', class: 'pri', texto: 'Entendi' });
+    ok.addEventListener('click', () => { try { if (guarda) guarda.setItem(CHAVE_AVISO_DEV, '1'); } catch (_) { /* sem armazenamento */ } mostra(); });
+    e.corpo.append(el('div', { class: 'row', style: 'display:flex;gap:8px;margin-top:8px' }, ok));
+    ok.focus({ preventScroll: true });
   }
 
   function mostraConsentimento() {
@@ -562,7 +616,8 @@ export function criaAssistente(opc) {
     const origem = opc.enderecoWs || (base || (typeof location !== 'undefined' ? location.origin : '')).replace(/^http/, 'ws');
     const w = new WS(origem + '/api/assistente/ao-vivo?b=' + encodeURIComponent(b));
     s.ws = w; w.binaryType = 'arraybuffer';
-    w.addEventListener('open', () => w.send(JSON.stringify({ tipo: 'inicio', modo })));
+    const area = s.area === 'dev' ? 'dev' : 'ferias';
+    w.addEventListener('open', () => w.send(JSON.stringify(area === 'dev' ? { tipo: 'inicio', modo, area, contexto: contextoDev() } : { tipo: 'inicio', modo })));
     w.addEventListener('message', (ev) => {
       if (typeof ev.data !== 'string') { if (s.audio) s.audio.toca(ev.data); return; }     // voz do assistente
       let m; try { m = JSON.parse(ev.data); } catch (_) { return; } trata(m);
@@ -581,7 +636,8 @@ export function criaAssistente(opc) {
       case 'pronto': {
         s.pronto = true; e.corpo.textContent = ''; mostraConversa();
         if (s.audio) s.audio.apito(true);
-        fala('asst', s.modo === 'voz' ? 'Pode falar. Por exemplo: "quero férias em julho, sem vender dias".' : 'Oi! Diga o que você quer, por exemplo: "quero férias em julho, sem vender dias".');
+        if (m.area === 'dev') fala('asst', (s.modo === 'voz' ? 'Pode falar. ' : '') + TEXTOS_DEV.pronto);
+        else fala('asst', s.modo === 'voz' ? 'Pode falar. Por exemplo: "quero férias em julho, sem vender dias".' : 'Oi! Diga o que você quer, por exemplo: "quero férias em julho, sem vender dias".');
         if (s.modo !== 'voz') e.entrada.focus({ preventScroll: true });   // na voz não abre o teclado do celular
         break;
       }
@@ -592,6 +648,7 @@ export function criaAssistente(opc) {
       case 'aviso': aviso(m.frase || TEXTOS.erro); break;
       case 'interrompido': if (s.audio) s.audio.corta(); break;
       case 'correcao': cartaoCorrecao(m); break;
+      case 'pedido': cartaoPedido(m); break;
       case 'fim': fimDaConversa(m.motivo, false); break;
       default: break;
     }
@@ -614,6 +671,63 @@ export function criaAssistente(opc) {
     l.append(c); rola();
     // avisa o servidor que a pessoa JÁ viu o cartão: só então "pode buscar" por voz vale
     if (s.modo === 'voz' && !(p.duvidas && p.duvidas.length) && s.ws && s.ws.send) s.ws.send(JSON.stringify({ tipo: 'mostrei', proposta: p.id, versao: p.versao }));
+  }
+
+  /* O aparelho, para o pedido: versão com que a página abriu, aba, sistema, navegador, se está instalado e a tela.
+     Nada do ponto nem das férias. */
+  function contextoDev() {
+    const p = plataforma();
+    const nomeSo = { android: 'Android', ios: 'iPhone/iPad', windows: 'Windows', mac: 'Mac', outro: 'outro sistema' };
+    const j = opc.janela || (typeof window !== 'undefined' ? window : {});
+    const c = { sistema: nomeSo[p.so] || 'outro sistema', navegador: NOME_NAV[p.navegador] || 'navegador', instalado: !!p.instalado };
+    c.aba = opc.aba ? String(opc.aba()) : ponte.ativo() ? 'Férias' : (typeof location !== 'undefined' && /usuarios/.test(location.pathname) ? 'Usuários' : 'Ponto');
+    if (j.innerWidth && j.innerHeight) c.tela = `${j.innerWidth}x${j.innerHeight}`;
+    if (s.versaoPagina) c.versaoAparelho = s.versaoPagina;
+    if (typeof navigator !== 'undefined' && navigator.language) c.idioma = navigator.language;
+    return c;
+  }
+
+  /* O rascunho do pedido: editável; só vai ao GitHub com o toque em Enviar (o servidor confere de novo). */
+  function cartaoPedido(m) {
+    const l = log(); if (!l) return;
+    const c = el('div', { class: 'ia-cartao ia-pedido' });
+    const titulo = el('input', { type: 'text', maxlength: '120', id: 'ia-pedido-titulo' }); titulo.value = m.titulo || '';
+    const corpo = el('textarea', { id: 'ia-pedido-corpo', rows: '10' }); corpo.value = m.corpo || '';
+    const situacao = el('p', { class: 'ia-peq', role: 'status' });
+    const enviar = el('button', { type: 'button', class: 'pri', texto: 'Enviar ao GitHub' });
+    const copiar = el('button', { type: 'button', class: m.envio ? 'sec' : 'pri', texto: 'Copiar' });
+    const descartar = el('button', { type: 'button', class: 'sec', texto: 'Descartar' });
+    const fila = el('div', { class: 'row' });
+    if (m.envio) fila.append(enviar);
+    fila.append(copiar, descartar);
+    c.append(el('h4', { texto: 'Pedido para o Claude' }),
+      el('label', { for: 'ia-pedido-titulo', texto: 'Título' }), titulo,
+      el('label', { for: 'ia-pedido-corpo', texto: 'Pedido (pode editar)' }), corpo,
+      el('p', { class: 'ia-peq', texto: TEXTOS_DEV.publico + (m.envio ? '' : ' O envio ao GitHub ainda não foi configurado: use Copiar.') }), fila, situacao);
+    enviar.addEventListener('click', async () => {
+      enviar.disabled = true; situacao.textContent = 'Enviando…';
+      try {
+        const r = await post('/api/dev/pedido', { titulo: titulo.value, corpo: corpo.value });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.recado || TEXTOS.erro);
+        situacao.textContent = '';
+        situacao.append(`Pedido nº ${j.numero} criado no GitHub. `);
+        if (/^https:\/\/github\.com\//.test(j.url || '')) situacao.append(el('a', { href: j.url, target: '_blank', rel: 'noopener', texto: 'Abrir' }));
+        if (j.venceEm) { const d = Date.parse(j.venceEm); if (d && d - Date.now() < 20 * 86400000) situacao.append(el('br'), 'A chave do GitHub vence em breve: crie uma nova.'); }
+        titulo.disabled = true; corpo.disabled = true; descartar.hidden = true;
+      } catch (err) { situacao.textContent = (err && err.message) || TEXTOS.erro; enviar.disabled = false; }
+    });
+    copiar.addEventListener('click', async () => {
+      const txt = `${titulo.value}
+
+${corpo.value}`;
+      try {
+        if (typeof navigator === 'undefined' || !navigator.clipboard) throw new Error('sem área de transferência');
+        await navigator.clipboard.writeText(txt); situacao.textContent = 'Copiado. Cole onde quiser.';
+      } catch (_) { corpo.focus(); corpo.select(); situacao.textContent = 'Não consegui copiar sozinho: o texto está selecionado, copie pelo menu do aparelho.'; }
+    });
+    descartar.addEventListener('click', () => { c.remove(); });
+    l.append(c); rola();
   }
 
   function cartaoCorrecao(m) {
@@ -716,7 +830,8 @@ export function criaAssistente(opc) {
   }
 
   function sincroniza() {
-    const vivo = !!(s.estado && s.estado.ligada) && ponte.ativo();
+    // o globo fica na aba Férias para todos; para o administrador, em todas as abas (modo Desenvolvimento)
+    const vivo = !!(s.estado && s.estado.ligada) && (ponte.ativo() || podeDev() || (!!s.ws && s.area === 'dev'));
     e.raiz.hidden = !vivo;
     atualizaEscuta();
     doc.body.classList.toggle('ia-ativa', vivo);        // folga no fim da página para o globo não cobrir o conteúdo
@@ -753,6 +868,8 @@ export function criaAssistente(opc) {
     await atualizaEstado();
     if (!s.estado || !s.estado.ligada) return null;     // desligado: nada aparece
     monta();
+    poeArea(areaPadrao());
+    if (podeDev()) $f(base + '/versao.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.versao) s.versaoPagina = j.versao; }).catch(() => {});
     const soltaTeclado = acompanhaTeclado();
     preparaGlobo();
     await confereMic();

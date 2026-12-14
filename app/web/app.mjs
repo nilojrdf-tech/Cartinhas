@@ -840,7 +840,7 @@ for (const id of ['btnVersao', 'btnVersaoRodape']) {
 /* todas=true: aberta pelo toque na versão; mostra as últimas, mesmo as já vistas. */
 function abreMudou(todas) {
   const vista = lerVista();
-  const itens = MUDANCAS.slice(0, 5).map((m, i) => ({ ...m, chave: chaveDaMudanca(i) })).filter((m) => todas || m.chave > vista);
+  const itens = MUDANCAS.slice(0, 5).map((m, i) => ({ ...m, chave: chaveDaMudanca(i) })).filter((m) => (todas || m.chave > vista) && (!m.soAdmin || (eu && eu.admin)));
   if (!itens.length) return;
   $('listaMudou').innerHTML = [...new Set(itens.map((m) => m.data))].map((d) =>
     `<section><h3>${esc(d.split('-').reverse().join('/'))}</h3><ul>` +
