@@ -81,8 +81,9 @@ export function criaAssistente(opc) {
   const fazEscuta = opc.criaEscuta || criaEscuta;
   const guarda = opc.armazenamento || (typeof localStorage !== 'undefined' ? localStorage : null);
   const CHAVE_CHAMADA = 'cartinhas-chamada-por-voz';
-  // "Oi, Cartinhas": só no computador (o celular chama pelo globo), e só se a pessoa ligar
-  const ehComputador = () => (opc.computador != null ? !!opc.computador : (typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches));
+  // "Oi, Cartinhas": computador e celular, e só se a pessoa ligar. No celular o aparelho solta o microfone com a tela
+  // apagada ou o app em segundo plano; a escuta só vale com o app aberto e visível.
+  const ehCelular = () => (opc.celular != null ? !!opc.celular : (typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches));
   const chamadaLigada = () => { try { return !!guarda && guarda.getItem(CHAVE_CHAMADA) === '1'; } catch (_) { return false; } };
   const gravaChamada = (v) => { try { if (guarda) { if (v) guarda.setItem(CHAVE_CHAMADA, '1'); else guarda.removeItem(CHAVE_CHAMADA); } } catch (_) { /* sem armazenamento */ } };
   const reduzMovimento = () => !!(opc.reduzMovimento != null ? opc.reduzMovimento : (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
@@ -180,10 +181,10 @@ export function criaAssistente(opc) {
       v.addEventListener('click', () => { if (s.estado.consentimento.voz) inicia('voz'); else { e.corpo.textContent = ''; mostraConsentimentoVoz(); } });
       e.corpo.append(v);
     }
-    if (s.estado.voz && temAudio() && s.estado.consentimento.voz && ehComputador()) {
+    if (s.estado.voz && temAudio() && s.estado.consentimento.voz) {
       const cx = el('input', { type: 'checkbox', id: 'ia-chamada' }); cx.checked = chamadaLigada();
       cx.addEventListener('change', () => { gravaChamada(cx.checked); if (!cx.checked) paraEscuta(true); atualizaEscuta(); });
-      e.corpo.append(el('p', { class: 'ia-peq' }, el('label', {}, cx, ' Chamar falando "Oi, Cartinhas" (só com a aba Férias aberta; o som fica no seu computador até a chamada)')));
+      e.corpo.append(el('p', { class: 'ia-peq' }, el('label', {}, cx, ' Chamar falando "Oi, Cartinhas" (só com a aba Férias aberta; o som fica no seu aparelho até a chamada)' + (ehCelular() ? '. Baixa uns 38 MB na primeira vez (use Wi-Fi) e gasta mais bateria.' : ''))));
     }
     b.focus({ preventScroll: true });
   }
@@ -404,7 +405,7 @@ export function criaAssistente(opc) {
   /* ---------------- "Oi, Cartinhas" ---------------- */
   function querEscutar() {
     const visivel = !doc.hidden;
-    return chamadaLigada() && ehComputador() && !!(s.estado && s.estado.ligada && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz)
+    return chamadaLigada() && !!(s.estado && s.estado.ligada && s.estado.voz && s.estado.consentimento && s.estado.consentimento.voz)
       && temAudio() && ponte.ativo() && visivel && !s.ws && !s.aguardandoEscuta;
   }
   function paraEscuta(tudo) {

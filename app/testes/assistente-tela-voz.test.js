@@ -124,7 +124,7 @@ const ate = async (f, ms = 4000) => { const t0 = Date.now(); for (;;) { const v 
   const escuta = { liga: 0, pausa: 0, desliga: 0, estado: 'parado', criou: 0 };
   let aoChamar = null; let ativo = true;
   const criaEscuta = (o) => { escuta.criou++; aoChamar = o.aoChamar; return { get estado() { return escuta.estado; }, async liga() { escuta.liga++; escuta.estado = 'ouvindo'; }, pausa() { escuta.pausa++; escuta.estado = 'parado'; }, desliga() { escuta.desliga++; escuta.estado = 'parado'; } }; };
-  const opc2 = { ...opc, documento: d2, WebSocket: class extends WebSocket { constructor(u) { super(u, { headers: { cookie: c.nav.cookie(), origin: c.base } }); } }, ponte: { ativo: () => ativo, marca: () => true }, criaEscuta, armazenamento, computador: true };
+  const opc2 = { ...opc, documento: d2, WebSocket: class extends WebSocket { constructor(u) { super(u, { headers: { cookie: c.nav.cookie(), origin: c.base } }); } }, ponte: { ativo: () => ativo, marca: () => true }, criaEscuta, armazenamento, celular: false };
   const ui2 = await criaAssistente(opc2).inicia();
   const botoes2 = (txt) => [...d2.querySelectorAll('#cartinhas-ia button')].filter((b) => b.textContent.trim() === txt);
 
@@ -134,7 +134,7 @@ const ate = async (f, ms = 4000) => { const t0 = Date.now(); for (;;) { const v 
     d2.querySelector('.ia-globo').click();
     await ate(() => botoes2('Conversar por voz')[0]);
     const cx = d2.querySelector('#ia-chamada'); assert.ok(cx, 'a opção tem de estar no painel'); assert.equal(cx.checked, false);
-    assert.match(d2.querySelector('.ia-corpo').textContent, /Oi, Cartinhas/); assert.match(d2.querySelector('.ia-corpo').textContent, /seu computador/);
+    assert.match(d2.querySelector('.ia-corpo').textContent, /Oi, Cartinhas/); assert.match(d2.querySelector('.ia-corpo').textContent, /seu aparelho/);
   });
 
   await caso('ligar a opção: passa a escutar com a aba Férias aberta e o globo mostra que está ouvindo; desligar solta tudo', async () => {
@@ -165,13 +165,16 @@ const ate = async (f, ms = 4000) => { const t0 = Date.now(); for (;;) { const v 
     assert.equal(escuta.estado, 'parado'); await espera(900); assert.equal(escuta.liga, l0, 'a escuta não volta durante a conversa');
   });
 
-  await caso('celular (sem mouse): a opção nem aparece e nada escuta', async () => {
-    ui2.destroi(); escuta.liga = 0;
+  await caso('celular: a mesma opção aparece (desligada), avisa do download e da bateria, e ligada escuta com o app visível', async () => {
+    ui2.destroi(); escuta.liga = 0; guarda.clear();
     const d3 = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: c.base + '/computador', pretendToBeVisual: true }).window.document;
-    const ui3 = await criaAssistente({ ...opc2, documento: d3, computador: false }).inicia();
+    const ui3 = await criaAssistente({ ...opc2, documento: d3, celular: true }).inicia();
+    await espera(900); assert.equal(escuta.liga, 0, 'desligada por padrão também no celular');
     d3.querySelector('.ia-globo').click();
-    await ate(() => [...d3.querySelectorAll('#cartinhas-ia button')].some((b) => b.textContent.trim() === 'Conversar por voz'));
-    assert.equal(d3.querySelector('#ia-chamada'), null); await espera(900); assert.equal(escuta.liga, 0);
+    await ate(() => d3.querySelector('#ia-chamada'));
+    assert.match(d3.querySelector('.ia-corpo').textContent, /38 MB[\s\S]*Wi-Fi[\s\S]*bateria/);
+    const cx = d3.querySelector('#ia-chamada'); cx.checked = true; cx.dispatchEvent(new dom2.window.Event('change'));
+    await ate(() => escuta.liga >= 1);
     ui3.destroi();
   });
 
