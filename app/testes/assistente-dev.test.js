@@ -317,6 +317,57 @@ function abreTela(c, ponte, extra = {}) {
     ui.destroi(); naFerias = false;
   });
 
+  await caso('tela: dentro da conversa de férias, o administrador troca para o Desenvolvimento por um botão no topo (e a escolha fica guardada)', async () => {
+    naFerias = true;
+    const t = abreTela(c, ponte); t.memoria.set('cartinhas-dev-aviso', '1');
+    const ui = await criaAssistente(t.opc).inicia();
+    const d = t.d, bt = (txt) => [...d.querySelectorAll('#cartinhas-ia button')].find((b) => b.textContent.trim() === txt);
+    d.querySelector('.ia-globo').click();
+    await ate(() => bt('Conversar por escrito')); bt('Conversar por escrito').click();
+    await ate(() => /Oi! Diga o que você quer/.test((d.querySelector('.ia-log') || {}).textContent || ''));
+    const troca = d.getElementById('ia-troca-area');
+    assert.equal(troca.hidden, false, 'sem o botão de trocar de modo na conversa de férias');
+    assert.equal(troca.textContent, 'Ir para Desenvolvimento');
+    troca.click();
+    await ate(() => d.querySelector('.ia-topo span').textContent === 'Desenvolvimento');
+    assert.equal(t.memoria.get('cartinhas-globo-modo'), 'dev');
+    await ate(() => bt('Conversar por escrito')); bt('Conversar por escrito').click();
+    await ate(() => /o que você fez, o que esperava/.test((d.querySelector('.ia-log') || {}).textContent || ''));
+    assert.equal(d.getElementById('ia-troca-area').textContent, 'Ir para Férias');
+    ui.destroi();
+    // a próxima abertura já vem no Desenvolvimento, mesmo na aba Férias
+    const t2 = abreTela(c, ponte); t2.memoria.set('cartinhas-globo-modo', 'dev'); t2.memoria.set('cartinhas-dev-aviso', '1');
+    const ui2 = await criaAssistente(t2.opc).inicia();
+    t2.d.querySelector('.ia-globo').click();
+    await ate(() => /erro ou uma dúvida/.test(t2.d.querySelector('.ia-corpo').textContent));
+    assert.equal(t2.d.querySelector('.ia-topo span').textContent, 'Desenvolvimento');
+    // e voltar a Férias também pelo botão do topo
+    t2.d.getElementById('ia-troca-area').click();
+    await ate(() => t2.d.querySelector('.ia-topo span').textContent === 'Assistente de férias');
+    assert.equal(t2.memoria.get('cartinhas-globo-modo'), 'ferias');
+    ui2.destroi(); naFerias = false;
+  });
+
+  await caso('tela: fora da aba Férias não há como ir para Férias (o botão do topo some); conta comum nunca vê o botão', async () => {
+    naFerias = false;
+    const t = abreTela(c, ponte); t.memoria.set('cartinhas-dev-aviso', '1'); t.memoria.set('cartinhas-globo-modo', 'ferias');
+    const ui = await criaAssistente(t.opc).inicia();
+    t.d.querySelector('.ia-globo').click();
+    await ate(() => t.d.querySelector('.ia-topo span').textContent === 'Desenvolvimento');
+    assert.equal(t.d.getElementById('ia-troca-area').hidden, true, 'ofereceu ir para Férias fora da aba Férias');
+    ui.destroi();
+    viraComum(true);
+    try {
+      naFerias = true;
+      const t2 = abreTela(c, ponte);
+      const ui2 = await criaAssistente(t2.opc).inicia();
+      t2.d.querySelector('.ia-globo').click();
+      await ate(() => /programação de férias/.test(t2.d.querySelector('.ia-corpo').textContent));
+      assert.equal(t2.d.getElementById('ia-troca-area').hidden, true);
+      ui2.destroi();
+    } finally { viraComum(false); naFerias = false; }
+  });
+
   await caso('tela, conta comum: fora da aba Férias o globo não aparece, e na aba Férias não há seletor', async () => {
     viraComum(true);
     try {
@@ -330,6 +381,19 @@ function abreTela(c, ponte, extra = {}) {
       assert.equal(t.d.querySelector('.ia-area'), null);
       ui.destroi();
     } finally { viraComum(false); naFerias = false; }
+  });
+
+  await caso('tela do celular (Ponto e Usuários): o globo só é carregado para o administrador, só no servidor próprio, e solto ao sair', async () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.mjs'), 'utf8');
+    const f = /function carregaGloboAdmin\(\) \{([\s\S]*?)\n\}/.exec(src);
+    assert.ok(f, 'sumiu carregaGloboAdmin');
+    assert.match(f[1], /if \(DIRETO \|\| !eu \|\| !eu\.admin \|\| globoAdmin\) return;/, 'a trava de administrador sumiu');
+    assert.match(f[1], /import\(BASE \+ '\/assistente\.mjs'\)/);
+    assert.match(f[1], /ativo: \(\) => false/, 'fora de Férias o globo não pode se declarar "na aba Férias"');
+    const comeca = /eu = r\.dado\.conta;\n\s+carregaGloboAdmin\(\);/.test(src);
+    assert.ok(comeca, 'carregaGloboAdmin tem de rodar logo depois de saber quem é a conta');
+    assert.match(/function paraEntrar\(porque\) \{[\s\S]*?\n\}/.exec(src)[0], /soltaGloboAdmin\(\);/, 'sair da conta tem de soltar o globo');
+    assert.equal((src.match(/carregaGloboAdmin\(\)/g) || []).length, 2, 'só pode haver a definição e uma chamada');
   });
 
   await c.fecha();

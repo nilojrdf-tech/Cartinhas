@@ -344,7 +344,9 @@ export function criaAssistente(opc) {
     e.fechar = el('button', { type: 'button', 'aria-label': 'Fechar o assistente', texto: '×' });
     e.desligar = el('button', { type: 'button', class: 'ia-link', texto: 'Desligar', hidden: '' });
     e.titulo = el('span', { texto: 'Assistente de férias' });
-    e.topo = el('div', { class: 'ia-topo' }, e.titulo, e.desligar, e.fechar);
+    // só para o administrador: troca entre o assistente de férias e o de desenvolvimento sem sair da conversa
+    e.trocaArea = el('button', { type: 'button', class: 'ia-link', id: 'ia-troca-area', hidden: '' });
+    e.topo = el('div', { class: 'ia-topo' }, e.titulo, e.trocaArea, e.desligar, e.fechar);
     e.corpo = el('div', { class: 'ia-corpo' });
     e.entrada = el('textarea', { rows: '1', maxlength: '4000', 'aria-label': 'Escreva para o assistente', placeholder: 'Escreva aqui…' });
     e.enviar = el('button', { type: 'button', class: 'pri', texto: 'Enviar' });
@@ -367,6 +369,7 @@ export function criaAssistente(opc) {
     e.botao.addEventListener('click', alterna);
     e.fechar.addEventListener('click', () => fechaPainel());
     e.desligar.addEventListener('click', desliga);
+    e.trocaArea.addEventListener('click', trocaArea);
     e.enviar.addEventListener('click', envia);
     e.entrada.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); envia(); } });
     doc.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && s.aberto) fechaPainel(); });
@@ -396,12 +399,40 @@ export function criaAssistente(opc) {
   const CHAVE_AVISO_DEV = 'cartinhas-dev-aviso';
   const podeDev = () => !!(s.estado && s.estado.dev);
   const avisoDevVisto = () => { try { return !!guarda && guarda.getItem(CHAVE_AVISO_DEV) === '1'; } catch (_) { return false; } };
-  const areaPadrao = () => (podeDev() && (!ponte.ativo() || s.escolheuDev) ? 'dev' : 'ferias');
+  /* O modo que a pessoa escolheu da última vez vale; sem escolha, o Desenvolvimento só abre sozinho fora da aba Férias.
+     O modo fica guardado neste aparelho (não é segredo nem dado de ninguém). */
+  const CHAVE_MODO = 'cartinhas-globo-modo';
+  const modoGuardado = () => { try { return guarda ? guarda.getItem(CHAVE_MODO) : null; } catch (_) { return null; } };
+  const guardaModo = (m) => { try { if (guarda) guarda.setItem(CHAVE_MODO, m); } catch (_) { /* sem armazenamento */ } };
+  const areaPadrao = () => {
+    if (!podeDev()) return 'ferias';
+    if (!ponte.ativo()) return 'dev';                     // fora da aba Férias só existe o Desenvolvimento
+    const g = modoGuardado();
+    return g === 'dev' ? 'dev' : g === 'ferias' ? 'ferias' : 'ferias';
+  };
+  function atualizaTrocaArea() {
+    if (!e.trocaArea) return;
+    const dev = s.area === 'dev';
+    const pode = podeDev() && (!dev || ponte.ativo());     // de Desenvolvimento só se volta a Férias na aba Férias
+    e.trocaArea.hidden = !pode;
+    e.trocaArea.textContent = dev ? 'Ir para Férias' : 'Ir para Desenvolvimento';
+    e.trocaArea.setAttribute('aria-label', dev ? 'Trocar para o assistente de férias' : 'Trocar para o assistente de desenvolvimento');
+  }
+  function trocaArea() {
+    const alvo = s.area === 'dev' ? 'ferias' : 'dev';
+    if (alvo === 'ferias' && !ponte.ativo()) return;
+    guardaModo(alvo);
+    if (s.ws) fimDaConversa('pessoa', true);              // encerra a conversa de um modo antes de abrir o outro
+    cancelaTeste();
+    poeArea(alvo);
+    mostra();
+  }
   function poeArea(a) {
     s.area = a === 'dev' && podeDev() ? 'dev' : 'ferias';
     const dev = s.area === 'dev';
     e.titulo.textContent = dev ? 'Desenvolvimento' : 'Assistente de férias';
     e.painel.setAttribute('aria-label', dev ? 'Assistente de desenvolvimento' : 'Assistente de férias');
+    atualizaTrocaArea();
   }
   async function abrePainel(toque) {
     if (!s.ws) poeArea(areaPadrao());
@@ -422,7 +453,7 @@ export function criaAssistente(opc) {
     s.aberto = true; e.painel.hidden = false; e.botao.setAttribute('aria-expanded', 'true');
     await atualizaEstado();
     if (!s.aberto || s.ws) return;
-    if (s.area === 'dev' && !podeDev()) poeArea('ferias');
+    if (!s.ws) poeArea(areaPadrao());                       // o estado acabou de chegar: o administrador pode ter mudado
     if (mic) {
       const err = await mic;
       if (!s.aberto || s.ws) return;
@@ -454,8 +485,8 @@ export function criaAssistente(opc) {
       const fer = el('button', { type: 'button', class: 'sec', 'aria-pressed': String(s.area !== 'dev'), texto: 'Férias' });
       const dv = el('button', { type: 'button', class: 'sec', 'aria-pressed': String(s.area === 'dev'), texto: 'Desenvolvimento' });
       fer.disabled = !ponte.ativo();
-      fer.addEventListener('click', () => { s.escolheuDev = false; poeArea('ferias'); mostra(); });
-      dv.addEventListener('click', () => { s.escolheuDev = true; poeArea('dev'); mostra(); });
+      fer.addEventListener('click', () => { guardaModo('ferias'); poeArea('ferias'); mostra(); });
+      dv.addEventListener('click', () => { guardaModo('dev'); poeArea('dev'); mostra(); });
       e.corpo.append(el('div', { class: 'ia-area', role: 'group', 'aria-label': 'Modo do assistente' }, fer, dv));
     }
     if (s.area === 'dev' && !avisoDevVisto()) return mostraAvisoDev();
@@ -866,6 +897,7 @@ ${corpo.value}`;
     const vivo = !!(s.estado && s.estado.ligada) && (ponte.ativo() || podeDev() || (!!s.ws && s.area === 'dev'));
     e.raiz.hidden = !vivo;
     atualizaEscuta();
+    atualizaTrocaArea();
     doc.body.classList.toggle('ia-ativa', vivo);        // folga no fim da página para o globo não cobrir o conteúdo
     if (!vivo && s.aberto) fechaPainel();
   }

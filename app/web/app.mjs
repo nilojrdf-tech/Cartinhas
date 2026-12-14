@@ -182,6 +182,7 @@ function mostra(qual) {
 
 function paraEntrar(porque) {
   eu = null;
+  soltaGloboAdmin();
   fila.sai();
   mostra('telaEntrar');
   pintaFila();
@@ -786,6 +787,23 @@ async function rota() {
 
 window.addEventListener('popstate', rota);
 
+/* ---------- globo do administrador ---------- */
+
+/* O globo (modo Desenvolvimento) fica em TODAS as abas do administrador, não só em Férias. Aqui, na tela do celular
+   (Ponto e Usuários), ele é carregado só para a conta de administrador e só na cópia do servidor: quem não é
+   administrador não baixa nada. O servidor confere de novo a cada conversa; isto é só para o globo aparecer. */
+let globoAdmin = null;
+function carregaGloboAdmin() {
+  if (DIRETO || !eu || !eu.admin || globoAdmin) return;
+  globoAdmin = import(BASE + '/assistente.mjs')
+    .then((m) => m.criaAssistente({ ponte: { ativo: () => false, marca: () => false }, base: BASE }).inicia())
+    .catch(() => null);
+}
+function soltaGloboAdmin() {
+  const g = globoAdmin; globoAdmin = null;
+  if (g) g.then((ui) => { if (ui && ui.destroi) ui.destroi(); });
+}
+
 /* ---------- comeco ---------- */
 
 async function comeca(silencioso) {
@@ -793,6 +811,7 @@ async function comeca(silencioso) {
   if (r.status === 0 || r.status >= 500) { mostra('telaErro'); return false; }   // sem sinal não é sair da conta
   if (!r.dado.entrou) { if (!silencioso) paraEntrar(); else mostra('telaEntrar'); return false; }
   eu = r.dado.conta;
+  carregaGloboAdmin();
   $('quem').textContent = `matrícula ${eu.matricula}${eu.nome ? ' · ' + eu.nome : ''}`;
   fila.entra(eu.matricula);
   R.defineHoje(R.iso(new Date()));

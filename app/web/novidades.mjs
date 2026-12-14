@@ -7,6 +7,11 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    soAdmin: true,
+    itens: ['Só para você: o globo agora aparece em todas as abas (Ponto, Férias e Usuários), e não só em Férias. Dentro da conversa, no alto do painel, ficou um botão para trocar entre o assistente de Férias e o de Desenvolvimento, sem precisar sair. O globo lembra o último modo que você usou.'],
+  },
+  {
+    data: '2026-12-14',
     itens: ['No fim de cada conversa com o assistente, o app agora mostra quanto ela custou em inteligência artificial, em reais. O cAirtinhas é gratuito e mantido por um colega: quem quiser ajudar a pagar essa conta pode copiar a chave Pix. É totalmente opcional, e o botão "Agora não" some com o aviso.'],
   },
   {
