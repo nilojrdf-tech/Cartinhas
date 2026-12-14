@@ -93,17 +93,20 @@ async function caso(nome, fn) {
     assert.equal(f.motivo, 'despedida');
   });
 
-  await caso('uma conversa por conta, e o limite de mensagens do dia vale durante a conversa', async () => {
+  await caso('uma conversa por conta, e não há limite de mensagens por dia', async () => {
     const k1 = await conversa(c);
     const k2 = await conversa(c);
     assert.equal(k2.msgs.find((m) => m.tipo === 'aviso').codigo, 'SESSAO_ABERTA');
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 18; i++) {      // o antigo limite era 15 por dia
       const antes = k1.msgs.filter((m) => m.tipo === 'estado' && m.estado === 'parado').length;
       k1.manda({ tipo: 'texto', texto: 'bom dia ' + i });
-      const f = await k1.ate((m) => (m.tipo === 'estado' && m.estado === 'parado' && k1.msgs.filter((x) => x.tipo === 'estado' && x.estado === 'parado').length > antes) || m.tipo === 'aviso' && m.codigo === 'LIMITE_DIA');
-      if (f.tipo === 'aviso') { assert.equal(f.codigo, 'LIMITE_DIA'); return 'parou na mensagem ' + (i + 1); }
+      const f = await k1.ate((m) => (m.tipo === 'estado' && m.estado === 'parado' && k1.msgs.filter((x) => x.tipo === 'estado' && x.estado === 'parado').length > antes) || m.tipo === 'aviso');
+      if (f.tipo === 'aviso') throw new Error('parou na mensagem ' + (i + 1) + ': ' + f.codigo);
     }
-    throw new Error('não houve limite do dia');
+    k1.manda({ tipo: 'fim' });
+    await k1.ate((m) => m.tipo === 'fim');
+    for (let i = 0; i < 40 && c.app.assistente.sessoesAbertas() > 0; i++) await espera(50);
+    return '18 mensagens sem aviso';
   });
 
   await caso('revogar o consentimento fecha a conversa aberta e impede nova', async () => {

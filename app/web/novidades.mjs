@@ -7,6 +7,16 @@
 export const MUDANCAS = [
   {
     data: '2026-12-14',
+    itens: [
+      'Assistente sem limite de mensagens por dia ou por mês: converse quanto precisar.',
+      'Tocar no globo já abre a conversa por voz. Para escrever, toque em "Trocar para escrito" durante a conversa, ou em "Conversar por escrito" no painel.',
+      'A caixa "Escreva aqui…" só aparece quando a conversa por escrito está aberta, e aí já dá para digitar.',
+      'Na primeira vez, o assistente ajuda a configurar a voz: "Ativar e testar microfone" faz um teste só no seu aparelho (nada é gravado nem enviado) e mostra uma barra quando capta som. Depois, é só tocar no globo e falar. Dá para testar de novo em "Testar o microfone".',
+      'Se o microfone estiver bloqueado, a mensagem é curta e "Como liberar" mostra o caminho do seu aparelho e navegador (Android, iPhone, iPad ou computador). Não precisa reinstalar nem limpar os dados.',
+    ],
+  },
+  {
+    data: '2026-12-14',
     itens: ['O assistente não diz mais que você tem 30 dias livres quando já tirou as férias do período de agora. Agora ele avisa que o período de agora não tem mais dias livres e que os dias do próximo período ainda estão sendo adquiridos, com a data em que o direito fica completo.'],
   },
   {
