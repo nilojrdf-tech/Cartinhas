@@ -1,5 +1,5 @@
 'use strict';
-/* Servidor do Cartinhas: Node.js puro, SQLite embutido, nenhuma dependencia de npm.
+/* Servidor do cAirtinhas: Node.js puro, SQLite embutido, nenhuma dependencia de npm.
    Roda igual no computador (para testar) e no contentor do EasyPanel.
 
    Para subir aqui:   node servidor.js
@@ -108,7 +108,7 @@ function cria(op = {}) {
     usuario: process.env.CARTINHAS_SMTP_USUARIO || '',
     senha: process.env.CARTINHAS_SMTP_SENHA || '',
     remetente: process.env.CARTINHAS_REMETENTE || 'cartinhas@localhost',
-    de: process.env.CARTINHAS_REMETENTE_NOME || `Cartinhas <${process.env.CARTINHAS_REMETENTE || 'cartinhas@localhost'}>`,
+    de: process.env.CARTINHAS_REMETENTE_NOME || `cAirtinhas <${process.env.CARTINHAS_REMETENTE || 'cartinhas@localhost'}>`,
     ehlo: process.env.CARTINHAS_SMTP_EHLO || 'cartinhas',
     pasta: path.join(cfg.dados, 'mensagens'),
   };
@@ -181,7 +181,7 @@ function cria(op = {}) {
 
   async function estatico(req, res, caminho) {
     let rel = caminho === '/' ? 'index.html' : caminho.replace(/^\/+/, '');
-    // o Cartinhas completo, o mesmo do computador, gravando nesta conta (montar-computador.cjs)
+    // o cAirtinhas completo, o mesmo do computador, gravando nesta conta (montar-computador.cjs)
     if (rel.replace(/\/+$/, '') === 'computador') rel = 'computador.html';
     // telas do aplicativo: todas abrem a mesma pagina
     if (['entrar', 'senha-nova', 'convite', 'usuarios', 'mes'].includes(rel.split('/')[0])) rel = 'index.html';
@@ -554,7 +554,7 @@ function disfarca(email) {
 
 function linkWhatsapp(base, token, pedeEmail) {
   const texto =
-    'Oi! Fiz um convite para voce usar o Cartinhas, que mostra o seu banco de horas a partir do ' +
+    'Oi! Fiz um convite para voce usar o cAirtinhas, que mostra o seu banco de horas a partir do ' +
     'Relatorio Espelho de Ponto do SRP.\n\n' +
     `Abra este link e informe a sua matricula${pedeEmail ? ' e o seu e-mail' : ''}: ${base}/convite#${token}\n\n` +
     'Depois chega um e-mail para voce criar a sua senha. O convite vale 48 horas.';
@@ -566,7 +566,7 @@ module.exports = { cria, disfarca, linkWhatsapp };
 if (require.main === module) {
   const app = cria();
   app.escuta().then((porta) => {
-    console.log(`Cartinhas no ar na porta ${porta} · banco em ${app.cfg.arquivo || path.join(app.cfg.dados, 'cartinhas.sqlite')} · e-mail em modo ${app.postal.modo}`);
+    console.log(`cAirtinhas no ar na porta ${porta} · banco em ${app.cfg.arquivo || path.join(app.cfg.dados, 'cartinhas.sqlite')} · e-mail em modo ${app.postal.modo}`);
     if (!app.cfg.endereco) console.log('Aviso: CARTINHAS_ENDERECO nao definido; os links dos e-mails vao sair com localhost.');
   });
   for (const sinal of ['SIGINT', 'SIGTERM']) {

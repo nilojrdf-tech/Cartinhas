@@ -35,6 +35,7 @@ const SUITES = [
   { nome: 'Assistente por voz (servidor)', cwd: APP, arquivo: 'testes/assistente-voz.test.js' },
   { nome: 'Áudio do assistente no navegador', cwd: APP, arquivo: 'testes/assistente-audio.test.js' },
   { nome: 'Tela do assistente por voz', cwd: APP, arquivo: 'testes/assistente-tela-voz.test.js' },
+  { nome: 'Marca cAirtinhas (nome novo, identificadores preservados)', cwd: APP, arquivo: 'testes/marca.test.js' },
   { nome: 'Globo igual ao do Atlas', cwd: APP, arquivo: 'testes/globo.test.js' },
 ];
 

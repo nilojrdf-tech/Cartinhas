@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-13',
+    itens: ['O Cartinhas agora se escreve cAirtinhas, e tem ícone novo: um envelope que também é balão de conversa, em amarelo e azul. Continua o mesmo aplicativo, com os mesmos dados e a mesma senha. No celular, o nome e o ícone podem demorar a mudar; no iPhone, para ver o ícone novo, adicione de novo à Tela de Início (o antigo segue funcionando).'],
+  },
+  {
+    data: '2026-12-13',
     itens: ['Em Férias, "Buscar com preferências": escolha o mês em que quer começar, se quer vender dias, em quantos períodos e quantos dias no mínimo. O Cartinhas mostra até três opções que respeitam o que você pediu, ou diz por que não há nenhuma.'],
   },
   {

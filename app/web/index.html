@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Banco de horas lido do Espelho de Ponto do SRP. Ferramenta de apoio, não oficial.">
-<meta name="apple-mobile-web-app-title" content="Cartinhas">
-<title>Cartinhas</title>
-<link rel="icon" type="image/svg+xml" href="logo.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
-<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="cAirtinhas">
+<title>cAirtinhas</title>
+<link rel="icon" type="image/svg+xml" href="cairtinhas-logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="cairtinhas-icone-192.png">
+<link rel="apple-touch-icon" href="cairtinhas-icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-/* Mesma paleta e mesma voz do Cartinhas do computador, arrumada para a tela do celular:
+/* Mesma paleta e mesma voz do cAirtinhas do computador, arrumada para a tela do celular:
    saldo e calculo do dia primeiro, o mes em cartoes em vez de tabela. */
 :root{
   color-scheme:light dark;
@@ -161,7 +161,7 @@ button[disabled]{opacity:.55;cursor:default}
 <!-- O QUE MUDOU -->
 <div class="sobre" id="oQueMudou" role="dialog" aria-modal="true" aria-labelledby="tituloMudou" hidden>
   <div class="caixa">
-    <h2 id="tituloMudou">O que mudou no Cartinhas</h2>
+    <h2 id="tituloMudou">O que mudou no cAirtinhas</h2>
     <div id="listaMudou"></div>
     <button class="pri" type="button" id="btnEntendi">Entendi</button>
   </div>
@@ -169,7 +169,7 @@ button[disabled]{opacity:.55;cursor:default}
 
 <!-- ABRINDO e ERRO ao abrir -->
 <main id="telaCarrega" class="centro" aria-busy="true">
-  <div class="giro" aria-hidden="true"></div><p class="mut">Abrindo o Cartinhas…</p>
+  <div class="giro" aria-hidden="true"></div><p class="mut">Abrindo o cAirtinhas…</p>
 </main>
 <main id="telaErro" class="centro" hidden>
   <h2>Sem conexão com o servidor</h2>
@@ -178,12 +178,12 @@ button[disabled]{opacity:.55;cursor:default}
 </main>
 
 <header class="topo" id="topo" hidden>
-  <img src="logo.svg" alt="">
-  <h1>Cartinhas<button type="button" class="versao" id="btnVersao" title="Toque para ver o que mudou"></button><span class="quem" id="quem"></span></h1>
+  <img src="cairtinhas-logo.svg" alt="">
+  <h1>cAirtinhas<button type="button" class="versao" id="btnVersao" title="Toque para ver o que mudou"></button><span class="quem" id="quem"></span></h1>
   <button class="icone" id="btnUsuarios" hidden>Usuários</button>
   <button class="icone" id="btnSair">Sair</button>
 </header>
-<nav class="linha" id="areas" aria-label="Áreas do Cartinhas" style="max-width:760px;margin:0 auto;padding:12px 16px 0" hidden>
+<nav class="linha" id="areas" aria-label="Áreas do cAirtinhas" style="max-width:760px;margin:0 auto;padding:12px 16px 0" hidden>
   <button class="pri" type="button" id="abaPonto" aria-pressed="true">Ponto</button>
   <button class="leve" type="button" id="btnFerias" aria-pressed="false">Férias</button>
   <button class="leve" type="button" id="abaUsuarios" aria-pressed="false" hidden>Usuários</button>
@@ -192,8 +192,8 @@ button[disabled]{opacity:.55;cursor:default}
 <!-- ENTRAR -->
 <main id="telaEntrar" hidden aria-label="Entrar">
   <form class="entrar" id="formEntrar" autocomplete="on">
-    <img src="logo.svg" alt="">
-    <h2>Entrar no Cartinhas</h2>
+    <img src="cairtinhas-logo.svg" alt="">
+    <h2>Entrar no cAirtinhas</h2>
     <p class="mut" style="text-align:center">Ferramenta de apoio, não oficial. O registro que vale é o do SRP.</p>
     <div>
       <label for="mat">Matrícula dos Correios</label>
@@ -201,7 +201,7 @@ button[disabled]{opacity:.55;cursor:default}
              pattern="[0-9]{8}" placeholder="oito algarismos" required>
     </div>
     <div>
-      <label for="senha">Senha do Cartinhas</label>
+      <label for="senha">Senha do cAirtinhas</label>
       <input id="senha" name="password" type="password" autocomplete="current-password" required>
     </div>
     <button class="pri" type="submit" id="btnEntrar">Entrar</button>
@@ -213,8 +213,8 @@ button[disabled]{opacity:.55;cursor:default}
 <!-- CONVITE: quem recebeu o link pelo WhatsApp -->
 <main id="telaConvite" hidden>
   <form class="entrar" id="formConvite">
-    <img src="logo.svg" alt="">
-    <h2>Convite para o Cartinhas</h2>
+    <img src="cairtinhas-logo.svg" alt="">
+    <h2>Convite para o cAirtinhas</h2>
     <p class="mut so-email">Informe a sua matrícula. Se ela conferir com o convite, enviamos um e-mail
       para você criar a sua senha.</p>
     <p class="mut so-direto">Informe a sua matrícula e escolha uma senha. Se a matrícula conferir com o convite, a sua conta é criada na hora.</p>
@@ -238,7 +238,7 @@ button[disabled]{opacity:.55;cursor:default}
 <!-- SENHA NOVA: primeira senha ou recuperação -->
 <main id="telaSenha" hidden>
   <form class="entrar" id="formSenha" autocomplete="on">
-    <img src="logo.svg" alt="">
+    <img src="cairtinhas-logo.svg" alt="">
     <h2 id="tituloSenha">Criar a sua senha</h2>
     <p class="mut" id="recadoSenha"></p>
     <div id="caixaMatSenha" hidden>
@@ -292,7 +292,7 @@ button[disabled]{opacity:.55;cursor:default}
 <!-- APLICATIVO -->
 <main id="telaApp" hidden>
   <div class="faixa" id="instalar" hidden>
-    <p id="instalarTexto">Instale o Cartinhas no celular para abrir como um aplicativo, até sem sinal.</p>
+    <p id="instalarTexto">Instale o cAirtinhas no celular para abrir como um aplicativo, até sem sinal.</p>
     <button class="pri" type="button" id="btnInstalar" hidden>Instalar</button>
     <button class="leve" type="button" id="btnDepois">Agora não</button>
   </div>
@@ -313,21 +313,21 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="pri lembMarca" type="button" id="lembMarca">Marcar</button>
     <ul class="lembLista" id="lembLista"></ul>
     <p id="lembAviso" role="status"></p>
-    <p class="mut">Na hora, o aviso toca e repete a cada minuto, até você responder: toque em "Já bati" ou "Adiar", ou abra o Cartinhas. Sem resposta, ele para sozinho depois de 1 hora.</p>
+    <p class="mut">Na hora, o aviso toca e repete a cada minuto, até você responder: toque em "Já bati" ou "Adiar", ou abra o cAirtinhas. Sem resposta, ele para sozinho depois de 1 hora.</p>
     <button class="leve" type="button" id="lembTesta" style="width:100%" hidden>Testar o aviso agora</button>
     <details id="lembSom">
       <summary class="mut" style="cursor:pointer">Como deixar o aviso alto e na tela</summary>
       <p class="mut">O celular sai de fábrica com o aviso discreto. Ajuste uma vez, e depois toque em "Testar o aviso agora" para ouvir como ficou.</p>
       <p class="mut"><b>Android (Samsung e outros):</b></p>
       <ol class="mut" style="margin:0;padding-left:20px">
-        <li>Segure o dedo no ícone do Cartinhas e toque em <b>ⓘ</b> (Informações do app).</li>
+        <li>Segure o dedo no ícone do cAirtinhas e toque em <b>ⓘ</b> (Informações do app).</li>
         <li>Toque em <b>Notificações</b> e depois em <b>Geral</b>.</li>
         <li>Deixe em <b>Alertar</b> e ligue <b>Mostrar como pop-up</b> (em outros celulares: "Exibir na tela" ou importância "Urgente").</li>
         <li>Em <b>Som</b>, escolha um toque que chame atenção, como o <b>Clavinet</b> do Samsung.</li>
         <li>Deixe a <b>Vibração</b> ligada.</li>
         <li>Suba o volume de <b>Notificações</b> no máximo: Configurações › Sons e vibração › Volume.</li>
       </ol>
-      <p class="mut"><b>iPhone:</b> em Ajustes, toque em "Notificações", depois em "Cartinhas", e ligue "Sons" e "Tela Bloqueada". O som é escolhido em Ajustes, "Som e Tato".</p>
+      <p class="mut"><b>iPhone:</b> em Ajustes, toque em "Notificações", depois em "cAirtinhas", e ligue "Sons" e "Tela Bloqueada". O som é escolhido em Ajustes, "Som e Tato".</p>
       <p class="mut">O aviso não toca sem parar como um despertador e não fura o modo silencioso nem o "Não Perturbe".</p>
     </details>
     <p class="mut" id="lembSit"></p>

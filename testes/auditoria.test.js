@@ -277,7 +277,7 @@ casoA('Dados','Duas janelas no mesmo dia: nada se perde calado',async()=>{
 casoA('Dados','Arquivo de outro programa não é sobrescrito',async()=>{
   const p=abre();const original='{"outroApp":"ROTA","registros":[{"id":1,"rota":"A-12"}]}';const h=fakeArq(original);
   await p.w.cartinhasTeste.conecta(h,true);
-  return {ok:h.conteudo===original&&h.gravacoes===0&&/não é do Cartinhas/.test(p.T('nuvem')),
+  return {ok:h.conteudo===original&&h.gravacoes===0&&/não é do cAirtinhas/.test(p.T('nuvem')),
     obs:`conteúdo intacto: ${h.conteudo===original} · gravações no arquivo: ${h.gravacoes} · aviso: ${p.T('nuvem').slice(0,58)}`}});
 casoA('Dados','Arquivo vazio é adotado e recebe os dados',async()=>{
   const p=abre();const h=fakeArq('');
@@ -1388,7 +1388,7 @@ caso('Ponto','Laranja do afastamento médico tem contraste de texto de pelo meno
 const ARQ_DADOS='Como conectar o arquivo de dados?',ABONO_DIA='Como preencher o abono de um dia?',VENDER='O que é vender dias de férias?';
 // ---------- VERSÃO DO PROGRAMA E JANELA CHEIA (04/12/2026) ----------
 caso('Versão','O número da versão aparece no rodapé, no formato MAIOR.MENOR.CORREÇÃO, e é o mesmo do topo do histórico em VERSOES.md',()=>{const p=abre();
-  const rod=p.T('versaoTxt'),m=/^Cartinhas (\d+\.\d+\.\d+) · (\d{2}\/\d{2}\/\d{4})/.exec(rod);
+  const rod=p.T('versaoTxt'),m=/^cAirtinhas (\d+\.\d+\.\d+) · (\d{2}\/\d{2}\/\d{4})/.exec(rod);
   const noCodigo=(/const VERSAO='(\d+\.\d+\.\d+)',VERSAO_DATA='(\d{4})-(\d{2})-(\d{2})';/.exec(BASE)||[]);
   const igual=!!m&&noCodigo[1]===m[1]&&`${noCodigo[4]}/${noCodigo[3]}/${noCodigo[2]}`===m[2];
   /* o histórico fica ao lado da página publicada; a versão pessoal não tem o arquivo, e aí só a página é conferida */

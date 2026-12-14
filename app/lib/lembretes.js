@@ -89,7 +89,7 @@ function resumo(db, conta) {
 }
 
 function guardaAparelho(db, conta, a) {
-  if (!empurra.assinaturaValida(a)) throw new Recusa('aparelho_invalido', 'Este navegador não entregou um endereço de aviso que o Cartinhas aceite.', 400);
+  if (!empurra.assinaturaValida(a)) throw new Recusa('aparelho_invalido', 'Este navegador não entregou um endereço de aviso que o cAirtinhas aceite.', 400);
   const ja = db.prepare('SELECT id, conta_id FROM aparelhos WHERE endpoint = ?').get(a.endpoint);
   if (ja) {
     // o mesmo aparelho, agora com outra conta aberta: os avisos passam a ser dela
@@ -137,7 +137,7 @@ function cancela(db, conta, codigo) {
   return resumo(db, conta);
 }
 
-/* "Ja bati", ou a pessoa abriu o Cartinhas: o aviso para de insistir. Nao reclama se ja tinha parado. */
+/* "Ja bati", ou a pessoa abriu o cAirtinhas: o aviso para de insistir. Nao reclama se ja tinha parado. */
 function conclui(db, conta, codigo) {
   db.prepare("UPDATE lembretes SET estado = 'enviado', feito_em = ? WHERE conta_id = ? AND codigo = ? AND estado IN ('pendente','enviando') AND avisos > 0")
     .run(Date.now(), conta.id, String(codigo));
@@ -200,7 +200,7 @@ async function passada(db, meios, agora = Date.now()) {
     if (!atual || atual.estado !== 'enviando') continue;
     feitos++;
     if (chegou) {
-      // insiste daqui a um minuto, ate o limite; quem responde (Ja bati, Adiar, abrir o Cartinhas) interrompe
+      // insiste daqui a um minuto, ate o limite; quem responde (Ja bati, Adiar, abrir o cAirtinhas) interrompe
       if (atual.avisos + 1 >= MAX_AVISOS) { db.prepare('UPDATE lembretes SET avisos = avisos + 1 WHERE id = ?').run(l.id); fim(l.id, 'enviado'); }
       else db.prepare("UPDATE lembretes SET estado = 'pendente', avisos = avisos + 1, tentativas = 0, avisa_em = ? WHERE id = ?").run(agora + ENTRE_AVISOS, l.id);
       continue;

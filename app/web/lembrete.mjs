@@ -1,6 +1,6 @@
 /* Lembrete para bater o ponto, na tela do celular.
 
-   A pessoa escolhe "daqui a 1 h" (ou um horário) e o servidor avisa na hora, com o Cartinhas
+   A pessoa escolhe "daqui a 1 h" (ou um horário) e o servidor avisa na hora, com o cAirtinhas
    fechado. O aviso chega como notificação no aparelho; se o aparelho não puder receber
    (sem permissão, iPhone sem instalar), o lembrete é marcado do mesmo jeito e vai por e-mail. */
 
@@ -62,12 +62,12 @@ async function assinatura() {
 async function ativa() {
   if (!PODE) {
     diz(IPHONE && !INSTALADO
-      ? 'No iPhone, o aviso só chega com o Cartinhas instalado: no Safari, toque em Compartilhar e em "Adicionar à Tela de Início", e abra pelo ícone novo. Até lá, o lembrete vai por e-mail.'
+      ? 'No iPhone, o aviso só chega com o cAirtinhas instalado: no Safari, toque em Compartilhar e em "Adicionar à Tela de Início", e abra pelo ícone novo. Até lá, o lembrete vai por e-mail.'
       : 'Este navegador não recebe avisos. O lembrete vai por e-mail.');
     return false;
   }
   if (Notification.permission === 'denied') {
-    diz('Os avisos do Cartinhas estão bloqueados neste aparelho. Libere nas configurações do navegador (Notificações). Até lá, o lembrete vai por e-mail.');
+    diz('Os avisos do cAirtinhas estão bloqueados neste aparelho. Libere nas configurações do navegador (Notificações). Até lá, o lembrete vai por e-mail.');
     return false;
   }
   try {
@@ -115,7 +115,7 @@ function pinta(d) {
   if (marcados.length && !relogio) relogio = setInterval(contagem, 1000);
   if (!marcados.length && relogio) { clearInterval(relogio); relogio = null; }
   $('lembSit').textContent = aqui
-    ? 'Este aparelho recebe o aviso, mesmo com o Cartinhas fechado.'
+    ? 'Este aparelho recebe o aviso, mesmo com o cAirtinhas fechado.'
     : 'Este aparelho ainda não recebe o aviso: sem isso, o lembrete vai por e-mail.';
   $('lembAtiva').hidden = aqui;
   $('lembTesta').hidden = !aqui;
@@ -193,14 +193,14 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && montado && !$('lembrete').hidden) atualizaLembrete().catch(() => {});
 });
 
-/* Chamado sempre que a tela do ponto aparece, e quando a pessoa volta ao Cartinhas. */
+/* Chamado sempre que a tela do ponto aparece, e quando a pessoa volta ao cAirtinhas. */
 export async function atualizaLembrete() {
   const caixa = $('lembrete');
   if (!caixa || DIRETO) return;
   const r = await api('GET', 'api/lembretes');
   if (!r.ok) { caixa.hidden = true; document.body.style.paddingBottom = ''; return; }
   if (!montado) monta();
-  // abriu o Cartinhas com um aviso tocando: ele para de insistir
+  // abriu o cAirtinhas com um aviso tocando: ele para de insistir
   for (const l of r.dado.lembretes.filter((x) => x.avisando)) {
     const f = await api('POST', 'api/lembretes/' + l.id + '/feito');
     if (f.ok) r.dado = f.dado;

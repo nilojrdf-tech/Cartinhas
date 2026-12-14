@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Cartinhas — banco de horas",
-  "short_name": "Cartinhas",
+  "name": "cAirtinhas — banco de horas",
+  "short_name": "cAirtinhas",
   "description": "Ferramenta de apoio que lê o Relatório Espelho de Ponto do SRP e mostra o banco de horas. Não oficial: o registro que vale é o do SRP.",
   "lang": "pt-BR",
   "dir": "ltr",
@@ -13,15 +13,15 @@
   "theme_color": "#ffcc00",
   "categories": ["productivity", "utilities"],
   "icons": [
-    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "cairtinhas-icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "cairtinhas-icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "cairtinhas-icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "cairtinhas-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
     { "name": "Calcular a hora de saída", "short_name": "Calcular saída", "url": "/?atalho=calculo",
-      "icons": [{ "src": "icone-192.png", "sizes": "192x192", "type": "image/png" }] },
+      "icons": [{ "src": "cairtinhas-icone-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Importar o espelho do SRP", "short_name": "Importar PDF", "url": "/?atalho=importar",
-      "icons": [{ "src": "icone-192.png", "sizes": "192x192", "type": "image/png" }] }
+      "icons": [{ "src": "cairtinhas-icone-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

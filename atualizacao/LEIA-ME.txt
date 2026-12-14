@@ -21,12 +21,12 @@ própria.
 
 A VERSÃO
 No fim, ele mostra a versão que ficou instalada, por exemplo "Versao instalada
-agora: 3.3.0". O número também aparece no rodapé do Cartinhas.
+agora: 3.3.0". O número também aparece no rodapé do cAirtinhas.
 Versões anteriores à 2.1.0 não trazem número.
 
 ANTES DE TROCAR, ELE CONFERE
 Só grava depois de conferir que o arquivo chegou inteiro e que é mesmo o
-Cartinhas. Se vier pela metade, ele avisa e não troca nada. Se o Cartinhas
+cAirtinhas. Se vier pela metade, ele avisa e não troca nada. Se o cAirtinhas
 estiver aberto e o arquivo travado, ele também avisa e não troca nada.
 
 SE O WINDOWS DISSER QUE BLOQUEOU O ARQUIVO

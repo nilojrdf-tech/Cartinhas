@@ -5,7 +5,7 @@
    O motor e o mesmo codigo que a pagina executa. Aqui ele vive dentro de criaMotor(ctx), que cria
    um motor por pedido e por conta: nada fica guardado entre chamadas. So o servidor usa este arquivo. */
 
-export const VERSAO_MOTOR = 'cd48a64dbb17';
+export const VERSAO_MOTOR = 'ad0203eff0d0';
 
 /* ---- ajudantes puros (fora da fabrica) ---- */
 /* index.html:390 */
@@ -278,7 +278,7 @@ export function criaMotor(ctx) {
     const d=dadosCiclo(c,false);
     const fila=fFila().filter(p=>p.sugestao===c.chave||(!p.sugestao&&p.ini<=c.coFim&&p.fim>=c.coIni)).length;
     return {fila,semRelatorio:mesesSemRelatorio(c,d),repetidos:sobrepostosDo(c).length}}
-  /* Os meses que o Cartinhas precisa ver para saber se houve férias no ciclo, e quantos dias: do mês
+  /* Os meses que o cAirtinhas precisa ver para saber se houve férias no ciclo, e quantos dias: do mês
      seguinte ao do aniversário da admissão (início do concessivo) até o mês anterior ao atual. Conta o
      MÊS da admissão, não o ano em que a pessoa entrou. Admissão em julho, hoje em dezembro: agosto a
      novembro. Admissão em outubro, hoje em março: novembro a fevereiro. */

@@ -7,7 +7,7 @@ Tudo roda no seu computador: nenhum dado é enviado para lugar nenhum.
 INSTALAR
 1. Copie esta pasta inteira para o seu computador (por exemplo, para Downloads).
 2. Dê dois cliques em "instalar.bat".
-   - Ele copia o Cartinhas para C:\Users\<seu usuário>\Cartinhas
+   - Ele copia o cAirtinhas para C:\Users\<seu usuário>\Cartinhas
    - e cria o atalho "Cartinhas" na Área de Trabalho.
 3. Abra pelo atalho, no Google Chrome ou no Microsoft Edge.
 
@@ -17,7 +17,7 @@ PRIMEIRO USO
    Autorize quando o navegador perguntar. Seus dados passam a ficar nesse arquivo,
    iguais em qualquer navegador. (Para começar do zero em outra pasta, use
    "Criar um arquivo novo": aí a janela tem o botão Salvar.)
-   Se o arquivo tiver dados diferentes dos que estão na tela, o Cartinhas pergunta qual
+   Se o arquivo tiver dados diferentes dos que estão na tela, o cAirtinhas pergunta qual
    vale antes de trocar, e o lado que sai fica guardado, com um botão para voltar.
 2. No SRP, abra "Meu Espelho Ponto", escolha o mês e gere o Relatório Espelho de Ponto em PDF.
 3. Clique em "Importar espelho" ao lado de "Mês" e arraste o PDF para a caixa.
@@ -41,11 +41,11 @@ DICAS
 - Abono (consulta, atestado): digite as horas na coluna Abono do dia (ex.: 4:00, 4h, 30min).
 - Ponto facultativo (Carnaval, Corpus Christi): se não houve expediente, mude o Tipo do dia para
   "Ponto facultativo" (conta como o feriado: dia sem carga). Quando o relatório do SRP traz o dia assim,
-  o Cartinhas já marca sozinho.
+  o cAirtinhas já marca sozinho.
 - Use o PDF do relatório; o texto copiado da tela do SRP não é aceito.
 
 VERSÃO DESTE PACOTE
-Cartinhas 3.3.0, de 11/12/2026. O número aparece no rodapé da página. O que mudou em cada versão está no arquivo VERSOES.md do repositório.
+cAirtinhas 3.3.0, de 11/12/2026. O número aparece no rodapé da página. O que mudou em cada versão está no arquivo VERSOES.md do repositório.
 
 QUANDO SAIR VERSÃO NOVA
 Este pacote é para instalar pela primeira vez; ele já vem com a versão do dia.
@@ -58,5 +58,5 @@ em C:\Users\<seu usuario>\Cartinhas, então não precisa guardar este pacote.
 
 Ele remove o programa e o atalho desta instalação. Os seus dados NÃO são
 apagados: o cartinhas-dados.json fica guardado na mesma pasta. Para ter o
-Cartinhas de volta um dia, rode o instalar.bat e conecte nesse mesmo arquivo.
+cAirtinhas de volta um dia, rode o instalar.bat e conecte nesse mesmo arquivo.
 Para apagar os dados também, apague a pasta à mão.

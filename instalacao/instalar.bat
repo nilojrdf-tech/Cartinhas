@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title Instalar Cartinhas
+title Instalar cAirtinhas
 set "DEST=%USERPROFILE%\Cartinhas"
 echo.
-echo  Instalando o Cartinhas em: %DEST%
+echo  Instalando o cAirtinhas em: %DEST%
 echo.
 if not exist "%DEST%" mkdir "%DEST%"
 copy /Y "%~dp0Cartinhas.html" "%DEST%\Cartinhas.html" >nul

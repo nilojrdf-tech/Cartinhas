@@ -1,5 +1,5 @@
 'use strict';
-/* Envio de e-mail do Cartinhas, sem dependencia externa.
+/* Envio de e-mail do cAirtinhas, sem dependencia externa.
 
    Dois modos:
    - "arquivo": grava a mensagem em /dados/mensagens e nao envia nada. E o modo do
@@ -163,16 +163,16 @@ function criaCorreio(cfg) {
 
 const textos = {
   confirmacao: (endereco, token) => ({
-    assunto: 'Cartinhas: confirme seu e-mail e crie sua senha',
+    assunto: 'cAirtinhas: confirme seu e-mail e crie sua senha',
     corpo:
-`Voce foi convidado para o Cartinhas, a ferramenta de apoio que mostra o seu banco de horas
+`Voce foi convidado para o cAirtinhas, a ferramenta de apoio que mostra o seu banco de horas
 a partir do Relatorio Espelho de Ponto do SRP.
 
 Para criar a sua senha, abra este link (tenha em maos a sua matricula dos Correios):
 
 ${endereco}/senha-nova#${token}
 
-Depois de criar a senha, o Cartinhas ja abre na sua conta.
+Depois de criar a senha, o cAirtinhas ja abre na sua conta.
 
 NO CELULAR
 - Android: toque em "Instalar", na faixa que aparece no alto.
@@ -182,21 +182,21 @@ NO COMPUTADOR (para ver o banco de horas completo e a Programacao de Ferias)
 1. No computador, abra o Google Chrome ou o Microsoft Edge.
 2. Entre no endereco: ${endereco}
 3. Digite a sua matricula e a senha que voce criou.
-4. Clique em "Instalar no computador", no alto da tela. O Cartinhas ganha um icone proprio
+4. Clique em "Instalar no computador", no alto da tela. O cAirtinhas ganha um icone proprio
    e abre em janela propria, como um programa. Se o botao nao aparecer, use o menu do
-   navegador (os tres pontinhos, no canto de cima) e escolha "Instalar Cartinhas".
+   navegador (os tres pontinhos, no canto de cima) e escolha "Instalar cAirtinhas".
 
 A mesma matricula e a mesma senha valem no celular e no computador, e os dados sao os mesmos.
 
 O link vale enquanto o convite estiver valido e so pode ser usado uma vez.
 Se voce nao esperava este convite, ignore esta mensagem: sem abrir o link, nada e criado.
 
-Cartinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
+cAirtinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
   }),
   recuperacao: (endereco, token, minutos) => ({
-    assunto: 'Cartinhas: link para redefinir sua senha',
+    assunto: 'cAirtinhas: link para redefinir sua senha',
     corpo:
-`Alguem pediu uma nova senha para a sua conta no Cartinhas.
+`Alguem pediu uma nova senha para a sua conta no cAirtinhas.
 
 Para escolher outra senha, abra este link:
 
@@ -207,22 +207,22 @@ abertas em outros aparelhos pedem login de novo.
 
 Se nao foi voce quem pediu, ignore esta mensagem: a senha atual continua valendo.
 
-Cartinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
+cAirtinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
   }),
   lembrete: (endereco, hora) => ({
-    assunto: `Cartinhas: lembrete das ${hora} - hora de bater o ponto`,
+    assunto: `cAirtinhas: lembrete das ${hora} - hora de bater o ponto`,
     corpo:
-`Voce pediu ao Cartinhas um lembrete para as ${hora}. Chegou a hora de bater o ponto no SRP.
+`Voce pediu ao cAirtinhas um lembrete para as ${hora}. Chegou a hora de bater o ponto no SRP.
 
 Este aviso veio por e-mail porque nenhum aparelho seu recebeu a notificacao. Para receber no
-celular, abra ${endereco} no aparelho, instale o Cartinhas e toque em "Ativar avisos neste aparelho".
+celular, abra ${endereco} no aparelho, instale o cAirtinhas e toque em "Ativar avisos neste aparelho".
 
-Cartinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
+cAirtinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
   }),
   teste: (endereco) => ({
-    assunto: 'Cartinhas: teste de envio',
+    assunto: 'cAirtinhas: teste de envio',
     corpo:
-`Mensagem de teste do Cartinhas em ${endereco}.
+`Mensagem de teste do cAirtinhas em ${endereco}.
 
 Se ela chegou, o remetente esta configurado e a fase 0 pode ser registrada como concluida
 nesse ponto.`,

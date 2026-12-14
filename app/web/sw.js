@@ -1,4 +1,4 @@
-/* Service worker do Cartinhas.
+/* Service worker do cAirtinhas.
 
    Guarda so a casca do aplicativo (pagina, codigo, leitor de PDF), para abrir rapido e
    funcionar sem sinal. Dado de ponto NUNCA e guardado aqui: toda chamada a /api/ vai
@@ -6,9 +6,9 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-16';
+const CASCA = 'cartinhas-casca-17';
 const ARQUIVOS = [
-  '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/icone-180.png', '/icone-maskable-512.png',
+  '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/cairtinhas-logo.svg', '/cairtinhas-icone-192.png', '/cairtinhas-icone-512.png', '/cairtinhas-selo-96.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',
 ];
 
@@ -60,9 +60,9 @@ self.addEventListener('push', (e) => {
     let p = {};
     try { p = e.data ? e.data.json() : {}; } catch (_) {}
     if (p.t === 'teste') {
-      await self.registration.showNotification('Cartinhas — teste do aviso', {
+      await self.registration.showNotification('cAirtinhas — teste do aviso', {
         body: 'Assim o lembrete vai chegar. Se ouviu o som e viu este aviso na tela, está tudo certo.',
-        icon: '/icone-192.png', badge: '/icone-192.png', tag: 'cartinhas-teste', renotify: true, vibrate: [500, 200, 500],
+        icon: '/cairtinhas-icone-192.png', badge: '/cairtinhas-selo-96.png', tag: 'cartinhas-teste', renotify: true, vibrate: [500, 200, 500],
       });
       return;
     }
@@ -71,11 +71,11 @@ self.addEventListener('push', (e) => {
     if (eh && Number.isFinite(p.quando)) { try { p.hora = new Date(p.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (_) {} }
     const atrasado = eh && Number.isFinite(p.vence) && Date.now() > p.vence;
     const op = {
-      body: !eh ? 'Abra o Cartinhas para conferir.'
+      body: !eh ? 'Abra o cAirtinhas para conferir.'
         : atrasado ? 'Este lembrete chegou atrasado. Confira o seu ponto.'
         : (p.hora ? `Lembrete das ${p.hora}: ` : '') + 'hora de bater o ponto no SRP.' + (p.n > 1 ? ` (${p.n}º aviso)` : ''),
-      icon: '/icone-192.png',
-      badge: '/icone-192.png',
+      icon: '/cairtinhas-icone-192.png',
+      badge: '/cairtinhas-selo-96.png',
       tag: eh ? 'lembrete-' + p.id : 'cartinhas',
       renotify: true,
       requireInteraction: eh && !atrasado,
@@ -83,7 +83,7 @@ self.addEventListener('push', (e) => {
       data: { id: eh ? p.id : null },
     };
     if (eh && !atrasado) op.actions = [{ action: 'adiar', title: 'Adiar 10 min' }, { action: 'feito', title: 'Já bati' }];
-    await self.registration.showNotification('Cartinhas — bater o ponto', op);
+    await self.registration.showNotification('cAirtinhas — bater o ponto', op);
   })());
 });
 
@@ -98,7 +98,7 @@ self.addEventListener('notificationclick', (e) => {
         if (r.ok) return;
       } catch (_) {}
     }
-    // toque no aviso (ou adiar que não deu certo): abre o Cartinhas
+    // toque no aviso (ou adiar que não deu certo): abre o cAirtinhas
     const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of abertas) { try { await c.focus(); return; } catch (_) {} }
     await self.clients.openWindow('/');

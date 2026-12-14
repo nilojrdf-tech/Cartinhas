@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title Desinstalar Cartinhas
+title Desinstalar cAirtinhas
 set "DEST=%USERPROFILE%\Cartinhas"
 echo.
-echo  Desinstalar o Cartinhas
+echo  Desinstalar o cAirtinhas
 echo.
 if not exist "%DEST%\Cartinhas.html" goto naoInstalado
 echo  Vou remover o programa de:
@@ -20,7 +20,7 @@ if errorlevel 1 (set "ATALHO=outro") else (set "ATALHO=removido")
 del /Q "%DEST%\Cartinhas.html" 2>nul
 del /Q "%DEST%\cartinhas.ico" 2>nul
 echo.
-echo  Pronto, o Cartinhas foi removido.
+echo  Pronto, o cAirtinhas foi removido.
 if "%ATALHO%"=="removido" echo  O atalho da Area de Trabalho tambem saiu.
 if "%ATALHO%"=="outro" echo  O atalho da Area de Trabalho nao era desta instalacao: deixei como estava.
 echo.
@@ -28,7 +28,7 @@ echo  O que ficou guardado em %DEST%:
 echo    cartinhas-dados.json  (os seus meses e correcoes)
 echo    desinstalar.bat       (este arquivo)
 echo.
-echo  Se um dia quiser o Cartinhas de volta, rode o instalar.bat e conecte
+echo  Se um dia quiser o cAirtinhas de volta, rode o instalar.bat e conecte
 echo  nesse mesmo arquivo: nada se perde.
 echo  Se quiser apagar os dados tambem, apague a pasta %DEST% a mao.
 echo.
@@ -36,10 +36,10 @@ pause
 exit /b 0
 
 :naoInstalado
-echo  Nao achei o Cartinhas em:
+echo  Nao achei o cAirtinhas em:
 echo    %DEST%
 echo.
-echo  Nada foi removido. Se voce abre o Cartinhas de outra pasta, ele nao
+echo  Nada foi removido. Se voce abre o cAirtinhas de outra pasta, ele nao
 echo  foi instalado por aqui: basta apagar o arquivo e o atalho a mao.
 echo.
 pause

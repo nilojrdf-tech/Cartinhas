@@ -1,4 +1,4 @@
-/* Cartinhas no celular. As regras de calculo e a leitura do relatorio vem de regras.mjs,
+/* cAirtinhas no celular. As regras de calculo e a leitura do relatorio vem de regras.mjs,
    que e extraido do index.html do computador: aqui nao se reescreve regra nenhuma.
 
    O que e desta tela: falar com a API, guardar o que ainda nao foi enviado (por conta),
@@ -16,7 +16,7 @@ const BASE = new URL('.', document.baseURI).pathname.replace(/\/$/, '');
 const ROTA = () => location.pathname.slice(BASE.length).replace(/\/+$/, '') || '/';
 if (DIRETO) document.documentElement.classList.add('direto');   // sem e-mail: ver backend.mjs
 
-/* No computador, o endereço principal abre o Cartinhas completo (/computador), que é o de sempre:
+/* No computador, o endereço principal abre o cAirtinhas completo (/computador), que é o de sempre:
    esta tela é a do celular. Vale para tela larga com mouse; celular e tablet ficam aqui. Quem quiser
    esta tela no computador abre /?celular. Os atalhos do ícone (?atalho=) e as outras rotas
    (/usuarios, /senha-nova, /convite) não mudam. Só no servidor próprio: nas Pages não há /computador. */
@@ -99,7 +99,7 @@ async function envia(aMao) {
   }
 }
 
-/* Os campos que o servidor guarda como "extra" (os que so o Cartinhas do computador usa, como o
+/* Os campos que o servidor guarda como "extra" (os que so o cAirtinhas do computador usa, como o
    ponto facultativo) vao de volta como vieram: editar o dia aqui nao pode apaga-los. */
 const paraEnvio = ({ salvoEm, ...x }) => ({
   ...x,
@@ -167,7 +167,7 @@ function poeDia(ym, d) {
 function mostra(qual) {
   for (const t of TELAS) $(t).hidden = t !== qual;
   $('topo').hidden = !['telaApp', 'telaUsuarios'].includes(qual);
-  document.title = qual === 'telaApp' ? 'Cartinhas' : 'Cartinhas · ' + ({ telaUsuarios: 'Usuários', telaEntrar: 'Entrar', telaConvite: 'Convite', telaSenha: 'Senha', telaErro: 'Sem conexão' }[qual] || 'abrindo');
+  document.title = qual === 'telaApp' ? 'cAirtinhas' : 'cAirtinhas · ' + ({ telaUsuarios: 'Usuários', telaEntrar: 'Entrar', telaConvite: 'Convite', telaSenha: 'Senha', telaErro: 'Sem conexão' }[qual] || 'abrindo');
   const m = $(qual); if (m) m.removeAttribute('aria-busy');
   $('rodape').hidden = false;
   $('btnUsuarios').hidden = true;                       // virou a aba "Usuários", ao lado de Ponto e Férias
@@ -205,7 +205,7 @@ $('btnEsqueci').addEventListener('click', async () => {
   const m = $('mat').value.trim();
   if (!/^[0-9]{8}$/.test(m)) return avisa('avisoEntrar', 'Digite a sua matrícula (oito algarismos) e toque de novo em “Esqueci minha senha”.', 'ruim');
   await api('POST', '/api/recuperar', { matricula: m });
-  if (DIRETO) return avisa('avisoEntrar', 'Peça ao administrador um link de senha nova. Ele gera o link no Cartinhas e manda para você pelo WhatsApp.', 'bom');
+  if (DIRETO) return avisa('avisoEntrar', 'Peça ao administrador um link de senha nova. Ele gera o link no cAirtinhas e manda para você pelo WhatsApp.', 'bom');
   avisa('avisoEntrar', 'Se essa matrícula tiver conta aqui, o link para criar uma senha nova chega no e-mail cadastrado. Ele vale 20 minutos.', 'bom');
 });
 
@@ -215,7 +215,7 @@ $('btnSair').addEventListener('click', async () => {
   paraEntrar();
 });
 
-/* Férias: a programação de férias fica no Cartinhas completo, que abre direto nessa área. Só no servidor próprio. */
+/* Férias: a programação de férias fica no cAirtinhas completo, que abre direto nessa área. Só no servidor próprio. */
 $('btnFerias').hidden = DIRETO;
 /* Abas no alto: Ponto | Férias | Usuários (esta só para o administrador). */
 $('abaPonto').addEventListener('click', () => { if (!$('telaUsuarios').hidden) $('btnVoltaApp').click(); });
@@ -223,7 +223,7 @@ $('abaUsuarios').addEventListener('click', () => { if ($('telaUsuarios').hidden)
 $('btnFerias').addEventListener('click', () => { location.href = BASE + '/computador?ferias#ferias'; });
 $('btnUsuarios').addEventListener('click', () => { history.pushState({}, '', BASE + '/usuarios'); rota(); });
 $('btnVoltaApp').addEventListener('click', () => {
-  if (EH_COMPUTADOR) { location.href = BASE + '/computador'; return; }   // no computador, volta ao Cartinhas completo
+  if (EH_COMPUTADOR) { location.href = BASE + '/computador'; return; }   // no computador, volta ao cAirtinhas completo
   history.pushState({}, '', BASE + '/'); rota();
 });
 
@@ -267,11 +267,11 @@ $('formSenha').addEventListener('submit', async (e) => {
   const r = await api('POST', '/api/senha-nova', { token, senha: $('senha1').value, matricula: pede ? matDig : undefined });
   if (!r.ok) return avisa('avisoSenha', esc(recado(r)), 'ruim');
   /* Senha salva: já entra com ela, para a pessoa não ter de digitar tudo de novo numa tela de entrada vazia.
-     A página recarrega no endereço principal, que no computador leva ao Cartinhas completo. */
+     A página recarrega no endereço principal, que no computador leva ao cAirtinhas completo. */
   const mat = r.dado && r.dado.matricula;
   const e2 = !DIRETO && mat ? await api('POST', '/api/entrar', { matricula: mat, senha: $('senha1').value }) : null;
   $('senha1').value = $('senha2').value = '';
-  if (e2 && e2.ok) { avisa('avisoSenha', 'Senha salva. Abrindo o Cartinhas…', 'bom'); location.replace(BASE + '/'); return; }
+  if (e2 && e2.ok) { avisa('avisoSenha', 'Senha salva. Abrindo o cAirtinhas…', 'bom'); location.replace(BASE + '/'); return; }
   avisa('avisoSenha', 'Senha salva. Pode entrar com a sua matrícula e essa senha.', 'bom');
   setTimeout(() => { history.pushState({}, '', BASE + '/'); location.hash = ''; rota(); if (mat) $('mat').value = mat; }, 1200);
 });
@@ -661,7 +661,7 @@ async function lePdf(file) {
   lib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
   /* isEvalSupported:false: o PDF nao executa script na pagina (CVE-2024-4367) */
   const doc = await lib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
-  /* As linhas são montadas como no Cartinhas do computador (index.html, readPdf): os pedaços de
+  /* As linhas são montadas como no cAirtinhas do computador (index.html, readPdf): os pedaços de
      texto juntos por altura e, em cada linha, da esquerda para a direita. Na ordem em que o PDF
      guarda os pedaços, o valor vem antes do rótulo ("29/07/2013 Admissão:") e a data de admissão
      virava um dia de ponto. */
@@ -771,9 +771,9 @@ async function rota() {
     $('tituloSenha').textContent = r.dado.tipo === 'convite' ? 'Criar a sua senha' : 'Escolher uma senha nova';
     $('caixaMatSenha').hidden = !r.dado.pedeMatricula;
     $('recadoSenha').textContent = r.dado.pedeMatricula
-      ? 'Informe a sua matrícula dos Correios e escolha a senha que você vai usar no Cartinhas.'
+      ? 'Informe a sua matrícula dos Correios e escolha a senha que você vai usar no cAirtinhas.'
       : r.dado.tipo === 'convite'
-      ? `Conta da matrícula ${r.dado.matricula}. Escolha a senha que você vai usar no Cartinhas.`
+      ? `Conta da matrícula ${r.dado.matricula}. Escolha a senha que você vai usar no cAirtinhas.`
       : `Conta da matrícula ${r.dado.matricula}. Ao salvar, as sessões abertas em outros aparelhos pedem login de novo.`;
     $('matSenha').value = r.dado.matricula || '';
     mostra('telaSenha');
