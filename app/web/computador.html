@@ -224,7 +224,7 @@ button.fcol:hover{border-color:var(--b)}button.fcol[disabled]{cursor:default}
 .f-resumo small{display:block;color:var(--mut);font-size:12px;margin-top:4px}.f-resumo .fcampo{margin:0}
 .f-resumo-n{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.f-resumo-n>b{font-size:26px;color:var(--b)}.f-resumo-n span{color:var(--mut);font-size:14px}
 .f-ir-comparar{margin:12px 0 0}.f-painel>.f-ciclos+.fcard,.f-painel>.fcard+.f-pedido,.f-painel>.msg+.fcard{margin-top:12px}.f-pedido .fopcoes{margin-top:12px}
-.f-abas button{flex:1 1 auto;border:0;border-radius:9px;color:var(--ink);background:transparent;padding:0 16px;min-height:44px;font-size:15px;font-weight:600}
+.f-abas button{flex:1 1 auto;border:1px solid var(--bb);border-radius:9px;color:var(--ink);background:transparent;padding:0 16px;min-height:44px;font-size:15px;font-weight:600}
 .f-abas button:hover{background:light-dark(#0000000d,#ffffff14)}
 .f-abas button[aria-pressed=true]{background:var(--bb);color:#fff;box-shadow:0 2px 6px #0003}
 .f-colunas{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:14px}
@@ -262,6 +262,20 @@ button.fcol:hover{border-color:var(--b)}button.fcol[disabled]{cursor:default}
 .f-dialogo-topo h3{margin:0}.f-dialogo-topo button{padding:0 12px}
 .f-lista-ciclos{display:grid;gap:10px}.f-painel .fac{white-space:normal}
 @media(max-width:760px){.f-colunas{grid-template-columns:minmax(0,1fr)}}
+/* Visual das abas de Férias (auditoria de 14/12/2026): contorno que se vê, título que se lê, texto de apoio legível */
+:root{--edge:light-dark(#7a8fa3,#5b7eab)}
+.f-abas{border:1.5px solid var(--edge)}
+.f-painel .fcard,.f-painel .fopcoes,.f-painel .fitem-op,.f-painel .fpref{border:1.5px solid var(--edge)}
+.f-painel .fcard h3{font:800 22px "Inter Tight",system-ui,sans-serif;color:var(--b);margin:0 0 8px;padding-left:10px;border-left:5px solid var(--y)}
+.f-painel .fcard h4{font:700 17px Inter,system-ui,sans-serif;color:var(--ink);margin:12px 0 4px}
+.f-painel .femail>h4{font:800 19px "Inter Tight",system-ui,sans-serif;color:var(--b);margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--y)}
+.f-painel .fitem-op{border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.f-painel .fitem-op>h4{margin-top:0}
+.f-painel .fexpl,.f-painel .msg,.f-painel .fprov{font-size:14px;color:var(--ink);opacity:.82}
+.f-painel .fchk{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:600;min-height:40px;padding:4px 0}
+.f-painel .f-divulgacao>summary,.f-painel .fopcoes>summary,.f-painel .fpref>summary,.f-painel .fprov>summary{font-weight:700;font-size:16px;color:var(--b);background:var(--card);border:1.5px solid var(--edge);border-radius:10px;padding:10px 12px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.f-painel .fcampo{font-size:14px;font-weight:600;color:var(--ink)}
+.f-painel .fcampo input,.f-painel .fcampo select,.f-painel .fcampo textarea{border:1.5px solid var(--edge);font-weight:400}
 @media(max-width:460px){.f-abas button{padding:0 8px;font-size:14px}.f-painel .fcard{padding:10px}.f-topo .fcampo,.f-resumo>div{width:100%}.fmesnav b{width:150px;font-size:16px}}
 @media(pointer:coarse){.fbars button.fcol{min-height:44px}}
 @media(prefers-reduced-motion:no-preference){.col i{transition:height .35s ease}}
@@ -1329,7 +1343,7 @@ function fCicloDaData(ini,cs){const cand=cs.lista.filter(c=>c.coIni<=ini&&ini<=c
 function fValida(ini,fim,ctx,ignorarId,semDatas){
   const cs=ciclosAgora(),P=ctx.P,novo={ini,fim},dur=fDur(novo),avisos=[],c=fCicloDaData(ini,cs);
   const recusa=(regra,natureza,msg)=>({recusa:{regra,natureza,msg},ciclo:c});
-  if(ini<=todayISO)return recusa('passado','logica','Essa data já passou. Férias já tiradas entram em "Acrescentar férias já tiradas".');
+  if(ini<=todayISO)return recusa('passado','logica','Essa data já passou. As férias já tiradas vêm dos relatórios que você importa; se faltar alguma, use "Acrescentar à mão" em Meus períodos.');
   if(!c){const prox=cs.lista.find(x=>x.coIni>ini);return recusa('R4','legal','Essa data não cai em nenhum período concessivo.'+(prox?' O próximo prazo começa em '+br(prox.coIni)+'.':''))}
   if(fim>c.coFim)return recusa('R4','legal',`Esse período passa do prazo para tirar as férias do ${nomeCiclo(c).toLowerCase()}, que termina em ${br(c.coFim)}.`);
   const todosC=todosPeriodos(),todos=todosC.filter(p=>p.id!==ignorarId),choca=todos.find(p=>sobrepoe(p,novo));
@@ -1362,7 +1376,7 @@ function fAvalia(ini,dias,ctx){const fim=fSoma(ini,dias-1);let uteis=0;for(let d
 function fCliqueDia(d){fAvisoTxt='';fConfirma=null;
   const p=todosPeriodos().find(x=>x.ini<=d&&d<=x.fim);
   if(!fIni&&p){fPainel={tipo:'periodo',id:p.id};renderFerias();return}
-  if(!fIni&&d<=todayISO){fPainel={tipo:'msg',natureza:'aviso',msg:'Esse dia já passou. Férias já tiradas entram em "Acrescentar férias já tiradas".'};renderFerias();return}
+  if(!fIni&&d<=todayISO){fPainel={tipo:'msg',natureza:'aviso',msg:'Esse dia já passou. As férias já tiradas vêm dos relatórios que você importa; se faltar alguma, use "Acrescentar à mão" em Meus períodos.'};renderFerias();return}
   /* quantidade preenchida mas fora de 1 a 30 (ou não inteira): o clique não vira marcação por primeiro e último dia */
   {const cp=document.getElementById('fDigDias');if(String(fDigDias).trim()&&!fQtdTxt()||cp&&cp.validity&&cp.validity.badInput){fIni=null;
     fPainel={tipo:'msg',natureza:'aviso',msg:`Nada foi marcado: a quantidade de dias vai de 1 a ${FDIG_MAX}, em número inteiro. Corrija o número para estudar as datas, ou apague o campo para marcar clicando no primeiro e no último dia.`};renderFerias();return}}
@@ -2419,7 +2433,7 @@ function htmlHistorico(cs){
   /* limpar as programações de um período aquisitivo: só os planejados; aprovados e usufruídos ficam */
   const limpar=c=>{const n=(dadosCiclo(c,false).periodos||[]).filter(p=>p.estado==='planejado').length;if(!n)return '';
     return `<div class="row">${fLimpaConf===c.chave?`<button type="button" class="fperigo" data-flimpa="${c.chave}">Confirmar: apagar ${n} ${n===1?'programação':'programações'}</button><button type="button" data-flimpa-nao="1">Cancelar</button>`:`<button type="button" data-flimpa="${c.chave}">Limpar as programações</button>`}<span class="msg">Apaga só o que está planejado. Períodos aprovados e usufruídos ficam.</span></div>`};
-  return `<div class="fcard f-marcacao"><div><h3>Histórico de férias</h3><p class="msg">Confira as programações, os períodos aprovados no Populis, os já tirados e os importados do SRP. Cada programação pode ser apagada aqui.</p></div><button type="button" class="pri" id="fUsAbrir">Acrescentar férias já tiradas</button></div>
+  return `<div class="fcard f-marcacao"><div><h3>Histórico de férias</h3><p class="msg">Confira as programações, os períodos aprovados no Populis, os já tirados e os importados do SRP. Cada programação pode ser apagada aqui.</p></div><button type="button" id="fUsAbrir">Acrescentar à mão férias que não vieram dos relatórios</button></div>
 ${htmlFila(cs)}${ciclos.length?ciclos.map(c=>{const sobre=htmlSobrepostos(c);return `<div class="fcard" data-ciclo="${c.chave}"><h3>${esc(nomeCiclo(c))}</h3>${sobre?'<p class="msg"><b>Saldo provisório:</b> há períodos que se sobrepõem.</p>'+sobre:''}${htmlPeriodos(dadosCiclo(c,false),c,true)}${limpar(c)}</div>`}).join(''):'<div class="fcard"><p class="msg">Nenhum período registrado.</p></div>'}`}
 function fechaDialogoFerias(){
   if(fDesfaz){resolveDesfaz(false);return}
@@ -2434,6 +2448,8 @@ function restauraFocoFerias(raiz,chave){
   if(alvo)alvo.focus({preventScroll:true});
   return !!alvo}
 function renderFerias(){
+  const auto=fAutoConfirma();
+  if(auto.length){mudaFerias(()=>{},true);fAvisoTxt='Conferi os relatórios e já contei como férias tiradas: '+auto.map(h=>br(h.ini)+' a '+br(h.fim)).join('; ')+'.';renderFerias();return}
   const el=$('fTela'),dlg=$('fDialogo'),corpo=$('fDialogoCorpo');if(!el)return;
   const foco=chaveFocoFerias(document.activeElement),aberto=dlg.open,rolagem=corpo.scrollTop;
   const anterior=corpo.dataset.titulo;
@@ -2506,6 +2522,22 @@ function aplicaRebase(){const r=fRebase;if(!r)return;fRebase=null;
     for(const a of r.assoc){const p=todos.find(x=>x.id===a.id);if(!p)continue;if(!novos[a.nova])novos[a.nova]=cicloNovo();novos[a.nova].periodos.push(p)}
     f[r.campo]=r.v;f.ciclos=novos},true)}
 const cicloPorChave=k=>{const cs=ciclosAgora();return cs&&cs.lista.find(c=>c.chave===k)};
+/* Férias que o relatório do SRP já comprova entram sozinhas no saldo, no período aquisitivo que a data indica
+   (aquele cuja janela de concessão contém o início). Quem importou o relatório não precisa confirmar de novo.
+   Só fica na fila para a pessoa decidir o que é duvidoso: dias que já estão em outro período, férias que não cabem
+   no saldo daquele período, ou data que não cai em nenhuma janela. */
+function fAutoConfirma(){
+  if(!ferias||!ferias.admissao)return [];
+  const cs=ciclosAgora();if(!cs)return [];
+  const feitos=[];
+  for(const h of fFila()){
+    if(!h.sugestao||h.mesmo||h.parcial)continue;
+    const c=cs.lista.find(x=>x.chave===h.sugestao);if(!c)continue;
+    if(todosPeriodos().some(p=>sobrepoe(p,h)))continue;
+    if(fSaldo(c,dadosCiclo(c,false),null,todayISO).livre<fDur(h))continue;
+    dadosCiclo(c,true).periodos.push({id:novoIdFer(),ini:h.ini,fim:h.fim,estado:'usufruido',origem:h.origem,confirmado:true,auto:true});
+    feitos.push(h);fMemo={}}
+  return feitos}
 function acaoFila(t){const i=+t.closest('[data-fila]').dataset.fila,h=fFila()[i];if(!h)return;const acao=t.dataset.ff;
   const chocaOutro=(ini,fim,ignora)=>todosPeriodos().find(p=>p.id!==ignora&&sobrepoe(p,{ini,fim}));
   if(acao==='confirma'){const c=cicloPorChave(t.closest('[data-fila]').querySelector('[data-ff-ciclo]').value);if(!c)return;

@@ -570,23 +570,25 @@ caso('Férias — calendário','Feriado local acrescentado na tela entra no cale
   const c=p.w.cartinhasTeste.fer.contexto();
   return {ok:c.cal.feriadoDaLotacao('2026-06-13')&&c.cal.feriadoDaLotacao('2027-06-13')&&/Santo Antônio/.test(p.T('ferias')),obs:`13/06/2026: ${c.cal.feriadoDaLotacao('2026-06-13')} · 13/06/2027: ${c.cal.feriadoDaLotacao('2027-06-13')}`}});
 
-caso('Férias — histórico','Férias do relatório viram um período só, com fim de semana e feriado no meio, e esperam confirmação',()=>{const p=abre();
+caso('Férias — histórico','Férias do relatório viram um período só, com fim de semana e feriado no meio, e já entram no saldo sozinhas',()=>{const p=abre();
   p.importa(relFeriasOut());comPlano(p);const fila=p.w.cartinhasTeste.fer.fila();const t=p.T('ferias');
-  const ok=fila.length===1&&fila[0].ini==='2026-10-05'&&fila[0].fim==='2026-10-16'&&fila[0].origem==='relatorio'&&fila[0].sugestao==='2025-03-15'
-    &&/não entram no saldo/.test(t)&&/período achado no histórico ainda não foi confirmado/.test(t);
-  return {ok,obs:fila.map(h=>`${h.ini} a ${h.fim} (${h.origem}, sugestão ${h.sugestao})`).join(' · ')||'fila vazia'}});
+  const y=cicloDe(p,'2025-03-15').periodos;
+  const ok=fila.length===0&&y.length===1&&y[0].ini==='2026-10-05'&&y[0].fim==='2026-10-16'&&y[0].estado==='usufruido'&&y[0].origem==='relatorio'&&y[0].auto===true&&!/ainda não foi confirmado/.test(t)&&/Conferi os relatórios e já contei como férias tiradas: 05\/10\/2026 a 16\/10\/2026/.test(t);
+  return {ok,obs:y.map(h=>`${h.ini} a ${h.fim} (${h.estado}, ${h.origem}, auto ${h.auto})`).join(' · ')||'nenhum período'}});
 
-caso('Férias — histórico','Confirmar põe o período no período aquisitivo e tira 12 dias do saldo; reimportar não muda nada',()=>{const p=abre();
-  p.importa(relFeriasOut());comPlano(p);clica(p,'[data-fila="0"] [data-ff="confirma"]');
+caso('Férias — histórico','O relatório põe o período no período aquisitivo e tira 12 dias do saldo sozinho; reimportar não muda nada',()=>{const p=abre();
+  p.importa(relFeriasOut());comPlano(p);
   const y=cicloDe(p,'2025-03-15'),livre1=/Livre para planejar\s*18/.test(p.T('ferias'));
   p.importa(relFeriasOut());p.w.cartinhasTeste.fer.render();
   const y2=cicloDe(p,'2025-03-15');
-  const ok=y.periodos.length===1&&y.periodos[0].estado==='usufruido'&&y.periodos[0].confirmado&&livre1&&p.w.cartinhasTeste.fer.fila().length===0&&y2.periodos.length===1;
+  const ok=y.periodos.length===1&&y.periodos[0].estado==='usufruido'&&y.periodos[0].confirmado&&y.periodos[0].auto&&livre1&&p.w.cartinhasTeste.fer.fila().length===0&&y2.periodos.length===1;
   return {ok,obs:`períodos no período aquisitivo: ${y.periodos.length} · saldo livre 18: ${livre1} · depois de reimportar: fila ${p.w.cartinhasTeste.fer.fila().length}, períodos ${y2.periodos.length}`}});
 
-caso('Férias — histórico','A pessoa pode escolher outro período aquisitivo que não o sugerido, e é o que fica',()=>{const p=abre();
-  p.importa(relFeriasOut());comPlano(p);const s=p.d.querySelector('[data-fila="0"] [data-ff-ciclo]');s.value='2024-03-15';clica(p,'[data-fila="0"] [data-ff="confirma"]');
-  return {ok:cicloDe(p,'2024-03-15').periodos.length===1&&cicloDe(p,'2025-03-15').periodos.length===0,obs:`no período aquisitivo 2024/2025: ${cicloDe(p,'2024-03-15').periodos.length} · no sugerido: ${cicloDe(p,'2025-03-15').periodos.length}`}});
+caso('Férias — histórico','Quando as férias do relatório não cabem no saldo do período sugerido, ficam esperando e a pessoa escolhe outro',()=>{const p=abre();
+  comPlano(p);poePeriodo(p,'2025-03-15',{ini:'2026-01-05',fim:'2026-01-24',estado:'usufruido'});p.importa(relFeriasOut());p.w.cartinhasTeste.fer.render();
+  const ficou=V(p).fila().length===1&&cicloDe(p,'2025-03-15').periodos.length===1;           // 20 dias já tirados: 12 não cabem, a pessoa decide
+  const s=p.d.querySelector('[data-fila="0"] [data-ff-ciclo]');s.value='2024-03-15';clica(p,'[data-fila="0"] [data-ff="confirma"]');
+  return {ok:ficou&&cicloDe(p,'2024-03-15').periodos.length===1&&cicloDe(p,'2025-03-15').periodos.length===1,obs:`ficou na fila por não caber: ${ficou} · no 2024/2025: ${cicloDe(p,'2024-03-15').periodos.length} · no sugerido: ${cicloDe(p,'2025-03-15').periodos.length}`}});
 
 caso('Férias — histórico','Relatório igual a um período aprovado promove o período, sem criar outro',()=>{const p=abre();comPlano(p);
   poePeriodo(p,'2025-03-15',{ini:'2026-10-05',fim:'2026-10-16',estado:'aprovado'});p.importa(relFeriasOut());p.w.cartinhasTeste.fer.render();
@@ -601,7 +603,7 @@ caso('Férias — histórico','Relatório que coincide em parte pergunta qual va
   return {ok:perguntou&&/2026-10-17/.test(antes)&&y.fim==='2026-10-16'&&y.estado==='usufruido',obs:`perguntou: ${perguntou} · antes de escolher: até ${JSON.parse(antes)[0].fim} · depois: até ${y.fim}, ${y.estado}`}});
 
 caso('Férias — histórico','Mudar a admissão com períodos registrados: nada se move sem confirmação; cancelar devolve tudo',()=>{const p=abre();
-  p.importa(relFeriasOut());comPlano(p);clica(p,'[data-fila="0"] [data-ff="confirma"]');
+  p.importa(relFeriasOut());comPlano(p);
   const muda=()=>{clica(p,'#fAdmMuda');p.d.getElementById('fAdm').value='2020-06-01';clica(p,'#fAdmOk')};
   muda();const painel=/Conferir antes de mudar a data/.test(p.T('ferias')),igual=p.w.cartinhasTeste.fer.estado().admissao==='2020-03-15';
   clica(p,'#fRbCancela');const cancelou=p.w.cartinhasTeste.fer.estado().admissao==='2020-03-15'&&cicloDe(p,'2025-03-15').periodos.length===1;
@@ -1071,10 +1073,10 @@ caso('Férias — prazo','Aprovado de 02 a 31/12 e admissão corrigida para o pe
 
 caso('Férias — histórico','Relatório novo muda um período já confirmado (05–16/10 vira 05–19/10): a divergência aparece, nada duplica, o registrado vale até decidir, e a troca confere os outros períodos',()=>{
   const rel19=()=>relFeriasOut()+'\n'+[dia(17,10)+' Folga;',dia(18,10)+' Folga;',dia(19,10)+' Férias;'].join('\n');
-  const p=abre();p.importa(relFeriasOut());comPlano(p);clica(p,'[data-fila="0"] [data-ff="confirma"]');p.importa(rel19());V(p).render();
+  const p=abre();p.importa(relFeriasOut());comPlano(p);p.importa(rel19());V(p).render();
   const fila=V(p).fila(),t=p.T('ferias'),y0=JSON.stringify(cicloDe(p,'2025-03-15').periodos.map(x=>[x.ini,x.fim,x.estado]));
   clica(p,'[data-fila="0"] [data-ff="vale-relatorio"]');const y=cicloDe(p,'2025-03-15').periodos;
-  const q=abre();q.importa(relFeriasOut());comPlano(q);clica(q,'[data-fila="0"] [data-ff="confirma"]');poePeriodo(q,'2024-03-15',{ini:'2026-10-19',fim:'2026-10-19',estado:'usufruido'});q.importa(rel19());V(q).render();
+  const q=abre();q.importa(relFeriasOut());comPlano(q);poePeriodo(q,'2024-03-15',{ini:'2026-10-19',fim:'2026-10-19',estado:'usufruido'});q.importa(rel19());V(q).render();
   clica(q,'[data-fila="0"] [data-ff="vale-relatorio"]');const yq=cicloDe(q,'2025-03-15').periodos[0],recusou=/bate em outro período/.test(q.T('ferias'));
   const ok=fila.length===1&&fila[0].fim==='2026-10-19'&&/O relatório mudou um período já confirmado/.test(t)&&y0==='[["2026-10-05","2026-10-16","usufruido"]]'
     &&y.length===1&&y[0].fim==='2026-10-19'&&V(p).fila().length===0&&recusou&&yq.fim==='2026-10-16';
@@ -1153,7 +1155,7 @@ caso('Ponto facultativo','Reimportar atualiza o que veio do SRP e respeita o tip
 
 caso('Ponto facultativo','Na aba de férias: o facultativo do relatório não vira feriado para a regra de início, não parte um período já confirmado e não é tocado pelo lançamento',()=>{
   const rel=[16,17].map(d=>dia(d,11)+' Férias;').concat(dia(18,11)+' 08:00 Ponto facultativo;',[19,20].map(d=>dia(d,11)+' Férias;')).join('\n');
-  const p=abre();p.importa(rel);comPlano(p);const f0=V(p).fila().map(h=>h.ini+' a '+h.fim).join();clica(p,'[data-fila="0"] [data-ff="confirma"]');
+  const p=abre();p.importa(rel);comPlano(p);const f0=cicloDe(p,'2025-03-15').periodos.map(h=>h.ini+' a '+h.fim).join();
   const m=p.w.cartinhasTeste.estado().months['2026-11'];delete diaP(p,'2026-11-18').fac;m.meta.pv=3;p.w.cartinhasTeste.relerMeses();V(p).render();
   const per=cicloDe(p,'2025-03-15').periodos.map(x=>x.ini+' a '+x.fim).join(),fila=V(p).fila().length,c=V(p).contexto();
   const q=abre();q.importa(relFac());comPlano(q);const ini=V(q).inicio('2026-11-16'),ehFer=V(q).contexto().cal.feriadoDaLotacao('2026-11-18'),real=V(q).contexto().cal.feriadoDaLotacao('2026-11-02');

@@ -6,6 +6,14 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-14',
+    itens: [
+      'As férias que aparecem nos relatórios do SRP que você importa agora entram sozinhas no saldo, como já tiradas, no período aquisitivo certo pela data. Você não precisa mais confirmar o que já informou. Só pergunto quando não dá para ter certeza (por exemplo, quando os dias não cabem no saldo daquele período).',
+      'Em Férias, as quatro abas ficaram mais fáceis de ler: títulos maiores e em destaque, quadros com contorno visível, botões das seções com linha azul (a aberta fica toda azul) e textos de apoio maiores.',
+      'O botão de acrescentar férias à mão ficou discreto: as férias já tiradas vêm dos relatórios.',
+    ],
+  },
+  {
     data: '2026-12-13',
     itens: ['O Cartinhas agora se escreve cAirtinhas, e tem ícone novo: um envelope que também é balão de conversa, em amarelo e azul. Continua o mesmo aplicativo, com os mesmos dados e a mesma senha. No celular, o nome e o ícone podem demorar a mudar; no iPhone, para ver o ícone novo, adicione de novo à Tela de Início (o antigo segue funcionando).'],
   },
