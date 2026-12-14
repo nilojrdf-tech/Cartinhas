@@ -1,26 +1,34 @@
 'use strict';
-/* Assistente de ferias (fase 4: texto, com o audio mudo).
+/* Assistente de ferias (fase 4: texto com o audio mudo; fase 5: voz).
 
    O navegador fala com ESTE servidor por WebSocket; este servidor fala com o Gemini Live; o navegador
    nunca fala com o Google. As ferramentas do modelo sao as rotas do servico de ferias (contrato
    ferias/1), sempre com a conta da sessao. Nao existe ferramenta de gravar. O aceite da busca so vem
-   do botao Buscar da tela (mensagem "aceite"), nunca do modelo.
+   do botao Buscar da tela ou da frase exata dita por voz com a busca armada (plano 3.7), nunca do modelo.
 
-   Protocolo (JSON em quadros de texto)
-     do navegador: inicio {modo:'texto'} · texto {texto} · aceite {proposta, versao} · fim
-     do servidor:  pronto · estado {estado} · legenda {quem, texto} · entendi {proposta} ·
-                   opcoes {lista, frase} · aviso {codigo, frase} · fim {motivo} */
+   Protocolo (JSON em quadros de texto; audio em quadros binarios PCM)
+     do navegador: inicio {modo:'texto'|'voz'} · texto {texto} · aceite {proposta, versao} ·
+                   mostrei {proposta, versao} · interrompe · fim · [binario: PCM 16 kHz, 16 bits, mono]
+     do servidor:  pronto {modo} · estado {ouvindo|pensando|falando|parado} · legenda {quem, texto} ·
+                   entendi {proposta} · opcoes {lista, frase} · correcao {frase, suspensa?} · interrompido ·
+                   aviso {codigo, frase} · fim {motivo} · [binario: PCM 24 kHz, 16 bits, mono] */
 
 const crypto = require('node:crypto');
 const ws = require('./ws');
 const custo = require('./assistente-custo');
 const google = require('./assistente-google');
+const { confere, esperadoDe, prepara } = require('./assistente-confere');
 const { anota } = require('./banco');
 
 const BILHETE_MS = 30 * 1000;
 const FERRAMENTA_PARA_OPERACAO = { situacao_ferias: 'situacao', propor_preferencias: 'propor', buscar_opcoes: 'buscar', validar_periodo: 'validar' };
 const ENVELOPE = ['contrato', 'motor', 'regras', 'revDoc', 'referencia', 'requisicao'];
 const INATIVO_MS = 100 * 1000;
+const ARMADO_MS = 90 * 1000;              // a busca armada por voz vale por 90 s
+const MAX_QUADRO_AUDIO = 16 * 1024;       // bytes de microfone por quadro (o navegador manda ~3 KB)
+const MAX_AUDIO_PERDIDO = 20;             // quadros de voz que nao couberam na fila antes de cortar a fala
+/* Frases que valem como "Buscar" (a fala final INTEIRA, normalizada). "Pode" sozinho, "ok" e "sim" nao valem. */
+const FRASES_ACEITE = new Set(['pode buscar', 'buscar essas opcoes', 'sim busca', 'busca']);
 
 /* o modelo as vezes manda numero como texto e campo vazio: arruma antes de o servico validar */
 function arruma(a) {
@@ -36,10 +44,11 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
   const bilhetes = new Map();
   const sessoes = new Set();
   const ligado = () => !!(cfg.iaLigada && cfg.iaChave);
+  const vozLigada = () => ligado() && !!cfg.iaVozLigada;
 
   function estado(contaId) {
     return {
-      ligada: ligado(), versaoAviso: custo.VERSAO_AVISO,
+      ligada: ligado(), voz: vozLigada(), versaoAviso: custo.VERSAO_AVISO,
       consentimento: custo.consentimento(db, contaId),
       limites: { turnosPorSessao: custo.LIMITES.turnosPorSessao, segundosPorSessao: custo.LIMITES.segundosPorSessao, caracteresPorTexto: custo.LIMITES.caracteresPorTexto },
     };
@@ -72,9 +81,13 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
 
   function abreSessao(conn, conta) {
     const s = {
-      conta, conn, live: null, reserva: null, iniciada: false, pronta: false, fechada: false, inicio: agora(),
+      conta, conn, live: null, reserva: null, iniciada: false, pronta: false, fechada: false, inicio: agora(), voz: false,
       turnos: 0, chamadasSessao: 0, chamadasTurno: 0, emTurno: false, legenda: '', usoTurno: null, custoMicro: 0, recebeuUso: false,
-      encerrarNoFim: false, timers: [],
+      encerrarNoFim: false, timers: [], cadeia: Promise.resolve(),
+      // voz
+      entrada: '', falou: false, perdidos: 0, descarta: false,
+      esperado: null, emCorrecao: false,
+      ultimoEntendi: null, mostrada: null, armado: null, aceitouPorVoz: null, buscouNoTurno: false,
     };
     sessoes.add(s);
     const envia = (o) => { if (!s.fechada) { try { conn.enviaTexto(JSON.stringify(o)); } catch (_) { /* ja caiu */ } } };
@@ -98,13 +111,76 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
     }
     s.encerra = encerra;
 
+    /* limites da conta e da sessao antes de abrir mais um turno; devolve null se pode */
+    function limiteDoTurno() {
+      const u = custo.usoDaConta(db, conta.id, agora());
+      if (u.turnosHoje + s.turnos >= custo.LIMITES.mensagensPorDia) return { codigo: 'LIMITE_DIA', frase: 'Você usou as mensagens de hoje. Volte amanhã ou use os controles da tela.' };
+      if (u.turnosMes + s.turnos >= custo.LIMITES.mensagensPorMes) return { codigo: 'LIMITE_MES', frase: 'Você usou as mensagens do mês.' };
+      if (s.turnos >= custo.LIMITES.turnosPorSessao) return { codigo: 'LIMITE_TURNOS', frase: 'Chegamos ao limite desta conversa.' };
+      return null;
+    }
+
+    /* Em voz o turno nasce quando algo chega: a fala da pessoa ou a resposta do modelo. */
+    function turnoDeVoz() {
+      if (!s.voz || s.emTurno) return true;
+      const l = limiteDoTurno();
+      if (l) { aviso(l.codigo, l.frase); encerra('limite'); return false; }
+      s.turnos++; s.emTurno = true; s.falou = false; s.descarta = false; s.perdidos = 0;
+      s.emCorrecao = false; s.esperado = null; s.buscouNoTurno = false;
+      return true;
+    }
+
+    /* A fala da pessoa vira legenda antes da resposta; se a busca esta armada e a fala inteira e uma das
+       frases fechadas, vale como o toque em Buscar (plano 3.7). */
+    function soltaEntrada() {
+      const f = s.entrada.trim(); s.entrada = '';
+      if (!f) return;
+      envia({ tipo: 'legenda', quem: 'voce', texto: f });
+      const a = s.armado;
+      if (!s.voz || !a) return;
+      if (agora() - a.em > ARMADO_MS) { s.armado = null; return; }
+      if (FRASES_ACEITE.has(prepara(f))) { s.armado = null; s.mostrada = null; s.aceitouPorVoz = { proposta: a.id, versao: a.versao }; }
+    }
+
+    /* Confere o que o modelo falou com o que o motor calculou. Uma tentativa de correcao; na segunda
+       divergencia a leitura desse resultado e suspensa e o cartao da tela segue como a verdade. */
+    function conferencia(fala) {
+      const esp = s.esperado; s.esperado = null;
+      if (!s.voz || !esp) return;
+      const r = confere(esp, fala);
+      try { anota(db, conta.id, 'assistente.confere', r.estado + (s.emCorrecao ? ' (correcao)' : '')); } catch (_) { /* so registro */ }
+      if (r.estado === 'ok') { s.emCorrecao = false; return; }
+      if (!s.emCorrecao) {
+        s.emCorrecao = true; s.esperado = esp;
+        envia({ tipo: 'correcao', frase: esp.frase });
+        s.emTurno = true; s.falou = false; s.descarta = false; s.perdidos = 0;
+        envia({ tipo: 'estado', estado: 'pensando' });
+        s.live.manda({ realtimeInput: { text: `Corrija em voz alta: comece dizendo "Corrigindo:" e leia exatamente esta frase, sem mudar nada: ${esp.frase}` } });
+      } else {
+        s.emCorrecao = false;
+        envia({ tipo: 'correcao', frase: esp.frase, suspensa: true });
+        aviso('NARRACAO_SUSPENSA', 'Não consegui ler esse resultado com segurança. Confira no cartão da tela.');
+      }
+    }
+
     function fimDoTurno() {
+      soltaEntrada();
       s.emTurno = false; s.chamadasTurno = 0;
       if (s.usoTurno) { const c = custo.custoDoUso(s.usoTurno); if (c != null) { s.custoMicro += c; s.recebeuUso = true; } s.usoTurno = null; }
-      if (s.legenda.trim()) envia({ tipo: 'legenda', quem: 'assistente', texto: s.legenda.trim() });
-      s.legenda = '';
-      envia({ tipo: 'estado', estado: 'parado' });
-      if (s.encerrarNoFim) encerra('despedida');
+      const fala = s.legenda.trim(); s.legenda = '';
+      if (fala) envia({ tipo: 'legenda', quem: 'assistente', texto: fala });
+      if (s.voz) conferencia(fala);
+      if (!s.emTurno) {
+        envia({ tipo: 'estado', estado: s.voz ? 'ouvindo' : 'parado' });
+        // aceite por voz: se o modelo nao buscou sozinho, manda a instrucao de buscar
+        if (s.aceitouPorVoz && s.pronta) {
+          const a = s.aceitouPorVoz; s.aceitouPorVoz = null;
+          if (!s.buscouNoTurno) aceite(a.proposta, a.versao, true).catch(() => encerra('erro'));
+        }
+        // arma a busca por voz: so depois de a tela mostrar o "Entendi assim" e o assistente terminar de falar
+        else if (s.voz && s.mostrada && !s.armado) s.armado = { ...s.mostrada, em: agora() };
+      }
+      if (s.encerrarNoFim && !s.emTurno) encerra('despedida');
     }
 
     async function chamaFerramenta(c) {
@@ -112,34 +188,93 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       if (c.name === 'encerrar_conversa') { s.encerrarNoFim = true; return { frase: 'Conversa encerrada.' }; }
       if (!op) return { erro: 'ferramenta_desconhecida', frase: 'Não conheço essa ferramenta.' };
       if (++s.chamadasTurno > custo.LIMITES.chamadasPorTurno || ++s.chamadasSessao > 20) return { erro: 'LIMITE_CHAMADAS', frase: 'Já consultei o que podia nesta conversa.' };
+      if (op === 'buscar') s.buscouNoTurno = true;
       let r;
       try { r = await ferias.executa(conta, op, arruma(c.args)); }
       catch (e) { return { erro: e.codigo || 'falhou', frase: e.recado || 'Não consegui consultar agora.' }; }
-      if (r && r.id && r.versao && !r.erro && op === 'propor') envia({ tipo: 'entendi', proposta: { id: r.id, versao: r.versao, entendi: r.entendi, duvidas: r.duvidas, frase: r.frase } });
+      if (r && r.id && r.versao && !r.erro && op === 'propor') {
+        envia({ tipo: 'entendi', proposta: { id: r.id, versao: r.versao, entendi: r.entendi, duvidas: r.duvidas, frase: r.frase } });
+        // nova proposta: a busca por voz desarma ate a tela mostrar esta e o assistente terminar de falar
+        s.mostrada = null; s.armado = null;
+        s.ultimoEntendi = (r.duvidas && r.duvidas.length) ? null : { id: r.id, versao: r.versao };
+      }
       if (r && r.opcoes && op === 'buscar') envia({ tipo: 'opcoes', lista: r.opcoes, frase: r.frase });
+      if (s.voz && !r.erro) { const e = esperadoDe(op, r); if (e) s.esperado = e; }
       const f = {}; for (const [k, v] of Object.entries(r || {})) if (!ENVELOPE.includes(k)) f[k] = v;
       return f;
+    }
+
+    /* o audio da resposta: em voz vai para o navegador (se a fila nao acompanhar, corta a fala); em texto some */
+    function audioDoModelo(partes) {
+      if (!s.voz || s.descarta) return;
+      for (const p of partes || []) {
+        const d = p && p.inlineData && p.inlineData.data;
+        if (!d) continue;
+        if (!s.falou) { s.falou = true; envia({ tipo: 'estado', estado: 'falando' }); }
+        let ok = false;
+        try { ok = conn.enviaBinario(Buffer.from(d, 'base64')); } catch (_) { ok = false; }
+        if (ok === false && ++s.perdidos >= MAX_AUDIO_PERDIDO) {
+          s.descarta = true;
+          aviso('AUDIO_ATRASADO', 'A conexão está lenta. Leia o que aparece na tela.');
+          envia({ tipo: 'interrompido' });
+          return;
+        }
+      }
     }
 
     async function doGoogle(m) {
       if (s.fechada) return;
       if (m.usageMetadata) s.usoTurno = m.usageMetadata;
+      const c = m.serverContent;
+      if (c && c.inputTranscription && c.inputTranscription.text) {
+        if (!turnoDeVoz()) return;
+        s.entrada += c.inputTranscription.text;
+      }
       if (m.toolCall) {
+        if (!turnoDeVoz()) return;
+        soltaEntrada();
+        if (s.aceitouPorVoz) await aceiteJaDito();
+        if (s.voz) envia({ tipo: 'estado', estado: 'pensando' });
         const respostas = [];
-        for (const c of m.toolCall.functionCalls || []) respostas.push({ id: c.id, name: c.name, response: await chamaFerramenta(c) });
+        for (const f of m.toolCall.functionCalls || []) respostas.push({ id: f.id, name: f.name, response: await chamaFerramenta(f) });
         if (!s.fechada && s.live) s.live.manda({ toolResponse: { functionResponses: respostas } });
       }
       if (m.goAway) aviso('GOAWAY', 'O assistente vai encerrar em instantes.');
-      const c = m.serverContent;
       if (!c) return;
-      if (c.outputTranscription && c.outputTranscription.text) s.legenda += c.outputTranscription.text;
-      /* o audio vem sempre e e jogado fora: no modo texto nada de som sai do servidor */
+      if (c.interrupted) {
+        // a pessoa falou por cima: corta o som, guarda o que ja foi dito e desarma a busca por voz
+        s.armado = null; s.esperado = null;
+        const parcial = s.legenda.trim(); s.legenda = '';
+        if (parcial) envia({ tipo: 'legenda', quem: 'assistente', texto: parcial + ' …' });
+        s.descarta = false; s.falou = false; s.perdidos = 0;
+        envia({ tipo: 'interrompido' });
+      }
+      const parts = c.modelTurn && c.modelTurn.parts;
+      if (parts && s.voz) { if (!turnoDeVoz()) return; soltaEntrada(); audioDoModelo(parts); }
+      if (c.outputTranscription && c.outputTranscription.text) {
+        if (!turnoDeVoz()) return;
+        soltaEntrada();
+        s.legenda += c.outputTranscription.text;
+      }
       if (c.turnComplete) fimDoTurno();
     }
 
-    async function inicio() {
+    /* o aceite foi dito por voz: registra agora, para uma busca que o modelo tente neste mesmo turno passar */
+    async function aceiteJaDito() {
+      const a = s.aceitouPorVoz; if (!a) return;
+      try { await ferias.executa(conta, 'aceitar', { proposta: a.proposta, versao: a.versao }); }
+      catch (_) { s.aceitouPorVoz = null; }
+    }
+
+    async function inicio(modo) {
       if (s.iniciada) return;
       s.iniciada = true;
+      if (modo === 'voz') {
+        const cs = custo.consentimento(db, conta.id);
+        if (!vozLigada()) { aviso('VOZ_DESLIGADA', 'A voz não está ligada. Converse por escrito.'); return encerra('modo'); }
+        if (!cs || !cs.voz) { aviso('SEM_CONSENTIMENTO_VOZ', 'Aceite o aviso da voz antes de falar.'); return encerra('modo'); }
+        s.voz = true;
+      }
       const daConta = [...sessoes].filter((x) => x !== s && x.conta.id === conta.id).length;
       const r = custo.reserva(db, conta.id, { agoraMs: agora(), orcamentoUsd: cfg.iaOrcamentoUsd, sessoesAbertas: sessoes.size - 1, daConta });
       if (r.recusa) { aviso(r.recusa, r.recado); return encerra('recusada'); }
@@ -147,7 +282,8 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       try {
         s.live = await abreLive({
           endereco: cfg.iaEndereco, chave: cfg.iaChave, modelo: cfg.iaModelo, voz: cfg.iaVoz,
-          aoMensagem: (m) => { doGoogle(m).catch((e) => { console.error('assistente:', e.message); encerra('erro'); }); },
+          // uma mensagem por vez, na ordem em que o Google mandou
+          aoMensagem: (m) => { s.cadeia = s.cadeia.then(() => doGoogle(m)).catch((e) => { console.error('assistente:', e.message); encerra('erro'); }); },
           aoFechar: () => encerra('google_fechou'),
         });
       } catch (e) {
@@ -158,8 +294,8 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       if (s.fechada) { s.live.fecha(); return; }
       s.pronta = true;
       s.limiteTempo = setTimeout(() => encerra('tempo'), custo.LIMITES.segundosPorSessao * 1000);
-      anota(db, conta.id, 'assistente.abriu', 'texto');
-      envia({ tipo: 'pronto', limites: { turnos: custo.LIMITES.turnosPorSessao, segundos: custo.LIMITES.segundosPorSessao } });
+      anota(db, conta.id, 'assistente.abriu', s.voz ? 'voz' : 'texto');
+      envia({ tipo: 'pronto', modo: s.voz ? 'voz' : 'texto', limites: { turnos: custo.LIMITES.turnosPorSessao, segundos: custo.LIMITES.segundosPorSessao } });
     }
 
     function texto(t) {
@@ -167,26 +303,35 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       if (typeof t !== 'string' || !t.trim()) return;
       if (t.length > custo.LIMITES.caracteresPorTexto) return aviso('TEXTO_LONGO', 'Escreva uma mensagem menor.');
       if (s.emTurno) return aviso('ESPERE', 'Espere a resposta terminar.');
-      const u = custo.usoDaConta(db, conta.id, agora());
-      if (u.turnosHoje + s.turnos >= custo.LIMITES.mensagensPorDia) { aviso('LIMITE_DIA', 'Você usou as mensagens de hoje. Volte amanhã ou use os controles da tela.'); return encerra('limite'); }
-      if (u.turnosMes + s.turnos >= custo.LIMITES.mensagensPorMes) { aviso('LIMITE_MES', 'Você usou as mensagens do mês.'); return encerra('limite'); }
-      if (s.turnos >= custo.LIMITES.turnosPorSessao) { aviso('LIMITE_TURNOS', 'Chegamos ao limite desta conversa.'); return encerra('limite'); }
-      s.turnos++; s.emTurno = true;
+      const l = limiteDoTurno();
+      if (l) { aviso(l.codigo, l.frase); return encerra('limite'); }
+      s.turnos++; s.emTurno = true; s.falou = false; s.descarta = false; s.perdidos = 0; s.emCorrecao = false; s.esperado = null; s.buscouNoTurno = false;
+      s.armado = null;
       envia({ tipo: 'legenda', quem: 'voce', texto: t });
       envia({ tipo: 'estado', estado: 'pensando' });
       s.live.manda({ realtimeInput: { text: t } });
     }
 
-    async function aceite(p, v) {
+    async function aceite(p, v, porVoz = false) {
       if (!s.pronta) return aviso('AINDA_NAO', 'Espere a conexão terminar.');
       if (s.emTurno) return aviso('ESPERE', 'Espere a resposta terminar.');
       let r;
       try { r = await ferias.executa(conta, 'aceitar', { proposta: p, versao: v }); }
       catch (e) { return aviso(e.codigo || 'falhou', e.recado || 'Não consegui registrar o aceite.'); }
       if (!r.aceito) return aviso('SEM_ACEITE', r.frase || 'Confira o que entendi e toque em Buscar.');
-      s.emTurno = true;
+      s.armado = null; s.mostrada = null;
+      s.emTurno = true; s.falou = false; s.descarta = false; s.perdidos = 0; s.buscouNoTurno = false;
+      try { anota(db, conta.id, 'assistente.aceite', porVoz ? 'voz' : 'botao'); } catch (_) { /* so registro */ }
       envia({ tipo: 'estado', estado: 'pensando' });
-      s.live.manda({ realtimeInput: { text: `A pessoa tocou em Buscar. Chame buscar_opcoes com proposta "${r.id}" e versao ${r.versao}, e leia só a primeira opção.` } });
+      s.live.manda({ realtimeInput: { text: `A pessoa ${porVoz ? 'disse "pode buscar"' : 'tocou em Buscar'}. Chame buscar_opcoes com proposta "${r.id}" e versao ${r.versao}, e leia só a primeira opção.` } });
+    }
+
+    /* a tela mostrou o "Entendi assim" desta versao: a busca por voz pode armar quando o assistente terminar */
+    function mostrei(p, v) {
+      const u = s.ultimoEntendi;
+      if (!s.voz || !u || u.id !== p || u.versao !== v) return;
+      s.mostrada = u;
+      if (!s.emTurno && !s.armado) s.armado = { ...u, em: agora() };
     }
 
     conn.on('texto', (txt) => {
@@ -194,14 +339,22 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
       let m; try { m = JSON.parse(txt); } catch (_) { return conn.fecha(1007, 'json'); }
       if (!m || typeof m !== 'object') return;
       if (m.tipo === 'inicio') {
-        if (m.modo !== 'texto') { aviso('MODO', 'Por enquanto o assistente só conversa por texto.'); return encerra('modo'); }
-        inicio().catch((e) => { console.error('assistente:', e.message); encerra('erro'); });
+        if (m.modo !== 'texto' && m.modo !== 'voz') { aviso('MODO', 'Modo de conversa desconhecido.'); return encerra('modo'); }
+        inicio(m.modo).catch((e) => { console.error('assistente:', e.message); encerra('erro'); });
       } else if (m.tipo === 'texto') texto(m.texto);
       else if (m.tipo === 'aceite') aceite(m.proposta, m.versao).catch(() => encerra('erro'));
+      else if (m.tipo === 'mostrei') mostrei(m.proposta, m.versao);
+      else if (m.tipo === 'interrompe') { s.descarta = true; s.armado = null; envia({ tipo: 'interrompido' }); }
       else if (m.tipo === 'fim') encerra('pessoa');
     });
+    /* microfone: o navegador manda PCM 16 kHz; so segue para o Google em conversa de voz */
+    conn.on('binario', (b) => {
+      if (!s.voz || !s.pronta || s.fechada || !s.live) return;
+      if (!b || !b.length || b.length > MAX_QUADRO_AUDIO || b.length % 2) return;
+      s.live.manda({ realtimeInput: { audio: { data: Buffer.from(b).toString('base64'), mimeType: 'audio/pcm;rate=16000' } } });
+    });
     conn.on('fecha', () => encerra('navegador'));
-    conn.on('lotado', () => encerra('lotado'));
+    conn.on('lotado', () => { if (!s.voz) encerra('lotado'); });   // em voz, a fila cheia corta o audio; nao derruba a conversa
   }
 
   function fechaConta(contaId, motivo) {
@@ -212,4 +365,4 @@ function criaAssistente({ db, cfg, ferias, agora = () => Date.now(), abreLive = 
   return { estado, bilhete, upgrade, fechaConta, fechaTudo, sessoesAbertas: () => sessoes.size, ligado };
 }
 
-module.exports = { criaAssistente, arruma };
+module.exports = { criaAssistente, arruma, FRASES_ACEITE };

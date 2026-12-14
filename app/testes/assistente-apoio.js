@@ -95,12 +95,12 @@ function abreWs(base, nav, bilhete, origem) {
   return new Promise((resolve, reject) => {
     const alvo = base.replace('http', 'ws') + '/api/assistente/ao-vivo?b=' + encodeURIComponent(bilhete);
     const w = new WebSocket(alvo, { headers: { cookie: nav.cookie(), origin: origem || base } });
-    const msgs = []; let espera1 = null, fechou = null;
-    w.addEventListener('message', (ev) => { const m = JSON.parse(ev.data); msgs.push(m); if (espera1 && espera1.f(m)) { const e = espera1; espera1 = null; clearTimeout(e.t); e.ok(m); } });
+    const msgs = [], bins = []; let espera1 = null, fechou = null; w.binaryType = 'arraybuffer';
+    w.addEventListener('message', (ev) => { if (typeof ev.data !== 'string') { bins.push(Buffer.from(ev.data)); return; } const m = JSON.parse(ev.data); msgs.push(m); if (espera1 && espera1.f(m)) { const e = espera1; espera1 = null; clearTimeout(e.t); e.ok(m); } });
     w.addEventListener('close', (ev) => { fechou = ev.code; if (espera1) { const e = espera1; espera1 = null; clearTimeout(e.t); e.no(new Error('fechou antes (' + ev.code + ')')); } });
     w.addEventListener('error', () => reject(new Error('recusado no upgrade')));
     w.addEventListener('open', () => resolve({
-      w, msgs, manda: (o) => w.send(JSON.stringify(o)),
+      w, msgs, bins, manda: (o) => w.send(JSON.stringify(o)), mandaBin: (b) => w.send(b),
       ate: (f, ms = 4000) => { const j = msgs.find(f); if (j) return Promise.resolve(j); return new Promise((ok2, no) => { const t = setTimeout(() => { espera1 = null; no(new Error('prazo; vi: ' + JSON.stringify(msgs.map((m) => m.tipo)))); }, ms); espera1 = { f, ok: ok2, no, t }; }); },
       fechou: () => fechou,
     }));
@@ -108,11 +108,11 @@ function abreWs(base, nav, bilhete, origem) {
 }
 
 async function sobe(extra = {}) {
-  const google = await googleFalso(extra.google);
+  const google = await (extra.criaGoogle || googleFalso)(extra.google);
   const enviadas = [];
   const postal = { modo: 'teste', async envia(msg) { enviadas.push(msg); return { modo: 'teste', para: msg.para }; } };
   const app = cria({ arquivo: ':memory:', porta: 0, endereco: '', adminMatricula: ADMIN.matricula, adminEmail: ADMIN.email, postal,
-    iaLigada: extra.ligada !== false, iaChave: CHAVE, iaEndereco: google.url, iaOrcamentoUsd: extra.orcamento || 5, agoraFerias: () => HOJE });
+    iaLigada: extra.ligada !== false, iaVozLigada: !!extra.voz, iaChave: CHAVE, iaEndereco: google.url, iaOrcamentoUsd: extra.orcamento || 5, agoraFerias: () => HOJE });
   const base = `http://127.0.0.1:${await app.escuta()}`;
   const p = navegador(base);
   await p.post('/api/recuperar', { matricula: ADMIN.matricula });
@@ -124,11 +124,11 @@ async function sobe(extra = {}) {
   ponto.gravaDoc(app.db, { id: cid }, 'ferias', { rev: 0, valor: JSON.parse(JSON.stringify(CENARIOS.sem_ciclo_gravado.ferias)) });
   return { app, base, nav, google, cid, fecha: async () => { await app.fecha(); await google.fecha(); } };
 }
-const consente = (nav) => nav.post('/api/assistente/consentimento', { versao: custo.VERSAO_AVISO, texto: true, voz: false });
-async function conversa(c, origem) {
+const consente = (nav, voz = false) => nav.post('/api/assistente/consentimento', { versao: custo.VERSAO_AVISO, texto: true, voz });
+async function conversa(c, origem, modo = 'texto') {
   const b = (await c.nav.post('/api/assistente/bilhete')).dado.bilhete;
   const k = await abreWs(c.base, c.nav, b, origem);
-  k.manda({ tipo: 'inicio', modo: 'texto' });
+  k.manda({ tipo: 'inicio', modo });
   await k.ate((m) => m.tipo === 'pronto' || m.tipo === 'fim');
   return k;
 }

@@ -31,6 +31,10 @@ const SUITES = [
   { nome: 'WebSocket do servidor (núcleo)', cwd: APP, arquivo: 'testes/ws.test.js' },
   { nome: 'Assistente de férias (texto, áudio mudo)', cwd: APP, arquivo: 'testes/assistente.test.js' },
   { nome: 'Tela do assistente de férias', cwd: APP, arquivo: 'testes/assistente-tela.test.js' },
+  { nome: 'Assistente: conferência dos números falados', cwd: APP, arquivo: 'testes/assistente-confere.test.js' },
+  { nome: 'Assistente por voz (servidor)', cwd: APP, arquivo: 'testes/assistente-voz.test.js' },
+  { nome: 'Áudio do assistente no navegador', cwd: APP, arquivo: 'testes/assistente-audio.test.js' },
+  { nome: 'Tela do assistente por voz', cwd: APP, arquivo: 'testes/assistente-tela-voz.test.js' },
   { nome: 'Globo igual ao do Atlas', cwd: APP, arquivo: 'testes/globo.test.js' },
 ];
 

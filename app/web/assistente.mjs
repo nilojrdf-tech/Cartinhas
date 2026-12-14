@@ -8,6 +8,7 @@
    está ligado. Com o assistente desligado, nada disto aparece. */
 
 import { carregaTexturas, montaGlobo } from './globo.mjs';
+import { criaAudio, audioSuportado } from './assistente-audio.mjs';
 
 const TEXTOS = {
   parado: 'Toque para conversar sobre as suas férias.',
@@ -57,6 +58,12 @@ const CSS = `
 #cartinhas-ia .ia-peq{font-size:12px;opacity:.8;margin:6px 0 0}
 #cartinhas-ia button.pri{background:#003e6b;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
 #cartinhas-ia button.sec{background:none;border:1px solid var(--line,#99a);color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+#cartinhas-ia .ia-mic{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--line,#ccd);background:#fff4d6;color:#4a3500;font-size:13px}
+#cartinhas-ia .ia-mic[hidden]{display:none}
+#cartinhas-ia .ia-mic i{width:10px;height:10px;border-radius:50%;background:#c62828;flex:none}
+#cartinhas-ia .ia-mic .barra{flex:1;height:6px;background:#0002;border-radius:3px;overflow:hidden}
+#cartinhas-ia .ia-mic .barra b{display:block;height:100%;width:0;background:#003e6b;transition:width .08s}
+#cartinhas-ia .ia-mic button{font-size:12px;padding:3px 8px}
 #cartinhas-ia button:disabled{opacity:.5;cursor:default}
 @media (max-width:700px){#cartinhas-ia{bottom:70px}}
 `;
@@ -67,9 +74,11 @@ export function criaAssistente(opc) {
   const WS = opc.WebSocket || WebSocket;
   const ponte = opc.ponte || { ativo: () => true, marca: () => false };
   const base = opc.base || '';
+  const fazAudio = opc.criaAudio || criaAudio;
+  const temAudio = opc.audioSuportado || audioSuportado;
   const reduzMovimento = () => !!(opc.reduzMovimento != null ? opc.reduzMovimento : (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
   const e = {};            // elementos
-  const s = { estado: null, ws: null, pronto: false, aguardando: false, proposta: null, globo: null, diametro: 64, texturas: null, aberto: false, falhaGlobo: false };
+  const s = { estado: null, ws: null, pronto: false, aguardando: false, proposta: null, globo: null, diametro: 64, texturas: null, aberto: false, falhaGlobo: false, modo: 'texto', audio: null };
 
   const el = (tag, atrib, ...filhos) => {
     const x = doc.createElement(tag);
@@ -92,7 +101,13 @@ export function criaAssistente(opc) {
     e.entrada = el('textarea', { rows: '1', maxlength: '4000', 'aria-label': 'Escreva para o assistente', placeholder: 'Escreva aqui…' });
     e.enviar = el('button', { type: 'button', class: 'pri', texto: 'Enviar' });
     e.pe = el('div', { class: 'ia-pe', hidden: '' }, e.entrada, e.enviar);
-    e.painel.append(e.topo, e.corpo, e.pe);
+    e.micNivel = el('b');
+    e.micFone = el('input', { type: 'checkbox', id: 'ia-fone' });
+    e.micParar = el('button', { type: 'button', class: 'sec', texto: 'Interromper' });
+    e.mic = el('div', { class: 'ia-mic', role: 'status', hidden: '' }, el('i', { 'aria-hidden': 'true' }), el('span', { texto: 'Microfone ligado' }), el('span', { class: 'barra', 'aria-hidden': 'true' }, e.micNivel), el('label', {}, e.micFone, ' fone'), e.micParar);
+    e.painel.append(e.topo, e.corpo, e.mic, e.pe);
+    e.micFone.addEventListener('change', () => { if (s.audio) s.audio.setFone(e.micFone.checked); });
+    e.micParar.addEventListener('click', interrompe);
     e.botao = el('button', { type: 'button', class: 'ia-globo', 'aria-label': TEXTOS.parado, title: TEXTOS.parado, 'aria-expanded': 'false' });
     e.canvas = el('canvas', { 'aria-hidden': 'true' });
     e.botao.append(e.canvas);
@@ -149,8 +164,13 @@ export function criaAssistente(opc) {
       el('p', { class: 'ia-peq', texto: 'O assistente só ajuda com a programação de férias e não grava nada: quem marca é você.' }),
     );
     const b = el('button', { type: 'button', class: 'pri', texto: 'Conversar por escrito' });
-    b.addEventListener('click', inicia);
+    b.addEventListener('click', () => inicia('texto'));
     e.corpo.append(b);
+    if (s.estado.voz && temAudio()) {
+      const v = el('button', { type: 'button', class: 'sec', style: 'margin-left:8px', texto: s.estado.consentimento.voz ? 'Conversar por voz' : 'Ativar a voz' });
+      v.addEventListener('click', () => { if (s.estado.consentimento.voz) inicia('voz'); else { e.corpo.textContent = ''; mostraConsentimentoVoz(); } });
+      e.corpo.append(v);
+    }
     b.focus({ preventScroll: true });
   }
 
@@ -183,6 +203,32 @@ export function criaAssistente(opc) {
     caixaTexto.focus({ preventScroll: true });
   }
 
+  function mostraConsentimentoVoz() {
+    const caixa = el('input', { type: 'checkbox', id: 'ia-ac-voz' });
+    e.corpo.append(
+      el('h3', { texto: 'Antes de conversar por voz' }),
+      el('p', { texto: 'Por voz, o som do seu microfone é enviado em tempo real ao Google, que o transforma em texto e responde falando. Só funciona enquanto a conversa está aberta, e um indicador de microfone fica sempre visível.' }),
+      el('p', { texto: 'O Cartinhas não grava o áudio nem o texto da conversa. O que o Google faz com o que recebe segue as regras dele. Evite falar nomes, matrículas ou assuntos que não sejam as suas férias, e use em lugar onde ninguém ouça por perto.' }),
+      el('p', { texto: 'Os números que o assistente fala são conferidos pelo programa; se algo não bater, ele corrige ou a tela vale mais que a voz.' }),
+      el('label', {}, caixa, ' Aceito conversar por voz com o assistente.'),
+    );
+    const ok = el('button', { type: 'button', class: 'pri', texto: 'Aceitar', disabled: '' });
+    const nao = el('button', { type: 'button', class: 'sec', texto: 'Agora não' });
+    caixa.addEventListener('change', () => { ok.disabled = !caixa.checked; });
+    nao.addEventListener('click', () => mostra());
+    ok.addEventListener('click', async () => {
+      ok.disabled = true;
+      try {
+        const r = await post('/api/assistente/consentimento', { versao: s.estado.versaoAviso, texto: true, voz: true });
+        if (!r.ok) throw new Error('recusado');
+        s.estado = await r.json();
+      } catch (_) { e.corpo.append(el('p', { class: 'ia-aviso', texto: TEXTOS.erro })); ok.disabled = false; return; }
+      mostra();
+    });
+    e.corpo.append(el('div', { class: 'row', style: 'display:flex;gap:8px;margin-top:8px' }, ok, nao));
+    caixa.focus({ preventScroll: true });
+  }
+
   async function desliga() {
     try { await $f(base + '/api/assistente/consentimento', { method: 'DELETE', headers: { 'x-cartinhas': '1' } }); } catch (_) { /* tenta de novo depois */ }
     if (s.ws) fimDaConversa('revogou', true);
@@ -200,20 +246,39 @@ export function criaAssistente(opc) {
   function fala(quem, texto) { const l = log(); if (!l) return; l.append(el('p', { class: quem === 'voce' ? 'voce' : 'asst', texto })); rola(); }
   function aviso(texto) { const l = log(); (l || e.corpo).append(el('p', { class: 'ia-aviso', texto })); rola(); }
 
-  async function inicia() {
-    e.corpo.textContent = ''; s.pronto = false; s.proposta = null;
+  async function inicia(modo = 'texto') {
+    e.corpo.textContent = ''; s.pronto = false; s.proposta = null; s.modo = modo;
     s.ws = {}; mostraConversa(); aviso('Conectando…');
+    if (modo === 'voz') {                                  // o microfone só abre por um toque da pessoa, com o indicador à vista
+      try {
+        s.audio = fazAudio({
+          fone: e.micFone.checked,
+          aoQuadro: (buf) => { if (s.ws && s.ws.send && s.pronto && s.ws.readyState === 1) s.ws.send(buf); },
+          aoNivel: (n) => { e.micNivel.style.width = Math.round(n * 100) + '%'; },
+          aoVozAcabou: () => globoEstado('ouvindo'),
+        });
+        await s.audio.liga();
+        e.mic.hidden = false;
+      } catch (err) {
+        s.audio = null; s.ws = null; e.corpo.textContent = '';
+        e.corpo.append(el('p', { class: 'ia-aviso', texto: err && err.name === 'NotAllowedError' ? 'O navegador não deixou usar o microfone. Libere o microfone para este site ou converse por escrito.' : 'Não consegui abrir o microfone. Converse por escrito.' }));
+        return mostraDepois();
+      }
+    }
     let b;
     try {
       const r = await post('/api/assistente/bilhete');
       if (!r.ok) throw new Error('bilhete');
       b = (await r.json()).bilhete;
-    } catch (_) { s.ws = null; e.corpo.textContent = ''; e.corpo.append(el('p', { class: 'ia-aviso', texto: TEXTOS.erro })); return mostraDepois(); }
+    } catch (_) { paraAudio(); s.ws = null; e.corpo.textContent = ''; e.corpo.append(el('p', { class: 'ia-aviso', texto: TEXTOS.erro })); return mostraDepois(); }
     const origem = opc.enderecoWs || (base || (typeof location !== 'undefined' ? location.origin : '')).replace(/^http/, 'ws');
     const w = new WS(origem + '/api/assistente/ao-vivo?b=' + encodeURIComponent(b));
-    s.ws = w;
-    w.addEventListener('open', () => w.send(JSON.stringify({ tipo: 'inicio', modo: 'texto' })));
-    w.addEventListener('message', (ev) => { let m; try { m = JSON.parse(ev.data); } catch (_) { return; } trata(m); });
+    s.ws = w; w.binaryType = 'arraybuffer';
+    w.addEventListener('open', () => w.send(JSON.stringify({ tipo: 'inicio', modo })));
+    w.addEventListener('message', (ev) => {
+      if (typeof ev.data !== 'string') { if (s.audio) s.audio.toca(ev.data); return; }     // voz do assistente
+      let m; try { m = JSON.parse(ev.data); } catch (_) { return; } trata(m);
+    });
     w.addEventListener('close', () => { if (s.ws === w) fimDaConversa('google_fechou', false); });
     w.addEventListener('error', () => { /* o close vem em seguida */ });
   }
@@ -227,7 +292,8 @@ export function criaAssistente(opc) {
     switch (m.tipo) {
       case 'pronto': {
         s.pronto = true; e.corpo.textContent = ''; mostraConversa();
-        fala('asst', 'Oi! Diga o que você quer, por exemplo: "quero férias em julho, sem vender dias".');
+        if (s.audio) s.audio.apito(true);
+        fala('asst', s.modo === 'voz' ? 'Pode falar. Por exemplo: "quero férias em julho, sem vender dias".' : 'Oi! Diga o que você quer, por exemplo: "quero férias em julho, sem vender dias".');
         e.entrada.focus({ preventScroll: true }); break;
       }
       case 'estado': globoEstado(m.estado === 'pensando' ? 'pensando' : m.estado === 'falando' ? 'falando' : 'ouvindo'); s.aguardando = m.estado === 'pensando'; e.enviar.disabled = !s.pronto || s.aguardando; break;
@@ -235,6 +301,8 @@ export function criaAssistente(opc) {
       case 'entendi': cartaoEntendi(m.proposta); break;
       case 'opcoes': cartaoOpcoes(m.lista); break;
       case 'aviso': aviso(m.frase || TEXTOS.erro); break;
+      case 'interrompido': if (s.audio) s.audio.corta(); break;
+      case 'correcao': cartaoCorrecao(m); break;
       case 'fim': fimDaConversa(m.motivo, false); break;
       default: break;
     }
@@ -254,6 +322,15 @@ export function criaAssistente(opc) {
       corrigir.addEventListener('click', () => e.entrada.focus());
       c.append(el('p', { class: 'ia-peq', texto: 'Confira o que entendi. Para procurar, toque em Buscar.' }), el('div', { class: 'row' }, buscar, corrigir));
     }
+    l.append(c); rola();
+    // avisa o servidor que a pessoa JÁ viu o cartão: só então "pode buscar" por voz vale
+    if (s.modo === 'voz' && !(p.duvidas && p.duvidas.length) && s.ws && s.ws.send) s.ws.send(JSON.stringify({ tipo: 'mostrei', proposta: p.id, versao: p.versao }));
+  }
+
+  function cartaoCorrecao(m) {
+    const l = log(); if (!l) return;
+    const c = el('div', { class: 'ia-cartao' });
+    c.append(el('h4', { texto: m.suspensa ? 'Leia na tela, não pela voz:' : 'O certo é:' }), el('p', { texto: m.frase }));
     l.append(c); rola();
   }
 
@@ -279,6 +356,16 @@ export function criaAssistente(opc) {
     l.append(c); rola();
   }
 
+  function interrompe() {
+    if (s.audio) s.audio.corta();
+    if (s.ws && s.ws.send) s.ws.send(JSON.stringify({ tipo: 'interrompe' }));
+    globoEstado('ouvindo');
+  }
+  function paraAudio() {
+    if (s.audio) { try { s.audio.apito(false); } catch (_) { /* ja fechou */ } const a = s.audio; s.audio = null; setTimeout(() => a.desliga(), 160); }
+    e.mic.hidden = true; e.micNivel.style.width = '0%';
+  }
+
   function envia() {
     const t = e.entrada.value.trim();
     if (!t || !s.pronto || s.aguardando || !s.ws || !s.ws.send) return;
@@ -287,7 +374,7 @@ export function criaAssistente(opc) {
   }
 
   function fimDaConversa(motivo, daqui) {
-    const w = s.ws; s.ws = null; s.pronto = false; s.aguardando = false;
+    const w = s.ws; s.ws = null; s.pronto = false; s.aguardando = false; paraAudio();
     if (w && w.close && daqui) { try { w.send(JSON.stringify({ tipo: 'fim' })); w.close(); } catch (_) { /* ja fechou */ } }
     globoEstado('ouvindo');
     if (!s.aberto) return;
@@ -313,7 +400,7 @@ export function criaAssistente(opc) {
     preparaGlobo();
     sincroniza();
     const t = setInterval(sincroniza, 600);
-    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} e.raiz.remove(); }, _s: s, _e: e };
+    return { sincroniza, abre: abrePainel, fecha: fechaPainel, destroi() { clearInterval(t); if (s.globo) s.globo.para(); if (s.ws && s.ws.close) try { s.ws.close(); } catch (_) {} if (s.audio) s.audio.desliga(); e.raiz.remove(); }, _s: s, _e: e };
   }
   return { inicia: iniciaTudo };
 }

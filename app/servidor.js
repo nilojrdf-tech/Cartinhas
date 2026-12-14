@@ -91,6 +91,8 @@ function cria(op = {}) {
     iaChave: op.iaChave || process.env.CARTINHAS_IA_CHAVE || '',
     iaModelo: op.iaModelo || process.env.CARTINHAS_IA_MODELO || 'gemini-3.8-live',
     iaVoz: op.iaVoz || process.env.CARTINHAS_IA_VOZ || 'Charon',
+    /* a conversa por voz so abre com CARTINHAS_IA_VOZ_LIGADA=1 (a fase 5 se prova antes de ir para todos) */
+    iaVozLigada: op.iaVozLigada != null ? !!op.iaVozLigada : process.env.CARTINHAS_IA_VOZ_LIGADA === '1',
     iaOrcamentoUsd: op.iaOrcamentoUsd != null ? op.iaOrcamentoUsd : Number(process.env.CARTINHAS_IA_ORCAMENTO_USD || 5),
     iaEndereco: op.iaEndereco || '',
   };
@@ -204,6 +206,7 @@ function cria(op = {}) {
     };
     if (ext === '.html') {
       cab['cache-control'] = 'no-cache';
+      cab['permissions-policy'] = 'microphone=(self)';      // o microfone so para esta pagina (voz do assistente)
       cab['content-security-policy'] =
         "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; " +
         "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' " + (cfg.endereco || 'http://' + (/^[A-Za-z0-9.:\[\]-]{1,100}$/.test(req.headers.host || '') ? req.headers.host : 'localhost')).replace(/^http/, 'ws') + "; " +
