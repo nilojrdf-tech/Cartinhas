@@ -6,12 +6,12 @@
    da conta. Assim nenhum saldo antigo aparece como se fosse o de agora, e nada do ponto de
    uma pessoa fica no cache para a proxima que usar o aparelho. */
 
-const CASCA = 'cartinhas-casca-18';
+const CASCA = 'cartinhas-casca-19';
 /* O reconhecedor da chamada "Oi, Cartinhas" (~38 MB) NÃO entra na casca: só é guardado se a pessoa ligar a
    opção, na primeira vez que usar, e depois abre do próprio aparelho (cache primeiro, sem baixar de novo). */
 const CASCA_VOSK = 'cartinhas-vosk-1';
 const ARQUIVOS = [
-  '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/cairtinhas-logo.svg', '/cairtinhas-icone-192.png', '/cairtinhas-icone-512.png', '/cairtinhas-selo-96.png', '/icone-180.png', '/icone-maskable-512.png',
+  '/', '/index.html', '/app.mjs', '/regras.mjs', '/fila.mjs', '/calculo.mjs', '/backend.mjs', '/novidades.mjs', '/lembrete.mjs', '/ambiente.mjs', '/tema.js', '/logo.svg', '/icone-192.png', '/icone-512.png', '/cairtinhas-logo.svg', '/cairtinhas-icone-192.png', '/cairtinhas-icone-512.png', '/cairtinhas-selo-96.png', '/icone-180.png', '/icone-maskable-512.png',
   '/manifest.webmanifest', '/vendor/pdf.min.mjs', '/vendor/pdf.worker.min.mjs',
 ];
 
