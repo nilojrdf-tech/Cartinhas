@@ -324,6 +324,19 @@ caso('Tela, "Às…": o horário vale para hoje se ainda vem, senão amanhã; ho
   } finally { globalThis.window = antes.window; globalThis.document = antes.document; }
 });
 
+caso('Computador ou celular: conta o mouse e a tela do aparelho, não a largura da janela', async () => {
+  const { ehComputador } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'web', 'ambiente.mjs')).href);
+  const mm = (fino) => (q) => ({ matches: /pointer: fine/.test(q) ? fino : false });
+  const pc = ehComputador({ matchMedia: mm(true), screen: { width: 1920, height: 1080 } });          // janela estreita não entra na conta
+  const notebook = ehComputador({ matchMedia: mm(true), screen: { width: 1366, height: 768 } });
+  const celular = ehComputador({ matchMedia: mm(false), screen: { width: 412, height: 915 } });
+  const tablet = ehComputador({ matchMedia: mm(false), screen: { width: 1280, height: 800 } });      // dedo, não mouse
+  const telaPequenaComMouse = ehComputador({ matchMedia: mm(true), screen: { width: 800, height: 600 } });
+  const semApi = ehComputador({});
+  return { ok: pc && notebook && !celular && !tablet && !telaPequenaComMouse && !semApi,
+    obs: `PC ${pc} · notebook ${notebook} · celular ${celular} · tablet ${tablet} · tela 800 com mouse ${telaPequenaComMouse} · sem API ${semApi}` };
+});
+
 caso('Pelas rotas: precisa estar logado, e uma conta não vê nem mexe no lembrete de outra', async () => {
   const pasta = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'cartinhas-lemb-'));
   const enviados = [];

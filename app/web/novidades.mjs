@@ -6,6 +6,10 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-18',
+    itens: ['No computador, o ícone do cAirtinhas voltou a abrir o cAirtinhas completo (Ponto e Férias), mesmo quando a janela do aplicativo está mais estreita. Antes, uma janela estreita abria a tela de celular.'],
+  },
+  {
     data: '2026-12-14',
     itens: ['Lembrete: o antigo "Outro" virou dois botões. "Daqui a…" é para horas e minutos a contar de agora; "Às…" é para um horário do relógio (se o horário já passou hoje, o aviso fica para amanhã, e o botão diz isso). Assim não dá mais para marcar um pensando no outro.'],
   },

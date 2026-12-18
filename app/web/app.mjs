@@ -9,6 +9,7 @@ import { horaDeSaida, parseAlvo } from './calculo.mjs';
 import { criaFila } from './fila.mjs';
 import { api, DIRETO } from './backend.mjs';
 import { atualizaLembrete } from './lembrete.mjs';
+import { ehComputador } from './ambiente.mjs';
 import { MUDANCAS, chaveDaMudanca, VERSAO_APP } from './novidades.mjs';
 
 /* Endereço-base da página: '' no servidor próprio, '/Cartinhas' no GitHub Pages. */
@@ -17,11 +18,12 @@ const ROTA = () => location.pathname.slice(BASE.length).replace(/\/+$/, '') || '
 if (DIRETO) document.documentElement.classList.add('direto');   // sem e-mail: ver backend.mjs
 
 /* No computador, o endereço principal abre o cAirtinhas completo (/computador), que é o de sempre:
-   esta tela é a do celular. Vale para tela larga com mouse; celular e tablet ficam aqui. Quem quiser
+   esta tela é a do celular. Vale para tela grande com mouse (conta a tela do aparelho, não a janela, que no
+   aplicativo instalado pode ser estreita); celular e tablet ficam aqui. Quem quiser
    esta tela no computador abre /?celular. Os atalhos do ícone (?atalho=) e as outras rotas
    (/usuarios, /senha-nova, /convite) não mudam. Só no servidor próprio: nas Pages não há /computador. */
 const EH_COMPUTADOR = !DIRETO && !/[?&](celular|atalho)\b/.test(location.search) &&
-  typeof matchMedia === 'function' && matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
+  ehComputador({ matchMedia: typeof matchMedia === 'function' ? matchMedia : null, screen });
 const NO_COMPUTADOR = EH_COMPUTADOR && ROTA() === '/';
 if (NO_COMPUTADOR) location.replace(BASE + '/computador');
 
