@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.3.0 · 11/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.4.0 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,16 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.4.0 — 22/12/2026
+
+Planejar as horas do mês no Ponto:
+
+- **Dia que ainda não aconteceu conta no saldo quando você digita as batidas completas dele.** Antes, qualquer dia depois de hoje ficava fora do cálculo, e 10 h planejadas num dia útil não mostravam as 2 h a mais.
+- O crédito continua indo só até 2 h por dia, e a tolerância de 10 min, o abono e as demais regras seguem iguais.
+- Dia futuro sem batida, ou com uma batida solta, continua fora, como sempre ficou.
+- O título do saldo diz "(com o planejado)", o quadro mostra quanto vem dos dias planejados, e "Dias úteis que faltam" não conta os já planejados.
+- Quando o SRP traz o dia de verdade, o planejado dá lugar ao real, sem fazer nada.
 
 ### 3.3.0 — 11/12/2026
 

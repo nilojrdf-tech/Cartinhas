@@ -123,6 +123,17 @@ caso('Abono','Abono maior que o débito não vira crédito',()=>{const p=abre();
   return {ok:!c.cred&&!c.deb,obs:`crédito ${c.cred||'-'}, débito ${c.deb||'-'}`}});
 caso('Abono','Abono em dia sem nenhuma batida (dia inteiro abonado)',()=>{const p=abre();p.importa(dia(3,11)+' 08:00 Falta 08:00;');p.edita('03/11','abono','8:00');const c=p.cel('03/11');
   return {ok:!c.deb,obs:`débito ${c.deb||'nenhum'}`}});
+caso('Planejamento','Dia que ainda não aconteceu, com as batidas completas digitadas, conta no saldo; dia apagado e batida solta não contam',()=>{
+  const p=abre();p.importa(L(3,11,'08:00 12:00 13:00 17:00'));
+  const antes=p.T('big');
+  p.edita('26/11','marcas','08:00 13:00 14:00 19:00');p.edita('27/11','marcas','08:00 13:00 14:00 19:00');
+  const dia=p.cel('26/11'),saldo=p.T('big'),rot=p.T('bigLbl');
+  p.edita('27/11','marcas','');                                   // apagou o plano de um dia: ele volta para fora do saldo
+  const sem=p.T('big');
+  p.edita('28/11','marcas','08:00');                              // uma batida solta num dia futuro não conta
+  const solta=p.T('big');
+  const ok=dia.cred==='02:00'&&saldo==='+4h00'&&sem==='+2h00'&&solta===sem&&/planejado/.test(rot)&&antes==='0h00';
+  return {ok,obs:`antes ${antes} · com 2 dias planejados ${saldo} (crédito do dia 26: ${dia.cred}) · ${rot} · um dia apagado ${sem} · batida solta ${solta}`}});
 caso('Abono','Abono em dia futuro sem batida (planejado)',()=>{const p=abre();p.importa(L(3,11,'08:00 12:00 13:00 17:00'));p.edita('27/11','abono','8:00');const c=p.cel('27/11');
   return {ok:!c.deb,aviso:true,obs:`dia futuro: ${c.deb?'débito '+c.deb:'fora do saldo até chegar'}; a previsão do mês ainda conta o dia como útil`}});
 

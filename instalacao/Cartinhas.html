@@ -546,7 +546,11 @@ function calcDay(x,marcas){
   let desc=0;if(worked>J&&inter<60){desc=Math.min(60-inter,worked-J);worked-=desc}
   const odd=marks.length%2===1,carga=x.tipo==='util'?J:0;
   const r={marks,worked,inter,desc,odd,carga,cred:0,irr:0,naut:0,deb:0,extra:0,tol:0,fora:false};
-  if(x.d>todayISO||(x.d===todayISO&&(odd||!marks.length))||(x.futuro&&!marks.length)){r.fora=true;return r}
+  /* Dia que ainda não aconteceu: só conta quando a pessoa planejou, isto é, digitou as batidas completas (pares).
+     Sem batida, ou com uma batida solta, fica fora, como sempre ficou. Dia planejado entra no saldo do mês
+     (r.plan) para a pessoa se organizar, e sai dele sozinho quando o SRP trouxer o dia de verdade. */
+  if((x.d>todayISO&&(odd||!marks.length))||(x.d===todayISO&&(odd||!marks.length))||(x.futuro&&!marks.length)){r.fora=true;return r}
+  if(x.d>todayISO)r.plan=true;
   if(x.tipo!=='util'){r.extra=worked;return r}  /* trabalho em folga/feriado/férias = hora extra paga, fora do banco */
   let diff=worked-carga;
   const he=x.srp&&x.srp.extra||0;if(he&&diff>0){r.extra=Math.min(he,diff);diff-=r.extra}  /* HE autorizada é paga: fica fora do banco */
@@ -567,7 +571,7 @@ function resumoDiaGrafico(x,r){
   const saldo=r.cred-r.deb;
   const tipo=x.tipo==='folga'?'Fim de semana':x.tipo==='ferias'?'Férias':
     x.tipo==='feriado'?(x.fac?'Ponto facultativo':DISP[x.d]&&!x.tipoManual?'Dispensa':'Feriado'):
-    r.fora?(x.d>todayISO?'Dia futuro':'Sem saldo apurado'):saldo<0?'Débito':saldo>0?'Crédito':r.naut?'Hora a mais sem crédito no SRP':'Saldo zerado';
+    (r.fora?(x.d>todayISO?'Dia futuro':'Sem saldo apurado'):saldo<0?'Débito':saldo>0?'Crédito':r.naut?'Hora a mais sem crédito no SRP':'Saldo zerado')+(r.plan&&!r.fora?' (planejado)':'');
   return {tipo,valor:r.fora||x.tipo!=='util'?'':fmt(saldo,true),impar:r.odd&&!r.fora};
 }
 function mostraDiaGrafico(){
@@ -583,12 +587,13 @@ function render(){
   const T=totals(useExc,false);
   const rs=days.map(x=>calcDay(x));
   const ult=days.filter((x,i)=>!rs[i].fora).pop();
-  $('bigLbl').textContent=(T.saldo>0?'Saldo positivo':T.saldo<0?'Saldo negativo':'Saldo zerado')+(ult?' até '+br(ult.d).slice(0,5):'');
+  const planejado=rs.reduce((s,r)=>s+(r.plan?r.cred-r.deb:0),0),temPlano=rs.some(r=>r.plan);
+  $('bigLbl').textContent=(T.saldo>0?'Saldo positivo':T.saldo<0?'Saldo negativo':'Saldo zerado')+(ult?' até '+br(ult.d).slice(0,5):'')+(temPlano?' (com o planejado)':'');
   $('big').textContent=fmt(T.saldo,true);$('readBox').classList.toggle('deve',T.saldo<0);
   $('verd').textContent=T.saldo<0?'Você está devendo '+fmt(-T.saldo):T.saldo>0?'Está sobrando '+fmt(T.saldo):'Saldo zerado';
-  const rest=days.filter((x,i)=>x.d>todayISO&&x.tipo==='util');
+  const rest=days.filter((x,i)=>x.d>todayISO&&x.tipo==='util'&&!rs[i].plan);  /* os planejados já estão no saldo */
   const srp=totals(useExc,true);
-  $('alts').innerHTML=[['Créditos',fmt(T.cred)],['Débitos',fmt(T.deb)],T.irr?['Crédito irregular (não conta)',fmt(T.irr)]:null,T.naut?['Hora a mais sem crédito no SRP (não conta)',fmt(T.naut)]:null,['Só com as batidas do SRP',fmt(srp.saldo,true)],['Dias úteis que faltam no mês',String(rest.length)]].filter(Boolean)
+  $('alts').innerHTML=[['Créditos',fmt(T.cred)],['Débitos',fmt(T.deb)],T.irr?['Crédito irregular (não conta)',fmt(T.irr)]:null,T.naut?['Hora a mais sem crédito no SRP (não conta)',fmt(T.naut)]:null,['Só com as batidas do SRP',fmt(srp.saldo,true)],temPlano?['Dos dias planejados (ainda não aconteceram)',fmt(planejado,true)]:null,['Dias úteis que faltam no mês',String(rest.length)]].filter(Boolean)
     .map(([l,v])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
   renderPrev(T,rest);
   const hojeYM=todayISO.slice(0,7);const Th=cur===hojeYM?T:(months[hojeYM]?totals(useExc,false,months[hojeYM].days):{saldo:0});
@@ -1100,7 +1105,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.3.0',VERSAO_DATA='2026-12-11';
+const VERSAO='3.4.0',VERSAO_DATA='2026-12-22';
 {const t='cAirtinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o cAirtinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */
@@ -2261,7 +2266,7 @@ ${tri('adiant','🏦 Receber um adiantamento de férias',EXPL.adiant,`<label cla
 <div class="fitem-op"><h4>ℹ️ Adicional de um terço</h4><p class="fexpl">${EXPL.terco}</p></div>
 <label class="fchk"><input type="checkbox" data-fe="orientar"${E.orientar?' checked':''}> Pedir orientação sobre o que está "a decidir"</label>
 <div class="fitem-op"><h4>Resumo</h4><ul class="floc">${resumo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${avisos.map(t=>`<p class="fnat fnat-aviso">${esc(t)}</p>`).join('')}</div>
-<h4>3. Rascunho</h4>${E.erro?`<p class="fnat fnat-aviso" id="fEmErro" role="alert">${esc(E.erro)}</p>`:''}${st.velho?`<p class="fnat fnat-aviso" id="fEmVelho" role="status">${st.editado?'Você mudou as escolhas depois de gerar o rascunho, e o texto abaixo, com a sua edição, ainda segue as escolhas antigas. Gere de novo para o texto acompanhar as escolhas (a sua edição será substituída), ou mantenha o seu texto se você já o ajustou.':'Você mudou as escolhas depois de gerar o rascunho: o texto abaixo ainda segue as escolhas antigas. Gere de novo para atualizar.'}</p>`:''}
+<h4>3. Rascunho do e-mail para a chefia</h4>${E.erro?`<p class="fnat fnat-aviso" id="fEmErro" role="alert">${esc(E.erro)}</p>`:''}${st.velho?`<p class="fnat fnat-aviso" id="fEmVelho" role="status">${st.editado?'Você mudou as escolhas depois de gerar o rascunho, e o texto abaixo, com a sua edição, ainda segue as escolhas antigas. Gere de novo para o texto acompanhar as escolhas (a sua edição será substituída), ou mantenha o seu texto se você já o ajustou.':'Você mudou as escolhas depois de gerar o rascunho: o texto abaixo ainda segue as escolhas antigas. Gere de novo para atualizar.'}</p>`:''}
 <div class="row"><button type="button" class="pri" data-fx="gerar">${!E.rascunho?'Gerar rascunho':st.velho&&st.editado?'Gerar de novo (substitui a sua edição)':'Gerar de novo'}</button>${st.velho&&st.editado?'<button type="button" data-fx="manter">Manter o meu texto</button>':''}<button type="button" data-fx="email-fecha">Recomeçar com os dados do plano</button></div>
 ${E.rascunho?`<label class="fcampo">Assunto<input id="fEmAssunto" value="${esc(E.rascunho.assunto)}"></label>
 <label class="fcampo">Texto<textarea id="fEmCorpo" rows="16">${esc(E.rascunho.corpo)}</textarea></label>
