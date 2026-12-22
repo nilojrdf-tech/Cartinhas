@@ -112,6 +112,7 @@ function calcDay(x,marcas){
   const J=x.carga||480;
   let worked=0,inter=0;for(let i=0;i+1<marks.length;i+=2){worked+=Math.max(0,marks[i+1]-marks[i]);if(i>0)inter+=Math.max(0,marks[i]-marks[i-1])}
   let desc=0;if(worked>J&&inter<60){desc=Math.min(60-inter,worked-J);worked-=desc}
+  else if(marks.length===2&&worked-60>=360){desc=60;worked-=60}  /* só duas batidas, sem intervalo: o SRP desconta a 1 h de almoço que faltou, desde que o dia fique com 6 h ou mais */
   const odd=marks.length%2===1,carga=x.tipo==='util'?J:0;
   const r={marks,worked,inter,desc,odd,carga,cred:0,irr:0,naut:0,deb:0,extra:0,tol:0,fora:false};
   /* Dia que ainda não aconteceu: só conta quando a pessoa planejou, isto é, digitou as batidas completas (pares).
@@ -128,14 +129,14 @@ function calcDay(x,marcas){
   return r;
 }
 
-/* index.html:505 */
+/* index.html:506 */
 function totals(useExc,srp,arr){
   let cred=0,deb=0,irr=0,naut=0;
   for(const x of (arr||days)){const r=calcDay(x,srp?x.srpMarcas:undefined);cred+=r.cred;deb+=r.deb;irr+=r.irr;naut+=r.naut}
   return {cred,deb,irr,naut,saldo:(useExc?cred:0)-deb};
 }
 
-/* index.html:663 */
+/* index.html:664 */
 function parseMeta(text){
   const g=re=>{const m=re.exec(text);return m?m[1]:null};
   const i=text.search(/\bGeral\b/);const s=i<0?'':text.slice(i);
@@ -144,7 +145,7 @@ function parseMeta(text){
     atraso:h(/Atraso\s+(\d+:\d{2})/),falta:h(/Falta\s+(\d+:\d{2})/),he:h(/HE N[ãa]o Autorizado\s+(\d+:\d{2})/),trab:h(/Trabalhada\s+(\d+:\d{2})/),carga:h(/Carga hor[áa]ria\s+(\d+:\d{2})/)};
 }
 
-/* index.html:670 */
+/* index.html:671 */
 function parseReport(text){
   const out=[];const L=text.split(/\r?\n/);
   const gi=L.findIndex(l=>/^\s*Geral\b/.test(l));const body=gi<0?L:L.slice(0,gi);
@@ -196,7 +197,7 @@ function parseReport(text){
   return out.sort((a,b)=>a.d<b.d?-1:1);
 }
 
-/* index.html:725 */
+/* index.html:726 */
 function uneDias(antigos,novos,ym){
   const old=new Map(antigos.map(x=>[x.d,x]));
   const doMes=novos.filter(n=>n.d.slice(0,7)===ym);

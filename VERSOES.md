@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.4.1 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.4.2 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,10 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.4.2 — 22/12/2026
+
+- **Dia com só duas batidas (sem almoço) perde a 1 h de intervalo que faltou**, como o SRP faz, desde que o dia fique com 6 h ou mais. Exemplo do relatório de 22/12: 14/12, 12:32 às 20:03, dá 6h31 trabalhadas e 1h29 de débito.
 
 ### 3.4.1 — 22/12/2026
 

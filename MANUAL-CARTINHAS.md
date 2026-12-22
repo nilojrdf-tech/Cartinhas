@@ -67,11 +67,11 @@ Guarde uma cópia de `cartinhas-dados.json` e, se já usar férias, salve també
 
 **Passos**
 1. Role a página até o fim.
-2. Leia o número no rodapé, no formato `Cartinhas 3.4.1 · 22/12/2026`.
+2. Leia o número no rodapé, no formato `Cartinhas 3.4.2 · 22/12/2026`.
 
 **Resultado esperado** — Você vê a versão e a data da edição aberta.
 
-O número aparece no rodapé da página, por exemplo `Cartinhas 3.4.1 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada. Se o rodapé não mostrar número, a sua edição é anterior à 2.1.0. Depois de atualizar, se o número não mudar, aperte **Ctrl+F5**. O que mudou em cada versão está no arquivo `VERSOES.md` do repositório.
+O número aparece no rodapé da página, por exemplo `Cartinhas 3.4.2 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada. Se o rodapé não mostrar número, a sua edição é anterior à 2.1.0. Depois de atualizar, se o número não mudar, aperte **Ctrl+F5**. O que mudou em cada versão está no arquivo `VERSOES.md` do repositório.
 
 <a id="falta-botao"></a>
 
@@ -286,7 +286,7 @@ Quando o relatório já traz a compensação do mês lançada (dias com **Créd.
 
 **Termos de busca** — desconto de intervalo, almoço de 30 minutos, jornada de 6h, descontou horário, almocei rápido e perdi tempo, fiz meia hora de almoço, tirou uma hora do meu dia, minha conta deu mais horas, horas trabalhadas não fecham com as minhas, o cartinhas comeu minutos meus, não fiz uma hora de intervalo, somei as batidas e deu diferente, pausa curta desconta do excedente, voltei cedo do almoço e descontou, por que diminuiu meu tempo trabalhado, trabalhei oito horas e mostra menos, intervalo menor que uma hora, calculou menos horas do que fiz.
 
-O Cartinhas soma os pares de batidas e considera a jornada trazida pelo relatório. Quando as horas passaram da jornada e os intervalos somaram menos de uma hora, o cálculo pode descontar parte do excedente. Confira se há batida faltante, jornada específica, hora extra autorizada ou abono. Compare com o espelho do SRP antes de corrigir o ponto.
+O Cartinhas soma os pares de batidas e considera a jornada trazida pelo relatório. Quando as horas passaram da jornada e os intervalos somaram menos de uma hora, o cálculo pode descontar parte do excedente. Se o dia tem só duas batidas (sem almoço), a 1 h de intervalo que faltou também é descontada, desde que o dia fique com 6 h ou mais, como o SRP faz. Confira se há batida faltante, jornada específica, hora extra autorizada ou abono. Compare com o espelho do SRP antes de corrigir o ponto.
 
 <a id="dia-fora"></a>
 
