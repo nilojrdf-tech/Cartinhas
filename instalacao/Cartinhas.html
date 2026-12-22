@@ -405,7 +405,7 @@ window.pdfjsPronto.catch(()=>{});/* se falhar, a mensagem aparece quando o usuá
   </table>
   </div>
   <p class="note aviso"><b>Ferramenta de apoio, não oficial.</b> O registro que vale é o do SRP. <span id="txtOnde1">Tudo roda no seu computador: nenhum dado é enviado para lugar nenhum.</span></p>
-  <p class="note">Regras, iguais às do SRP: dia útil = 8 h; o crédito do dia vai até 2 h, e o que passar é "crédito irregular", que não entra no saldo; no mês em que o relatório já traz a compensação lançada, o dia que o SRP deixou sem crédito (sem "Créd. CH" ou marcado como excedente não autorizado) não soma crédito; passando de 8 h no dia, o intervalo precisa ter 1 h, e o que faltar é descontado; com número ímpar de batidas, a batida sem par é ignorada. O dia de hoje com batida aberta e os dias futuros não entram no saldo. Fins de semana, feriados e férias não têm carga. Ponto facultativo (Carnaval, Corpus Christi etc.): se não houve expediente, mude o Tipo do dia para Ponto facultativo (conta como o feriado: dia sem carga); quando o relatório do SRP já traz o dia assim, o cAirtinhas marca sozinho. Abono (consulta, atestado etc.): digite as horas abonadas na coluna Abono (ex.: 4:00); elas cobrem o débito do dia. Os abonos do relatório do SRP já vêm preenchidos. Para corrigir um dia, edite as marcações; a marcação original do SRP fica anotada embaixo. <span id="txtOnde2">Os dados ficam salvos só neste navegador.</span></p>
+  <p class="note">Regras, iguais às do SRP: dia útil = 8 h; o crédito do dia vai até 2 h, e o que passar é "crédito irregular", que não entra no saldo; a hora a mais conta no saldo mesmo quando o SRP não creditou o dia (a chefia aceita); passando de 8 h no dia, o intervalo precisa ter 1 h, e o que faltar é descontado; com número ímpar de batidas, a batida sem par é ignorada. O dia de hoje com batida aberta e os dias futuros não entram no saldo. Fins de semana, feriados e férias não têm carga. Ponto facultativo (Carnaval, Corpus Christi etc.): se não houve expediente, mude o Tipo do dia para Ponto facultativo (conta como o feriado: dia sem carga); quando o relatório do SRP já traz o dia assim, o cAirtinhas marca sozinho. Abono (consulta, atestado etc.): digite as horas abonadas na coluna Abono (ex.: 4:00); elas cobrem o débito do dia. Os abonos do relatório do SRP já vêm preenchidos. Para corrigir um dia, edite as marcações; a marcação original do SRP fica anotada embaixo. <span id="txtOnde2">Os dados ficam salvos só neste navegador.</span></p>
 </div></section>
 <section class="band ponto"><div class="wrap">
   <div class="plan">
@@ -555,7 +555,6 @@ function calcDay(x,marcas){
   let diff=worked-carga;
   const he=x.srp&&x.srp.extra||0;if(he&&diff>0){r.extra=Math.min(he,diff);diff-=r.extra}  /* HE autorizada é paga: fica fora do banco */
   if(marks.length&&Math.abs(diff)<=10){r.tol=diff;diff=0}  /* tolerância de até 10 min por dia */
-  if(diff>0&&x.srp&&x.srp.semCred){r.naut=diff;diff=0}  /* o SRP não creditou este dia: a hora a mais fica fora do banco */
   if(diff>0){r.cred=Math.min(diff,120);r.irr=diff-r.cred}else r.deb=-diff;
   let ab=(x.abono!=null&&x.abono!=='')?(dur(x.abono)||0):(x.srp&&x.srp.abono||0);if(ab<0)ab=carga;if(ab&&r.deb){r.abono=Math.min(ab,r.deb);r.deb-=r.abono}
   return r;
@@ -571,7 +570,7 @@ function resumoDiaGrafico(x,r){
   const saldo=r.cred-r.deb;
   const tipo=x.tipo==='folga'?'Fim de semana':x.tipo==='ferias'?'Férias':
     x.tipo==='feriado'?(x.fac?'Ponto facultativo':DISP[x.d]&&!x.tipoManual?'Dispensa':'Feriado'):
-    (r.fora?(x.d>todayISO?'Dia futuro':'Sem saldo apurado'):saldo<0?'Débito':saldo>0?'Crédito':r.naut?'Hora a mais sem crédito no SRP':'Saldo zerado')+(r.plan&&!r.fora?' (planejado)':'');
+    (r.fora?(x.d>todayISO?'Dia futuro':'Sem saldo apurado'):saldo<0?'Débito':saldo>0?'Crédito':'Saldo zerado')+(r.plan&&!r.fora?' (planejado)':'');
   return {tipo,valor:r.fora||x.tipo!=='util'?'':fmt(saldo,true),impar:r.odd&&!r.fora};
 }
 function mostraDiaGrafico(){
@@ -593,7 +592,7 @@ function render(){
   $('verd').textContent=T.saldo<0?'Você está devendo '+fmt(-T.saldo):T.saldo>0?'Está sobrando '+fmt(T.saldo):'Saldo zerado';
   const rest=days.filter((x,i)=>x.d>todayISO&&x.tipo==='util'&&!rs[i].plan);  /* os planejados já estão no saldo */
   const srp=totals(useExc,true);
-  $('alts').innerHTML=[['Créditos',fmt(T.cred)],['Débitos',fmt(T.deb)],T.irr?['Crédito irregular (não conta)',fmt(T.irr)]:null,T.naut?['Hora a mais sem crédito no SRP (não conta)',fmt(T.naut)]:null,['Só com as batidas do SRP',fmt(srp.saldo,true)],temPlano?['Dos dias planejados (ainda não aconteceram)',fmt(planejado,true)]:null,['Dias úteis que faltam no mês',String(rest.length)]].filter(Boolean)
+  $('alts').innerHTML=[['Créditos',fmt(T.cred)],['Débitos',fmt(T.deb)],T.irr?['Crédito irregular (não conta)',fmt(T.irr)]:null,['Só com as batidas do SRP',fmt(srp.saldo,true)],temPlano?['Dos dias planejados (ainda não aconteceram)',fmt(planejado,true)]:null,['Dias úteis que faltam no mês',String(rest.length)]].filter(Boolean)
     .map(([l,v])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
   renderPrev(T,rest);
   const hojeYM=todayISO.slice(0,7);const Th=cur===hojeYM?T:(months[hojeYM]?totals(useExc,false,months[hojeYM].days):{saldo:0});
@@ -611,7 +610,6 @@ function render(){
   $('tb').innerHTML=days.map((x,i)=>{const r=rs[i];const wk=x.tipo!=='util';
     const edit=normM(x.marcas)!==normM(x.srpMarcas);
     let st='';if(r.odd&&!r.fora)st='<span class="tag" title="Número ímpar de batidas de ponto">ímpar</span>';
-    if(r.naut)st+=(st?' ':'')+`<span class="tag" title="O relatório do SRP não creditou este dia: ${esc(hm(r.naut))} a mais ficam fora do banco">sem crédito</span>`;
     return `<tr id="r${i}" class="${wk?x.tipo:afastMedico(x)?'afast':''}${x.futuro?' fut':''}">
 <td class="n">${esc(br(x.d).slice(0,5))} ${WD[wd(x.d)]}</td>
 <td><select data-i="${i}" data-f="tipo"><option value="util"${x.tipo==='util'?' selected':''}>Útil</option><option value="folga"${x.tipo==='folga'?' selected':''}>Fim de semana</option><option value="feriado"${x.tipo==='feriado'&&!x.fac?' selected':''}>Feriado</option><option value="facultativo"${x.tipo==='feriado'&&x.fac?' selected':''}>Ponto facultativo</option><option value="ferias"${x.tipo==='ferias'?' selected':''}>Férias</option></select></td>
@@ -621,7 +619,7 @@ function render(){
 <td class="n cr${r.cred?' v':''}">${r.cred?esc(hm(r.cred)):''}</td>
 <td class="n db${r.deb?' v':''}">${r.deb?esc(hm(r.deb)):''}</td>
 <td><input data-i="${i}" data-f="obs" value="${esc(x.obs)}" class="obs" aria-label="Observação de ${esc(br(x.d))}"></td>
-<td>${x.futuro?'':`<button class="del" data-del="${i}" aria-label="Remover dia ${esc(br(x.d))}" title="Remover dia">×</button>`}</td></tr>`}).join('');
+<td></td></tr>`}).join('');
   $('tf').innerHTML=`<tr><td colspan="5"><b>Total</b></td><td class="n cr"><b>${esc(hm(T.cred))}</b></td><td class="n db"><b>${esc(hm(T.deb))}</b></td><td colspan="2"><b class="${T.saldo<0?'neg':'pos'}">Saldo ${esc(fmt(T.saldo,true))}</b>${useExc?'':' <span class="msg">(sem contar excedentes)</span>'}</td></tr>`;
   renderMeta();
 }
@@ -1105,7 +1103,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.4.0',VERSAO_DATA='2026-12-22';
+const VERSAO='3.4.1',VERSAO_DATA='2026-12-22';
 {const t='cAirtinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o cAirtinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */

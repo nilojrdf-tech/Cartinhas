@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-22',
+    itens: ['No Ponto do computador, a hora a mais conta no saldo e no gráfico mesmo quando o SRP não creditou o dia. A etiqueta "sem crédito" saiu.', 'Sumiu o × que apagava um dia da tabela do Ponto, para não tirar um dia sem querer.'],
+  },
+  {
+    data: '2026-12-22',
     itens: ['No Ponto do computador, os dias que ainda não aconteceram passam a contar no saldo quando você digita as batidas deles. Assim dá para se organizar: planeje 10 h num dia útil e o saldo do mês já mostra as 2 h a mais (o máximo de crédito por dia continua sendo 2 h). O título avisa "com o planejado", o quadro mostra quanto vem dos dias planejados, e o dia sai do planejado sozinho quando o relatório do SRP chegar.'],
   },
   {
