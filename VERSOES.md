@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.4.0 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.4.1 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,13 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.4.1 — 22/12/2026
+
+Ajustes pedidos depois de conferir o relatório do SRP:
+
+- **A hora a mais conta no saldo e no gráfico mesmo quando o SRP não creditou o dia** (a chefia aceita). Sumiram a etiqueta "sem crédito" e a linha "Hora a mais sem crédito" do quadro.
+- **Sumiu o × que apagava um dia da tabela**, para ninguém tirar um dia sem querer.
 
 ### 3.4.0 — 22/12/2026
 

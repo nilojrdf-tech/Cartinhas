@@ -84,7 +84,7 @@ lado a lado. Veja [`app/LEIA-ME.md`](app/LEIA-ME.md).
 ## Versões
 
 A versão em uso aparece no rodapé da página. O número segue `MAIOR.MENOR.CORREÇÃO`, e o histórico
-está em [`VERSOES.md`](VERSOES.md). A versão atual é a **3.4.0**.
+está em [`VERSOES.md`](VERSOES.md). A versão atual é a **3.4.1**.
 
 ## Testes
 

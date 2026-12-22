@@ -67,11 +67,11 @@ Guarde uma cópia de `cartinhas-dados.json` e, se já usar férias, salve també
 
 **Passos**
 1. Role a página até o fim.
-2. Leia o número no rodapé, no formato `Cartinhas 3.4.0 · 22/12/2026`.
+2. Leia o número no rodapé, no formato `Cartinhas 3.4.1 · 22/12/2026`.
 
 **Resultado esperado** — Você vê a versão e a data da edição aberta.
 
-O número aparece no rodapé da página, por exemplo `Cartinhas 3.4.0 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada. Se o rodapé não mostrar número, a sua edição é anterior à 2.1.0. Depois de atualizar, se o número não mudar, aperte **Ctrl+F5**. O que mudou em cada versão está no arquivo `VERSOES.md` do repositório.
+O número aparece no rodapé da página, por exemplo `Cartinhas 3.4.1 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada. Se o rodapé não mostrar número, a sua edição é anterior à 2.1.0. Depois de atualizar, se o número não mudar, aperte **Ctrl+F5**. O que mudou em cada versão está no arquivo `VERSOES.md` do repositório.
 
 <a id="falta-botao"></a>
 
@@ -252,13 +252,13 @@ O laranja destaca um dia útil associado a afastamento médico. Ele aparece quan
 
 <a id="apagar"></a>
 
-### O que faz “Apagar tudo” ou o × de um dia?
+### O que faz “Apagar tudo”? E o × de um dia?
 
 **Termos de busca** — limpar mês, excluir, remover dia, desfazer exclusão, apaguei, apagar tudo, cliquei no xis sem querer, deletei um dia por engano, como tirar uma linha da tabela, eliminar os registros do mês inteiro, para que serve o xis do dia, quero recomeçar o mês do zero, deleta os outros meses também, excluí o mês errado e agora, recuperar dia que deletei, tirar um dia que entrou errado, voltar atrás depois de deletar, a linha que removi tem volta, botão que limpa a importação, deletar um dia só.
 
-**Antes** — O × e **Apagar tudo** removem registros. Confira o mês e faça uma cópia do arquivo de dados antes.
+**Antes** — **Apagar tudo** remove registros. Confira o mês e faça uma cópia do arquivo de dados antes.
 
-O × remove a linha do dia. Na tela de importação, **Apagar tudo**, com confirmação, apaga os registros do mês selecionado naquela sessão, sem apagar outros meses do arquivo. Confira o mês e faça uma cópia antes. Se acabou de apagar, use **Desfazer** quando aparecer. Fora dessa oportunidade, confira se tem uma cópia antes de fazer outras alterações.
+Desde a 3.4.1 não existe mais o × para apagar um dia da tabela, para ninguém tirar um dia sem querer. Na tela de importação, **Apagar tudo**, com confirmação, apaga os registros do mês selecionado naquela sessão, sem apagar outros meses do arquivo. Confira o mês e faça uma cópia antes. Se acabou de apagar, use **Desfazer** quando aparecer. Fora dessa oportunidade, confira se tem uma cópia antes de fazer outras alterações.
 
 ## Entender o saldo e a previsão
 
@@ -278,7 +278,7 @@ O × remove a linha do dia. Na tela de importação, **Apagar tudo**, com confir
 
 O Cartinhas desconta a hora extra autorizada identificada no relatório e soma até duas horas de crédito por dia ao saldo do banco. O que passa desse limite aparece como **crédito irregular**. Após os ajustes do dia, diferenças de até dez minutos com batidas podem entrar como tolerância.
 
-Quando o relatório já traz a compensação do mês lançada (dias com **Créd. CH** ou **COMP. MENSAL**), o dia com hora a mais que o SRP deixou sem crédito não soma no banco. O mesmo vale para o dia marcado **EXCEDENTE NAO AUTORIZADO**. Esses dias ganham a etiqueta **sem crédito** na tabela, e o total aparece em **Hora a mais sem crédito no SRP (não conta)**. No mês em andamento, enquanto o relatório ainda não traz a compensação, a hora a mais segue contando, e o saldo pode diminuir quando o SRP fechar o mês. O SRP é a referência do registro.
+Quando o relatório já traz a compensação do mês lançada (dias com **Créd. CH** ou **COMP. MENSAL**), **a hora a mais conta no seu saldo mesmo quando o SRP não creditou o dia** (e no dia marcado **EXCEDENTE NAO AUTORIZADO**), até 2 h por dia, porque a chefia aceita. Por isso o seu saldo pode ficar maior que o do SRP: a diferença é essa hora a mais. O SRP é a referência do registro.
 
 <a id="intervalo"></a>
 
