@@ -7,6 +7,10 @@
 export const MUDANCAS = [
   {
     data: '2026-12-22',
+    itens: ['No Ponto do computador, o dia com só duas batidas (sem almoço) agora perde a 1 hora de intervalo que faltou, como o SRP faz, desde que o dia fique com 6 horas ou mais.'],
+  },
+  {
+    data: '2026-12-22',
     itens: ['No Ponto do computador, a hora a mais conta no saldo e no gráfico mesmo quando o SRP não creditou o dia. A etiqueta "sem crédito" saiu.', 'Sumiu o × que apagava um dia da tabela do Ponto, para não tirar um dia sem querer.'],
   },
   {

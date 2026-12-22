@@ -405,7 +405,7 @@ window.pdfjsPronto.catch(()=>{});/* se falhar, a mensagem aparece quando o usuá
   </table>
   </div>
   <p class="note aviso"><b>Ferramenta de apoio, não oficial.</b> O registro que vale é o do SRP. <span id="txtOnde1">Tudo roda no seu computador: nenhum dado é enviado para lugar nenhum.</span></p>
-  <p class="note">Regras, iguais às do SRP: dia útil = 8 h; o crédito do dia vai até 2 h, e o que passar é "crédito irregular", que não entra no saldo; a hora a mais conta no saldo mesmo quando o SRP não creditou o dia (a chefia aceita); passando de 8 h no dia, o intervalo precisa ter 1 h, e o que faltar é descontado; com número ímpar de batidas, a batida sem par é ignorada. O dia de hoje com batida aberta e os dias futuros não entram no saldo. Fins de semana, feriados e férias não têm carga. Ponto facultativo (Carnaval, Corpus Christi etc.): se não houve expediente, mude o Tipo do dia para Ponto facultativo (conta como o feriado: dia sem carga); quando o relatório do SRP já traz o dia assim, o cAirtinhas marca sozinho. Abono (consulta, atestado etc.): digite as horas abonadas na coluna Abono (ex.: 4:00); elas cobrem o débito do dia. Os abonos do relatório do SRP já vêm preenchidos. Para corrigir um dia, edite as marcações; a marcação original do SRP fica anotada embaixo. <span id="txtOnde2">Os dados ficam salvos só neste navegador.</span></p>
+  <p class="note">Regras, iguais às do SRP: dia útil = 8 h; o crédito do dia vai até 2 h, e o que passar é "crédito irregular", que não entra no saldo; a hora a mais conta no saldo mesmo quando o SRP não creditou o dia (a chefia aceita); passando de 8 h no dia, o intervalo precisa ter 1 h, e o que faltar é descontado; com só duas batidas (sem almoço), a 1 h de intervalo que faltou também é descontada, desde que o dia fique com 6 h ou mais; com número ímpar de batidas, a batida sem par é ignorada. O dia de hoje com batida aberta e os dias futuros não entram no saldo. Fins de semana, feriados e férias não têm carga. Ponto facultativo (Carnaval, Corpus Christi etc.): se não houve expediente, mude o Tipo do dia para Ponto facultativo (conta como o feriado: dia sem carga); quando o relatório do SRP já traz o dia assim, o cAirtinhas marca sozinho. Abono (consulta, atestado etc.): digite as horas abonadas na coluna Abono (ex.: 4:00); elas cobrem o débito do dia. Os abonos do relatório do SRP já vêm preenchidos. Para corrigir um dia, edite as marcações; a marcação original do SRP fica anotada embaixo. <span id="txtOnde2">Os dados ficam salvos só neste navegador.</span></p>
 </div></section>
 <section class="band ponto"><div class="wrap">
   <div class="plan">
@@ -544,6 +544,7 @@ function calcDay(x,marcas){
   const J=x.carga||480;
   let worked=0,inter=0;for(let i=0;i+1<marks.length;i+=2){worked+=Math.max(0,marks[i+1]-marks[i]);if(i>0)inter+=Math.max(0,marks[i]-marks[i-1])}
   let desc=0;if(worked>J&&inter<60){desc=Math.min(60-inter,worked-J);worked-=desc}
+  else if(marks.length===2&&worked-60>=360){desc=60;worked-=60}  /* só duas batidas, sem intervalo: o SRP desconta a 1 h de almoço que faltou, desde que o dia fique com 6 h ou mais */
   const odd=marks.length%2===1,carga=x.tipo==='util'?J:0;
   const r={marks,worked,inter,desc,odd,carga,cred:0,irr:0,naut:0,deb:0,extra:0,tol:0,fora:false};
   /* Dia que ainda não aconteceu: só conta quando a pessoa planejou, isto é, digitou as batidas completas (pares).
@@ -1103,7 +1104,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.4.1',VERSAO_DATA='2026-12-22';
+const VERSAO='3.4.2',VERSAO_DATA='2026-12-22';
 {const t='cAirtinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o cAirtinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */

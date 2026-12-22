@@ -105,6 +105,7 @@ caso('Cálculo','Tolerância: −10 min não conta',()=>{const c=umDia('08:00 12
 caso('Cálculo','Crédito exatamente +2:00',()=>{const c=umDia('08:00 12:00 13:00 19:00');return {ok:c.cred==='02:00',obs:`crédito ${c.cred}`}});
 caso('Cálculo','Crédito +2:30 → 2:00 no banco e 0:30 irregular',()=>{const c=umDia('08:00 12:00 13:00 19:30');return {ok:c.cred==='02:00',obs:`crédito ${c.cred}`}});
 caso('Cálculo','Intervalo de 59 min com jornada acima de 8h (desconta 1 min)',()=>{const c=umDia('08:00 12:00 12:59 18:00');return {ok:c.trab==='09:00',obs:`trabalhadas ${c.trab}`}});
+caso('Cálculo','Só duas batidas, 7h31 seguidas (como 14/12): desconta a 1 h do almoço que faltou, 6h31 e débito de 1h29; com 6h01 (como 04/12) não desconta',()=>{const a=umDia('12:32 20:03'),b=umDia('11:05 17:06');return {ok:a.trab==='06:31'&&a.deb==='01:29'&&b.trab==='06:01'&&b.deb==='01:59',obs:`7h31 → ${a.trab} débito ${a.deb} · 6h01 → ${b.trab} débito ${b.deb}`}});
 caso('Cálculo','Sem intervalo, 9h seguidas (desconta 1h)',()=>{const c=umDia('08:00 17:00');return {ok:c.trab==='08:00',obs:`trabalhadas ${c.trab}`}});
 caso('Cálculo','Turno noturno 22:00–06:00 com carga 07:15',()=>{const c=umDia('22:00 02:00 03:00 06:15','07:15');return {ok:c.trab==='07:15'&&!c.deb,obs:`trabalhadas ${c.trab}`}});
 caso('Cálculo','Batidas fora de ordem digitadas na tabela (17:00 antes de 08:00)',()=>{const p=abre();p.importa(L(3,11,'08:00 12:00 13:00 17:00'));p.edita('03/11','marcas','13:00 17:00 08:00 12:00');const c=p.cel('03/11');
