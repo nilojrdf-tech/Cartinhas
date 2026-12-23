@@ -262,6 +262,12 @@ button[disabled]{opacity:.55;cursor:default}
 
 <!-- USUÁRIOS (administrador) -->
 <main id="telaUsuarios" hidden>
+  <section class="cartao" id="cartaoDeploy" hidden>
+    <h2>Publicar atualização</h2>
+    <p class="mut">Publica no servidor a versão mais recente da ramificação principal do GitHub. Antes, é feita uma cópia do banco.</p>
+    <button class="pri" type="button" id="btnDeploy">Publicar versão do GitHub</button>
+    <p class="mut" id="estadoDeploy" role="status" aria-live="polite"></p>
+  </section>
   <section class="cartao">
     <h2>Usuários</h2>
     <p class="mut" id="vagas"></p>

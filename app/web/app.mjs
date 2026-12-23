@@ -315,6 +315,7 @@ $('formConvidar').addEventListener('submit', async (e) => {
 });
 
 async function carregaUsuarios() {
+  if (!DIRETO) atualizaDeploy();
   const [c, u] = await Promise.all([api('GET', '/api/convites'), api('GET', '/api/usuarios')]);
   if (c.status === 401 || u.status === 401) return paraEntrar();
   if (c.status === 403) { $('listaConvites').innerHTML = '<p class="mut">Só o administrador vê os convites.</p>'; return; }
@@ -373,6 +374,44 @@ async function carregaUsuarios() {
     };
   }
 }
+
+let timerDeploy;
+async function atualizaDeploy() {
+  const r = await api('GET', '/api/deploy');
+  if (!r.ok) {
+    if (!$('cartaoDeploy').hidden && $('btnDeploy').disabled) timerDeploy = setTimeout(atualizaDeploy, 3000);
+    return;
+  }
+  if (!r.dado.disponivel) return;
+  $('cartaoDeploy').hidden = false;
+  $('estadoDeploy').textContent = r.dado.mensagem;
+  $('btnDeploy').disabled = r.dado.estado === 'executando';
+  clearTimeout(timerDeploy);
+  if (r.dado.estado === 'executando') timerDeploy = setTimeout(atualizaDeploy, 3000);
+}
+$('btnDeploy').addEventListener('click', async () => {
+  if (!confirm('Publicar a versão mais recente da ramificação principal do GitHub? O aplicativo ficará indisponível por alguns instantes.')) return;
+  $('btnDeploy').disabled = true;
+  $('estadoDeploy').textContent = 'Solicitando publicação...';
+  const r = await api('POST', '/api/deploy');
+  if (!r.ok) {
+    $('estadoDeploy').textContent = r.dado.recado || 'Não foi possível iniciar a publicação. Verifique a conexão e tente novamente.';
+    $('btnDeploy').disabled = false;
+    return;
+  }
+  $('estadoDeploy').textContent = 'Publicação em andamento. A conexão pode cair por alguns instantes.';
+  // O servidor reinicia durante a publicação; uma falha temporária da rede não é resultado final.
+  let tentativas = 0;
+  async function acompanha() {
+    const s = await api('GET', '/api/deploy');
+    if (s.ok && s.dado.estado !== 'executando') {
+      $('estadoDeploy').textContent = s.dado.mensagem;
+      $('btnDeploy').disabled = false;
+    } else if (++tentativas < 120) timerDeploy = setTimeout(acompanha, 3000);
+    else { $('estadoDeploy').textContent = 'Ainda não consegui conferir o resultado. Abra esta tela novamente em instantes.'; $('btnDeploy').disabled = false; }
+  }
+  timerDeploy = setTimeout(acompanha, 3000);
+});
 
 /* ---------- meses ---------- */
 

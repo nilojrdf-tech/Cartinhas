@@ -19,6 +19,7 @@ const { criaAssistente } = require('./lib/assistente');
 const devLeitura = require('./lib/dev-leitura');
 const devPedido = require('./lib/dev-pedido');
 const empurra = require('./lib/empurra');
+const { criaDeploy } = require('./lib/deploy');
 
 const { Recusa } = contas;
 const WEB = path.join(__dirname, 'web');
@@ -112,6 +113,7 @@ function cria(op = {}) {
   };
   const arquivo = cfg.arquivo || path.join(cfg.dados, 'cartinhas.sqlite');
   const db = banco.abre(arquivo);
+  const deploy = criaDeploy({ ligado: op.deployLigado != null ? !!op.deployLigado : process.env.CARTINHAS_DEPLOY_LIGADO === '1', arquivo: op.deployArquivo, iniciar: op.deployIniciar });
   const feriasSrv = feriasServico.criaServico({ db, ...(op.agoraFerias ? { agora: op.agoraFerias } : {}) });
   /* matriculas e e-mails cadastrados: o filtro do modo Desenvolvimento os tira de erros e pedidos */
   const extrasPessoais = () => { try { return db.prepare('SELECT matricula, email FROM contas').all().flatMap((c) => [c.matricula, c.email]).filter(Boolean); } catch (_) { return []; } };
@@ -346,6 +348,17 @@ function cria(op = {}) {
     }
 
     /* ----- administracao ----- */
+
+    if (p === '/api/deploy' && (GET || m === 'POST')) {
+      const eu = exigeConta(req);
+      if (!eu.admin || (cfg.adminMatricula && eu.matricula !== cfg.adminMatricula)) throw new Recusa('proibido', 'Somente o administrador pode publicar.', 403);
+      if (m === 'POST') {
+        exigeCabecalho(req);
+        const resultado = await deploy.publica();
+        return responde(res, resultado.http || 202, resultado);
+      }
+      return responde(res, 200, deploy.estado());
+    }
 
     if (p === '/api/usuarios' && GET) {
       return responde(res, 200, contas.listaContas(db, exigeConta(req)));

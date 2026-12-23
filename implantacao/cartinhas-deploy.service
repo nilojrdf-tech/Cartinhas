@@ -1,0 +1,11 @@
+[Unit]
+Description=Publicar a versão principal do cAirtinhas
+
+[Service]
+Type=oneshot
+User=root
+RuntimeDirectory=cartinhas-deploy
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/local/sbin/cartinhas-deploy
+TimeoutStartSec=300
