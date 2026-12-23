@@ -23,7 +23,7 @@ const QUERO = [
   'WD', 'esc', 'toM', 'dur', 'comDoisPontos', 'marcInvalida', 'parseList', 'ROTM', 'emCampos',
   'normM', 'fmt', 'hm', 'clock',
   'iso', 'br', 'wd', 'FER', 'pascoa', 'sextaSanta', 'ehFeriado', 'mk', 'cap', 'nomeMes',
-  'seguidas', 'calcDay', 'totals', 'parseMeta', 'parseReport', 'uneDias',
+  'seguidas', 'calcDay', 'faltaTrabalhar', 'totals', 'parseMeta', 'parseReport', 'uneDias',
 ];
 
 /* Conta chaves, parenteses e colchetes do trecho. Nas declaracoes que interessam, as

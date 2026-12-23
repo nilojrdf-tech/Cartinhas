@@ -565,6 +565,12 @@ function calcDay(x,marcas){
   let ab=(x.abono!=null&&x.abono!=='')?(dur(x.abono)||0):(x.srp&&x.srp.abono||0);if(ab<0)ab=carga;if(ab&&r.deb){r.abono=Math.min(ab,r.deb);r.deb-=r.abono}
   return r;
 }
+/* Dia útil que ainda falta trabalhar, para a previsão: fica fora o já planejado (está no saldo) e o abonado por inteiro. */
+function faltaTrabalhar(x){
+  if(!(x.d>todayISO)||x.tipo!=='util'||calcDay(x).plan)return false;
+  const J=x.carga||480;let ab=(x.abono!=null&&x.abono!=='')?(dur(x.abono)||0):(x.srp&&x.srp.abono||0);if(ab<0)ab=J;
+  return ab<J;
+}
 function totals(useExc,srp,arr){
   let cred=0,deb=0,irr=0,naut=0;
   for(const x of (arr||days)){const r=calcDay(x,srp?x.srpMarcas:undefined);cred+=r.cred;deb+=r.deb;irr+=r.irr;naut+=r.naut}
@@ -596,7 +602,7 @@ function render(){
   $('bigLbl').textContent=(T.saldo>0?'Saldo positivo':T.saldo<0?'Saldo negativo':'Saldo zerado')+(ult?' até '+br(ult.d).slice(0,5):'')+(temPlano?' (com o planejado)':'');
   $('big').textContent=fmt(T.saldo,true);$('readBox').classList.toggle('deve',T.saldo<0);
   $('verd').textContent=T.saldo<0?'Você está devendo '+fmt(-T.saldo):T.saldo>0?'Está sobrando '+fmt(T.saldo):'Saldo zerado';
-  const rest=days.filter((x,i)=>x.d>todayISO&&x.tipo==='util'&&!rs[i].plan);  /* os planejados já estão no saldo */
+  const rest=days.filter(faltaTrabalhar);
   const srp=totals(useExc,true);
   $('alts').innerHTML=[['Créditos',fmt(T.cred)],['Débitos',fmt(T.deb)],T.irr?['Crédito irregular (não conta)',fmt(T.irr)]:null,['Só com as batidas do SRP',fmt(srp.saldo,true)],temPlano?['Dos dias planejados (ainda não aconteceram)',fmt(planejado,true)]:null,['Dias úteis que faltam no mês',String(rest.length)]].filter(Boolean)
     .map(([l,v])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
@@ -634,7 +640,7 @@ function renderPrev(T,rest){
   const S=T.saldo,n=rest.length,fim=days.length?br(days[days.length-1].d).slice(0,5):'';
   let h='';
   if(!days.some(x=>!x.futuro||parseList(x.marcas).length)){$('prev').innerHTML='<p class="kpi">Sem dados ainda</p><p class="msg">Este mês ainda não tem relatório importado. Importe o espelho do SRP (no fim da página) ou digite as batidas na tabela.</p>';return}
-  if(!n)h=`<p class="kpi ${S<0?'neg':'pos'}">${esc(S<0?'Fecha devendo '+fmt(-S):S>0?'Fecha sobrando '+fmt(S):'Fecha zerado')}</p><p class="msg">Não há mais dias úteis no mês.</p>`;
+  if(!n)h=`<p class="kpi ${S<0?'neg':'pos'}">${esc(S<0?'Fecha devendo '+fmt(-S):S>0?'Fecha sobrando '+fmt(S):'Fecha zerado')}</p><p class="msg">Não há mais dias úteis para trabalhar no mês.</p>`;
   else if(S<0){const por=Math.ceil(-S/n);const ok=por<=120;
     h=`<p class="kpi neg">Faltam ${esc(fmt(-S))} para zerar</p><p>Nos <b>${n}</b> dias úteis até ${esc(fim)}, faça em média <b>+${esc(hm(por))}</b> por dia, ou seja, cerca de <b>${esc(hm(480+por))}</b> trabalhadas por dia${480+por>480?', com 1 h de intervalo':''}.</p>${ok?'':'<p class="tag">Passa do limite de 2 h de crédito por dia: não dá para zerar só com horas a mais.</p>'}`}
   else if(S>0){const por=Math.floor(S/n);
@@ -1109,7 +1115,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.4.3',VERSAO_DATA='2026-12-23';
+const VERSAO='3.4.4',VERSAO_DATA='2026-12-23';
 {const t='cAirtinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o cAirtinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */

@@ -135,8 +135,10 @@ caso('Planejamento','Dia que ainda não aconteceu, com as batidas completas digi
   const solta=p.T('big');
   const ok=dia.cred==='02:00'&&saldo==='+4h00'&&sem==='+2h00'&&solta===sem&&/planejado/.test(rot)&&antes==='0h00';
   return {ok,obs:`antes ${antes} · com 2 dias planejados ${saldo} (crédito do dia 26: ${dia.cred}) · ${rot} · um dia apagado ${sem} · batida solta ${solta}`}});
-caso('Abono','Abono em dia futuro sem batida (planejado)',()=>{const p=abre();p.importa(L(3,11,'08:00 12:00 13:00 17:00'));p.edita('27/11','abono','8:00');const c=p.cel('27/11');
-  return {ok:!c.deb,aviso:true,obs:`dia futuro: ${c.deb?'débito '+c.deb:'fora do saldo até chegar'}; a previsão do mês ainda conta o dia como útil`}});
+caso('Abono','Dia futuro com abono do dia inteiro fica fora do saldo e dos dias úteis que faltam; abono de parte do dia continua contando; dia planejado também sai',()=>{const p=abre();p.importa(L(3,11,'08:00 12:00 13:00 17:00'));
+  const n=()=>Number(linhaAlts(p,'Dias úteis que faltam no mês')),antes=n(),saldo=p.T('big');p.edita('27/11','abono','8:00');const inteiro=n(),deb=p.cel('27/11').deb,igual=p.T('big')===saldo;
+  p.edita('27/11','abono','4:00');const parte=n();p.edita('27/11','abono','');const volta=n();p.edita('27/11','marcas','08:00 12:00 13:00 17:00');const plano=n();
+  return {ok:antes>1&&inteiro===antes-1&&!deb&&igual&&parte===antes&&volta===antes&&plano===antes-1,obs:`faltam ${antes} · com abono 8:00 ${inteiro} · 4:00 ${parte} · sem abono ${volta} · planejado ${plano} · saldo igual: ${igual}`}});
 
 // ---------- DATAS E MESES ----------
 caso('Datas e meses','Virada de ano: dezembro → janeiro',()=>{const p=abre('2027-01-05');const ops=[...p.d.querySelectorAll('#mesSel option')].map(o=>o.value);

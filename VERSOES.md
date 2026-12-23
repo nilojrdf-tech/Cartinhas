@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.4.3 · 23/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.4.4 · 23/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,11 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.4.4 — 23/12/2026
+
+- **O dia futuro com abono do dia inteiro sai da conta dos dias úteis que faltam**, no computador e no celular. Antes, a previsão dividia o saldo também pelos dias abonados. O saldo não muda.
+- No celular, o dia já planejado também sai dessa conta, como já era no computador.
 
 ### 3.4.3 — 23/12/2026
 

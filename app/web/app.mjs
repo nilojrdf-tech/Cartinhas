@@ -496,8 +496,7 @@ function pintaSaldo(T) {
   $('saldoVerd').textContent = s < 0 ? 'Você está devendo' : s > 0 ? 'Você está sobrando' : 'Está em dia';
 
   /* Dias uteis que ainda faltam, para dizer quanto da para trabalhar a menos ou a mais. */
-  const h = R.hoje();
-  const faltam = dias.filter((x) => x.d > h && x.tipo === 'util').length;
+  const faltam = dias.filter(R.faltaTrabalhar).length;
   const partes = [
     `<div><span>Crédito no mês</span><b>${esc(R.fmt(T.cred))}</b></div>`,
     `<div><span>Débito no mês</span><b>${esc(R.fmt(T.deb))}</b></div>`,

@@ -168,6 +168,13 @@ async function roda() {
     });
   }
 
+  caso('Dias que faltam: a tela do celular usa a mesma regra do computador (sem o abonado por inteiro nem o planejado)', () => {
+    const d = (x) => ({ d: '2099-01-05', tipo: 'util', marcas: '', srpMarcas: '', futuro: true, ...x });
+    const v = [d({}), d({ abono: '8:00' }), d({ abono: '4:00' }), d({ marcas: '08:00 12:00 13:00 17:00' }), d({ tipo: 'ferias' }), d({ d: '2000-01-05' }), d({ carga: 360, abono: '6:00' })].map((x) => regras.faltaTrabalhar(x));
+    const tela = require('node:fs').readFileSync(path.join(__dirname, '..', 'web', 'app.mjs'), 'utf8');
+    return { ok: JSON.stringify(v) === '[true,false,true,false,false,false,false]' && tela.includes('dias.filter(R.faltaTrabalhar)'), obs: v.join(' ') };
+  });
+
   caso('Mesmo titular lido do cabecalho', () => {
     const txt = 'Empregado: FULANO DE TAL   CEI: 123\n' + L(3, 11, '08:00 12:00 13:00 17:00');
     const m = regras.parseMeta(txt);
