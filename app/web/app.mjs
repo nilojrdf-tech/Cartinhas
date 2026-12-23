@@ -315,7 +315,7 @@ $('formConvidar').addEventListener('submit', async (e) => {
 });
 
 async function carregaUsuarios() {
-  if (!DIRETO) atualizaDeploy();
+  if (!DIRETO && !EH_COMPUTADOR) atualizaDeploy();   // botão de publicar: só no celular
   const [c, u] = await Promise.all([api('GET', '/api/convites'), api('GET', '/api/usuarios')]);
   if (c.status === 401 || u.status === 401) return paraEntrar();
   if (c.status === 403) { $('listaConvites').innerHTML = '<p class="mut">Só o administrador vê os convites.</p>'; return; }
