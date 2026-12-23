@@ -7,6 +7,11 @@
 export const MUDANCAS = [
   {
     data: '2026-12-22',
+    soAdmin: true,
+    itens: ['Na aba Usuários, você pode publicar no servidor a versão mais recente do GitHub e acompanhar o resultado.'],
+  },
+  {
+    data: '2026-12-22',
     itens: ['No Ponto do computador, o dia com só duas batidas (sem almoço) agora perde a 1 hora de intervalo que faltou, como o SRP faz, desde que o dia fique com 6 horas ou mais.'],
   },
   {

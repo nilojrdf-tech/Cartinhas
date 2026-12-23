@@ -1,0 +1,10 @@
+[Unit]
+Description=Aceitar pedido fixo de publicação do cAirtinhas
+
+[Service]
+Type=oneshot
+User=root
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/bin/sh -c "/usr/bin/systemctl start --no-block cartinhas-deploy.service && printf OK || printf ERRO"

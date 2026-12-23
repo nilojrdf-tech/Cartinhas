@@ -12,6 +12,7 @@ const APP = path.join(__dirname, '..');
 const RAIZ = path.join(APP, '..');
 
 const SUITES = [
+  { nome: 'Publicação pelo administrador', cwd: APP, arquivo: 'testes/deploy.test.js' },
   { nome: 'Cartinhas do computador (auditoria)', cwd: path.join(RAIZ, 'testes'), arquivo: 'auditoria.test.js', args: ['../index.html'] },
   { nome: 'Regras iguais nos dois', cwd: APP, arquivo: 'testes/regras.test.js' },
   { nome: 'Calculadora igual nos dois', cwd: APP, arquivo: 'testes/calculadora.test.js' },

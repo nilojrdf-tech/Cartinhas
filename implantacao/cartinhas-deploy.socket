@@ -1,0 +1,15 @@
+[Unit]
+Description=Receber pedido local de publicação do cAirtinhas
+
+[Socket]
+ListenStream=/run/cartinhas-deploy.sock
+SocketUser=root
+SocketGroup=cartinhas
+SocketMode=0660
+Accept=yes
+MaxConnections=4
+TriggerLimitIntervalSec=60
+TriggerLimitBurst=30
+
+[Install]
+WantedBy=sockets.target
