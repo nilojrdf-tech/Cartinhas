@@ -84,7 +84,7 @@ lado a lado. Veja [`app/LEIA-ME.md`](app/LEIA-ME.md).
 ## Versões
 
 A versão em uso aparece no rodapé da página. O número segue `MAIOR.MENOR.CORREÇÃO`, e o histórico
-está em [`VERSOES.md`](VERSOES.md). A versão atual é a **3.4.3**.
+está em [`VERSOES.md`](VERSOES.md). A versão atual é a **3.4.4**.
 
 ## Testes
 
@@ -98,7 +98,7 @@ node auditoria.test.js ../index.html
 
 Termina com código de erro se algum caso falhar, e grava o detalhe em `testes/resultado.json`.
 
-Para rodar tudo, use o comando abaixo. Ele soma as 270 verificações do computador às 428 das outras suítes, com 698 ao todo.
+Para rodar tudo, use o comando abaixo. Ele soma as 270 verificações do computador às 429 das outras suítes, com 699 ao todo.
 
 ```
 cd app

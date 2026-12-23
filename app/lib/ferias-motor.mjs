@@ -5,7 +5,7 @@
    O motor e o mesmo codigo que a pagina executa. Aqui ele vive dentro de criaMotor(ctx), que cria
    um motor por pedido e por conta: nada fica guardado entre chamadas. So o servidor usa este arquivo. */
 
-export const VERSAO_MOTOR = 'bd4fd2f990c4';
+export const VERSAO_MOTOR = '9dcabfaf03d9';
 
 /* ---- ajudantes puros (fora da fabrica) ---- */
 /* index.html:403 */
@@ -46,13 +46,13 @@ function sextaSanta(y){const p=pascoa(y);p.setDate(p.getDate()-2);return iso(p)}
 /* index.html:459 */
 const nomeMes=ym=>new Date(ym+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
 
-/* index.html:2063 */
+/* index.html:2069 */
 const EST_OP=[['decidir','a decidir'],['pretendo','pretendo solicitar'],['solicitado','solicitação informada'],['confirmado','confirmação informada']];
 
-/* index.html:2064 */
+/* index.html:2070 */
 const ESCOLHA_DECIMO=['decidir','ferias','fora'],ESCOLHA_ADIANT=['decidir','sim','nao'];
 
-/* index.html:2074 */
+/* index.html:2080 */
 function validaOpcoes(o){if(typeof o!=='object'||Array.isArray(o)||!o)return 'opções fora do formato';
   const est=x=>x==null||EST_OP.some(e=>e[0]===x);
   if(o.abono&&(!est(o.abono.estado)||(o.abono.dias!=null&&!Number.isInteger(o.abono.dias))))return 'opção de abono fora do formato';
@@ -76,10 +76,10 @@ export function criaMotor(ctx) {
   const DISP = { ...(ctx.dispensas || {}) };
   if (typeof todayISO !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(todayISO)) throw new Error('ctx.hoje precisa ser AAAA-MM-DD');
 
-  /* index.html:1501 */
+  /* index.html:1507 */
   const mesAnt=ym=>fSoma(ym+'-15',-31).slice(0,7);
 
-  /* index.html:914-1044 */
+  /* index.html:920-1050 */
   const FERIAS_PARAM={
     /* configurável: da pessoa (a área grava a escolha dela em ferias.config) */
     diasTrabalhados:[1,2,3,4,5],      /* 0 = domingo … 6 = sábado */
@@ -212,10 +212,10 @@ export function criaMotor(ctx) {
   const fIntencaoAbono=d=>!(d&&d.abono>0)&&!!(d&&d.opcoes&&d.opcoes.abono&&d.opcoes.abono.estado==='pretendo');
   const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,fCiclos,fSaldo,fCombinacao,fCompletavel,fPodeFracionar,fMaxPer};
 
-  /* index.html:1064-1064 */
+  /* index.html:1070-1070 */
   const ESTADOS_FER=['planejado','aprovado','usufruido'],ORIGENS_FER=['relatorio','digitado'];
 
-  /* index.html:1068-1115 */
+  /* index.html:1074-1121 */
   /* JSON com as chaves em ordem: dois planos iguais dão o mesmo texto, qualquer que seja a ordem */
   const canonJ=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,c)=>(o[c]=v[c],o),{}):v);
   const dataOk=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(new Date(s+'T12:00'))===s;
@@ -265,7 +265,7 @@ export function criaMotor(ctx) {
     if(u!=null&&(typeof u!=='object'||['sei','gestor'].some(x=>u[x]!=null&&typeof u[x]!=='string')))return 'dados da unidade fora do formato';
     return null}
 
-  /* index.html:1151-1175 */
+  /* index.html:1157-1181 */
   const dadosCiclo=(c,criar)=>{if(!ferias)return cicloNovo();
     if(!ferias.ciclos[c.chave]){if(!criar)return cicloNovo();ferias.ciclos[c.chave]=cicloNovo()}
     return ferias.ciclos[c.chave]};
@@ -292,7 +292,7 @@ export function criaMotor(ctx) {
   function mesesPedidosFerias(){try{const cs=ferias&&ferias.admissao?fCiclos(ferias.admissao,ferias.aquisitivoIni,todayISO):null;if(!cs)return [];
     const s=new Set();for(const c of cs.emConcessivo)for(const ym of mesesSemRelatorio(c))s.add(ym);return [...s].sort()}catch(e){return []}}
 
-  /* index.html:1225-1297 */
+  /* index.html:1231-1303 */
   /* Feriados nacionais de data fixa. O 30/11 NÃO está aqui: é lei do DF (seção 8.5). */
   const FER_NACIONAIS=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25']);
   const FER_UF={DF:{'11-30':'Dia do Evangélico (lei do DF)'}};
@@ -367,7 +367,7 @@ export function criaMotor(ctx) {
         const mesmo=ps.find(p=>p.estado!=='usufruido'&&p.ini===h.ini&&p.fim===h.fim),parcial=!mesmo&&(ps.find(p=>p.estado==='usufruido'&&sobrepoe(p,h))||ps.find(p=>p.estado!=='usufruido'&&sobrepoe(p,h)));
         return {...h,sugestao:sug?sug.chave:null,mesmo:mesmo||null,parcial:parcial||null}})}
 
-  /* index.html:1305-1383 */
+  /* index.html:1311-1389 */
   /* Dia de início: R1a (legal), R1c e R1b (normas internas a confirmar), separadas de propósito,
      cada uma com a sua natureza e o seu porquê (seções 8.2 e 8.3). */
   function fInicio(d,ctx){if(!ctx.ini0)return fInicio0(d,ctx);let r=ctx.ini0.get(d);if(!r){r=fInicio0(d,ctx);ctx.ini0.set(d,r)}return r}
@@ -448,7 +448,7 @@ export function criaMotor(ctx) {
   function fAvalia(ini,dias,ctx){const fim=fSoma(ini,dias-1);let uteis=0;for(let d=ini;d<=fim;d=fSoma(d,1))if(!ctx.livre(d))uteis++;
     const antes=fBorda(ini,-1,ctx),depois=fBorda(fim,1,ctx);return {ini,fim,dias,uteis,antes,depois,descanso:antes+dias+depois}}
 
-  /* index.html:1634-1692 */
+  /* index.html:1640-1698 */
   function fMelhorCombinacao(c,ctx,op){op=op||{};if(!c)return {vazio:true,motivo:'Sem período aquisitivo para programar.'};
     const P=ctx.P,d=dadosCiclo(c,false),durs=(op.durs||(d.periodos||[]).map(fDur));
     const resto=op.resto!=null?op.resto:fSaldo(c,d,null,todayISO).livre;if(resto<=0)return {vazio:true,motivo:'Não há saldo para distribuir neste período aquisitivo.'};
@@ -509,7 +509,7 @@ export function criaMotor(ctx) {
     while(i>=0){const cn=cands[i];ps.push({ini:dia(cn.s),fim:dia(cn.e),descanso:cn.desc,uteis:cn.uteis});r-=cn.L;k--;h=h||cn.L>=P.minMaior?1:0;if(jan&&cn.L===jan.lm)sj=1;i=WNX[cn.id*ST+at(r,k,h,sj)]}
     return {periodos:ps,descanso:total,uteis:ps.reduce((a,p)=>a+p.uteis,0),dias:resto}}
 
-  /* index.html:1697-1757 */
+  /* index.html:1703-1763 */
   function fDicaOuro(c,ctx){
     const P=ctx.P,d=dadosCiclo(c,false),s=fSaldo(c,d,null,todayISO),durs=(d.periodos||[]).map(fDur),cen=[];
     if(s.livre<=0)return {vazio:true,motivo:'Não há dias livres para planejar neste período aquisitivo.'};
@@ -572,7 +572,7 @@ export function criaMotor(ctx) {
     cen.sort((a,b)=>b.rende-a.rende||b.fora-a.fora||a.n-b.n||(a.periodos[0].ini<b.periodos[0].ini?-1:1));
     return {opcoes:cen.slice(0,3),livre:s.livre,podeVender}}
 
-  /* index.html:1845-1848 */
+  /* index.html:1851-1854 */
   function prazoPeriodo(p){const P=fParam(),h=todayISO;
     if(p.estado==='planejado'){const lim=fSoma(p.ini,-P.antecedenciaDias);return lim>=h?`programar até ${br(lim)}`:`a menos de ${P.antecedenciaDias} dias: pedido excepcional`}
     if(p.estado==='aprovado'&&p.ini>h){const lim=fSoma(p.ini,-P.avisoDias);return `aviso de férias até ${br(lim)}`}

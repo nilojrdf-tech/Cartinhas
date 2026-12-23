@@ -134,14 +134,22 @@ function calcDay(x,marcas){
   return r;
 }
 
-/* index.html:511 */
+/* index.html:512 */
+/* Dia útil que ainda falta trabalhar, para a previsão: fica fora o já planejado (está no saldo) e o abonado por inteiro. */
+function faltaTrabalhar(x){
+  if(!(x.d>todayISO)||x.tipo!=='util'||calcDay(x).plan)return false;
+  const J=x.carga||480;let ab=(x.abono!=null&&x.abono!=='')?(dur(x.abono)||0):(x.srp&&x.srp.abono||0);if(ab<0)ab=J;
+  return ab<J;
+}
+
+/* index.html:517 */
 function totals(useExc,srp,arr){
   let cred=0,deb=0,irr=0,naut=0;
   for(const x of (arr||days)){const r=calcDay(x,srp?x.srpMarcas:undefined);cred+=r.cred;deb+=r.deb;irr+=r.irr;naut+=r.naut}
   return {cred,deb,irr,naut,saldo:(useExc?cred:0)-deb};
 }
 
-/* index.html:669 */
+/* index.html:675 */
 function parseMeta(text){
   const g=re=>{const m=re.exec(text);return m?m[1]:null};
   const i=text.search(/\bGeral\b/);const s=i<0?'':text.slice(i);
@@ -150,7 +158,7 @@ function parseMeta(text){
     atraso:h(/Atraso\s+(\d+:\d{2})/),falta:h(/Falta\s+(\d+:\d{2})/),he:h(/HE N[ãa]o Autorizado\s+(\d+:\d{2})/),trab:h(/Trabalhada\s+(\d+:\d{2})/),carga:h(/Carga hor[áa]ria\s+(\d+:\d{2})/)};
 }
 
-/* index.html:676 */
+/* index.html:682 */
 function parseReport(text){
   const out=[];const L=text.split(/\r?\n/);
   const gi=L.findIndex(l=>/^\s*Geral\b/.test(l));const body=gi<0?L:L.slice(0,gi);
@@ -202,7 +210,7 @@ function parseReport(text){
   return out.sort((a,b)=>a.d<b.d?-1:1);
 }
 
-/* index.html:731 */
+/* index.html:737 */
 function uneDias(antigos,novos,ym){
   const old=new Map(antigos.map(x=>[x.d,x]));
   const doMes=novos.filter(n=>n.d.slice(0,7)===ym);
@@ -216,4 +224,4 @@ function uneDias(antigos,novos,ym){
   return {days:trocados.concat(antigos.filter(x=>!vindos.has(x.d))).sort((a,b)=>a.d<b.d?-1:1),vindos,old};
 }
 
-export { WD, esc, toM, dur, comDoisPontos, marcInvalida, parseList, ROTM, emCampos, normM, fmt, hm, clock, iso, br, wd, FER, pascoa, sextaSanta, ehFeriado, mk, cap, nomeMes, seguidas, calcDay, totals, parseMeta, parseReport, uneDias };
+export { WD, esc, toM, dur, comDoisPontos, marcInvalida, parseList, ROTM, emCampos, normM, fmt, hm, clock, iso, br, wd, FER, pascoa, sextaSanta, ehFeriado, mk, cap, nomeMes, seguidas, calcDay, faltaTrabalhar, totals, parseMeta, parseReport, uneDias };
