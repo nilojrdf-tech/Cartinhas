@@ -8,6 +8,11 @@ export const MUDANCAS = [
   {
     data: '2026-12-22',
     soAdmin: true,
+    itens: ['O botão de publicar, na aba Usuários, agora aparece só no celular.'],
+  },
+  {
+    data: '2026-12-22',
+    soAdmin: true,
     itens: ['Na aba Usuários, você pode publicar no servidor a versão mais recente do GitHub e acompanhar o resultado.'],
   },
   {
