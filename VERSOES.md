@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.4.2 · 22/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.4.3 · 23/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,11 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.4.3 — 23/12/2026
+
+- **A janela do computador avisa quando há versão nova**, com o botão "Atualizar agora". Antes, uma janela aberta seguia na versão antiga sem dizer nada.
+- **Diferença de até 2 minutos no crédito do dia fica com o valor do SRP**, que conta também os segundos. Só vale no dia que o SRP creditou e cujas batidas não foram mexidas.
 
 ### 3.4.2 — 22/12/2026
 

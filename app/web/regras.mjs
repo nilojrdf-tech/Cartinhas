@@ -2,7 +2,7 @@
    a proxima montagem apaga qualquer mudanca feita aqui. Para mudar uma regra de
    calculo, mude no index.html e rode "node montar-regras.cjs" de novo.
 
-   Origem: index.html (leitor de PDF 5.4.149) · montado em 2026-12-22 */
+   Origem: index.html (leitor de PDF 5.4.149) · montado em 2026-12-23 */
 
 /* O dia de hoje e a lista do mes vivem fora destas funcoes no Cartinhas do computador.
    Aqui elas entram pelos dois ajustes abaixo, que o aplicativo chama ao abrir e na virada. */
@@ -125,18 +125,23 @@ function calcDay(x,marcas){
   const he=x.srp&&x.srp.extra||0;if(he&&diff>0){r.extra=Math.min(he,diff);diff-=r.extra}  /* HE autorizada é paga: fica fora do banco */
   if(marks.length&&Math.abs(diff)<=10){r.tol=diff;diff=0}  /* tolerância de até 10 min por dia */
   if(diff>0){r.cred=Math.min(diff,120);r.irr=diff-r.cred}else r.deb=-diff;
+  /* O SRP conta também os segundos, que o relatório não mostra: no dia que ele creditou e cujas batidas ninguém mexeu,
+     uma diferença de até 2 min fica com o valor dele. Diferença maior não é arredondamento, e não se esconde. */
+  if(r.cred&&x.srp&&x.srp.credCH&&parseList(marcas??x.marcas).join()===parseList(x.srpMarcas||'').join()){
+    const cs=dur(x.srp.credCH),is=dur(x.srp.irr||'')||0;
+    if(cs&&Math.abs(cs-r.cred)<=2&&Math.abs(is-r.irr)<=2){r.cred=cs;r.irr=is}}
   let ab=(x.abono!=null&&x.abono!=='')?(dur(x.abono)||0):(x.srp&&x.srp.abono||0);if(ab<0)ab=carga;if(ab&&r.deb){r.abono=Math.min(ab,r.deb);r.deb-=r.abono}
   return r;
 }
 
-/* index.html:506 */
+/* index.html:511 */
 function totals(useExc,srp,arr){
   let cred=0,deb=0,irr=0,naut=0;
   for(const x of (arr||days)){const r=calcDay(x,srp?x.srpMarcas:undefined);cred+=r.cred;deb+=r.deb;irr+=r.irr;naut+=r.naut}
   return {cred,deb,irr,naut,saldo:(useExc?cred:0)-deb};
 }
 
-/* index.html:664 */
+/* index.html:669 */
 function parseMeta(text){
   const g=re=>{const m=re.exec(text);return m?m[1]:null};
   const i=text.search(/\bGeral\b/);const s=i<0?'':text.slice(i);
@@ -145,7 +150,7 @@ function parseMeta(text){
     atraso:h(/Atraso\s+(\d+:\d{2})/),falta:h(/Falta\s+(\d+:\d{2})/),he:h(/HE N[ãa]o Autorizado\s+(\d+:\d{2})/),trab:h(/Trabalhada\s+(\d+:\d{2})/),carga:h(/Carga hor[áa]ria\s+(\d+:\d{2})/)};
 }
 
-/* index.html:671 */
+/* index.html:676 */
 function parseReport(text){
   const out=[];const L=text.split(/\r?\n/);
   const gi=L.findIndex(l=>/^\s*Geral\b/.test(l));const body=gi<0?L:L.slice(0,gi);
@@ -197,7 +202,7 @@ function parseReport(text){
   return out.sort((a,b)=>a.d<b.d?-1:1);
 }
 
-/* index.html:726 */
+/* index.html:731 */
 function uneDias(antigos,novos,ym){
   const old=new Map(antigos.map(x=>[x.d,x]));
   const doMes=novos.filter(n=>n.d.slice(0,7)===ym);

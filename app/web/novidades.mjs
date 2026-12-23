@@ -6,6 +6,10 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-23',
+    itens: ['No computador, a janela que já estava aberta avisa quando há uma versão nova, com o botão Atualizar agora.', 'No Ponto do computador, quando o crédito do dia difere do SRP por 1 ou 2 minutos, vale o do SRP.'],
+  },
+  {
     data: '2026-12-22',
     soAdmin: true,
     itens: ['O botão de publicar, na aba Usuários, agora aparece só no celular.'],
