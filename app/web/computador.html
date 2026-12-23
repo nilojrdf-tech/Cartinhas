@@ -500,6 +500,11 @@ function calcDay(x,marcas){
   const he=x.srp&&x.srp.extra||0;if(he&&diff>0){r.extra=Math.min(he,diff);diff-=r.extra}  /* HE autorizada é paga: fica fora do banco */
   if(marks.length&&Math.abs(diff)<=10){r.tol=diff;diff=0}  /* tolerância de até 10 min por dia */
   if(diff>0){r.cred=Math.min(diff,120);r.irr=diff-r.cred}else r.deb=-diff;
+  /* O SRP conta também os segundos, que o relatório não mostra: no dia que ele creditou e cujas batidas ninguém mexeu,
+     uma diferença de até 2 min fica com o valor dele. Diferença maior não é arredondamento, e não se esconde. */
+  if(r.cred&&x.srp&&x.srp.credCH&&parseList(marcas??x.marcas).join()===parseList(x.srpMarcas||'').join()){
+    const cs=dur(x.srp.credCH),is=dur(x.srp.irr||'')||0;
+    if(cs&&Math.abs(cs-r.cred)<=2&&Math.abs(is-r.irr)<=2){r.cred=cs;r.irr=is}}
   let ab=(x.abono!=null&&x.abono!=='')?(dur(x.abono)||0):(x.srp&&x.srp.abono||0);if(ab<0)ab=carga;if(ab&&r.deb){r.abono=Math.min(ab,r.deb);r.deb-=r.abono}
   return r;
 }
@@ -1047,7 +1052,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.4.2',VERSAO_DATA='2026-12-22';
+const VERSAO='3.4.3',VERSAO_DATA='2026-12-23';
 {const t='cAirtinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o cAirtinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */
@@ -3084,6 +3089,16 @@ async function srvInicia(){
   await srvComeca(r.dado.conta)}
 if(NO_SERVIDOR){
   srvVersao().then(v=>{srvVer=v});
+  /* a janela aberta continua com o código antigo depois de uma publicação: confere a cada 5 min e ao voltar para ela.
+     Só avisa; não recarrega sozinha, para a pessoa não perder o que estiver digitando. */
+  let verUlt=0;const verNova=async()=>{if(document.hidden||$('srvNova')||Date.now()-verUlt<30000)return;verUlt=Date.now();
+    const v=await srvVersao();if(!v)return;if(!srvVer){srvVer=v;return}if(v===srvVer||$('srvNova'))return;
+    const b=document.createElement('div');b.id='srvNova';b.setAttribute('role','status');
+    b.style.cssText='position:sticky;top:0;z-index:90;background:#FFCB05;color:#1b1b1b;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600';
+    b.innerHTML='<span>Há uma versão nova do cAirtinhas. Esta janela ainda está na antiga.</span><button type="button" id="srvNovaBt" style="margin:0">Atualizar agora</button>';
+    document.body.prepend(b);$('srvNovaBt').onclick=()=>location.reload()};
+  setInterval(verNova,5*60*1000);window.addEventListener('focus',verNova);document.addEventListener('visibilitychange',verNova);
+  window.cartinhasTeste.verNova=()=>{verUlt=0;return verNova()};
   const mf=document.createElement('link');mf.rel='manifest';mf.href='/manifest.webmanifest';document.head.appendChild(mf);
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();srvInstEv=e;srvInstPinta()});
   window.addEventListener('appinstalled',()=>{srvInstEv=null;srvInstPinta();

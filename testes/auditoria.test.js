@@ -1474,6 +1474,11 @@ caso('Crédito do SRP','Mês guardado com a leitura antiga é relido sozinho: o 
   p.w.cartinhasTeste.relerMeses();const d7=diaP(p,'2026-10-07'),d6=diaP(p,'2026-10-06');p.mes('2026-10');
   const ok=!!(d7.srp&&d7.srp.semCred)&&String(d6.marcas).split(' ').filter(Boolean).join(' ')==='12:00 18:30'&&p.cel('07/10').cred==='01:30'&&p.T('big')==='+3h40';
   return {ok,obs:`07/10 sem crédito depois de reler: ${!!(d7.srp&&d7.srp.semCred)} · batida digitada em 06/10: ${d6.marcas} · saldo ${p.T('big')}`}});
+caso('Crédito do SRP','Diferença de até 2 min no dia que o SRP creditou (ele conta os segundos) fica com o valor do SRP; batida corrigida à mão ou diferença maior seguem a conta daqui',()=>{
+  const p=abre('2026-12-23');p.importa([L(1,12,'09:27 12:55 13:54 20:05','08:00','Créd. CH 01:39; COMP. MENSAL CRED;'),L(2,12,'07:59 13:42 14:41 19:01','08:00','Crédito irregular 00:03; Créd. CH 02:00; COMP. MENSAL CRED;'),
+    L(3,12,'08:00 12:00 13:00 18:00','08:00','Créd. CH 00:30; COMP. MENSAL CRED;')].join('\n'));p.mes('2026-12');
+  const a=p.cel('01/12').cred,irr=linhaAlts(p,'Crédito irregular (não conta)'),longe=p.cel('03/12').cred;p.marcas('01/12','09:27 12:55 13:54 20:00');const mao=p.cel('01/12').cred;
+  return {ok:a==='01:39'&&irr==='0h03'&&longe==='01:00'&&mao==='01:33',obs:`SRP 01:39 → ${a} · irregular ${irr} · diferença de 30 min não é aceita: ${longe} · corrigida à mão: ${mao}`}});
 caso('Crédito do SRP','Dia digitado à mão: a hora a mais conta como crédito até 2 h',()=>{
   const p=abre('2026-12-07');p.importa(relComp());p.mes('2026-10');const antes=p.T('big');
   p.marcas('13/10','08:00 12:00 13:00 18:00');const c=p.cel('13/10').cred;

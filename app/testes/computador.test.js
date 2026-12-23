@@ -376,6 +376,25 @@ caso('Página', 'Instalar no computador: o botão só aparece quando o navegador
   } finally { await c.fecha(); }
 });
 
+caso('Página', 'Janela aberta durante uma publicação: ao conferir, avisa que há versão nova e oferece Atualizar; sem versão nova não avisa', async () => {
+  const c = await sobe();
+  try {
+    const pc = abrePC(c);
+    await pc.entra();
+    const original = pc.w.fetch;
+    let v = null;
+    pc.w.fetch = async (u, op) => (v && String(u).includes('versao.json') ? { ok: true, json: async () => ({ versao: v }) } : original(u, op));
+    await pc.w.cartinhasTeste.verNova();
+    await pc.w.cartinhasTeste.verNova();
+    const antes = !!pc.d.getElementById('srvNova');
+    v = '2099.01.01.1';
+    await pc.w.cartinhasTeste.verNova();
+    await pc.w.cartinhasTeste.verNova();
+    const n = pc.d.querySelectorAll('#srvNova').length;
+    return { ok: !antes && n === 1 && !!pc.d.getElementById('srvNovaBt'), obs: `sem versão nova: ${antes ? 'avisou' : 'calado'} · com versão nova: ${n} aviso` };
+  } finally { await c.fecha(); }
+});
+
 caso('Página', 'O mesmo dia mudado nos dois: fica o do servidor, o daqui fica guardado, e "usar só os meus" manda o daqui', async () => {
   const c = await sobe();
   try {
