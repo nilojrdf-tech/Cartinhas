@@ -73,6 +73,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
 button{min-height:48px;padding:0 16px;border-radius:10px;border:1.5px solid var(--b);background:var(--bg);
   color:var(--b);font-weight:600;cursor:pointer}
 button.pri{background:var(--bb);color:#fff;border-color:var(--bb)}
+button.perigo{background:light-dark(#b3141a,#7a1f2a);color:#fff;border-color:light-dark(#b3141a,#a33a48)}
 button.leve{border-color:var(--line);color:var(--ink);background:transparent}
 button[disabled]{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -183,6 +184,7 @@ button[disabled]{opacity:.55;cursor:default}
   <img src="cairtinhas-logo.svg" alt="">
   <h1>cAirtinhas<button type="button" class="versao" id="btnVersao" title="Toque para ver o que mudou"></button><span class="quem" id="quem"></span></h1>
   <button class="icone" id="btnUsuarios" hidden>Usuários</button>
+  <button class="icone" id="btnConta" hidden>Conta</button>
   <button class="icone" id="btnSair">Sair</button>
 </header>
 <nav class="linha" id="areas" aria-label="Áreas do cAirtinhas" style="max-width:760px;margin:0 auto;padding:12px 16px 0" hidden>
@@ -210,6 +212,58 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="leve" type="button" id="btnEsqueci">Esqueci minha senha</button>
     <div class="aviso" id="avisoEntrar"></div>
   </form>
+</main>
+
+<!-- ESQUECI MINHA SENHA -->
+<main id="telaEsqueci" hidden aria-label="Esqueci minha senha">
+  <form class="entrar" id="formEsqueci">
+    <img src="cairtinhas-logo.svg" alt="">
+    <h2>Esqueci minha senha</h2>
+    <p class="mut">Informe a sua matrícula ou o seu e-mail. Enviamos um link para você escolher uma senha nova.</p>
+    <div>
+      <label for="quemEsqueci">Matrícula ou e-mail</label>
+      <input id="quemEsqueci" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="160" required>
+    </div>
+    <button class="pri" type="submit" id="btnMandaLink">Enviar o link por e-mail</button>
+    <div class="aviso" id="avisoEsqueci"></div>
+    <div class="cartao">
+      <h3 style="margin-top:0">Sem acesso ao e-mail?</h3>
+      <p class="mut" id="ajudaTexto">Fale com quem convidou você: o administrador gera um link de senha nova.</p>
+      <a class="icone" id="ajudaZap" style="line-height:44px;text-decoration:none;display:block;text-align:center" target="_blank" rel="noopener" hidden>Pedir ajuda pelo WhatsApp</a>
+    </div>
+    <button class="leve" type="button" id="btnVoltaEntrar">Voltar para a entrada</button>
+  </form>
+</main>
+
+<!-- MINHA CONTA -->
+<main id="telaConta" hidden>
+  <section class="cartao">
+    <h2>Minha conta</h2>
+    <p id="contaQuem" style="margin:0"></p>
+    <p class="mut" id="contaEmail"></p>
+  </section>
+  <section class="cartao">
+    <h3>Baixar meus dados</h3>
+    <p class="mut">Um arquivo com o seu ponto, as suas férias e os seus lembretes, para você guardar.</p>
+    <button class="pri" type="button" id="btnBaixar">Baixar meus dados</button>
+    <div class="aviso" id="avisoBaixar"></div>
+  </section>
+  <section class="cartao" id="cartaoApagar">
+    <h3>Apagar a minha conta</h3>
+    <p class="mut" id="apagarAdmin" hidden>A conta do administrador não pode ser apagada por aqui: sem ela, ninguém convida nem ajuda os outros.</p>
+    <form id="formApagar">
+      <p class="mut">Apaga do servidor a sua conta, o seu ponto, as suas férias e os seus lembretes. <b>Não dá para desfazer.</b>
+        Se quiser guardar uma cópia, baixe os seus dados antes.</p>
+      <p class="mut">As cópias de segurança do servidor ainda guardam os dados por um tempo; as diárias são apagadas depois de 30 dias. O SRP não muda em nada.</p>
+      <div style="margin-top:10px"><label for="apagarSenha">Sua senha do cAirtinhas</label>
+        <input id="apagarSenha" type="password" autocomplete="current-password" required></div>
+      <div style="margin:10px 0"><label for="apagarConfirma">Escreva EXCLUIR para confirmar</label>
+        <input id="apagarConfirma" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></div>
+      <button class="perigo" type="submit" id="btnApagar" style="width:100%" disabled>Apagar a minha conta para sempre</button>
+      <div class="aviso" id="avisoApagar"></div>
+    </form>
+  </section>
+  <button class="leve" type="button" id="btnVoltaConta">← Voltar</button>
 </main>
 
 <!-- CONVITE: quem recebeu o link pelo WhatsApp -->
@@ -293,6 +347,17 @@ button[disabled]{opacity:.55;cursor:default}
   <section class="cartao">
     <h3>Contas</h3>
     <div id="listaContas" class="dias"></div>
+  </section>
+  <section class="cartao" id="cartaoSuporte" hidden>
+    <h3>WhatsApp de ajuda</h3>
+    <p class="mut">Aparece na tela "Esqueci minha senha", para quem perdeu o acesso ao e-mail falar com você.
+      Qualquer pessoa que abrir essa tela consegue ver o número. Deixe em branco para não mostrar nenhum.</p>
+    <form id="formSuporte">
+      <label for="suporteNumero">Número com DDD</label>
+      <input id="suporteNumero" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="61 99999-0000">
+      <button class="pri" type="submit" style="margin-top:10px">Salvar número</button>
+    </form>
+    <div class="aviso" id="avisoSuporte"></div>
   </section>
   <div class="linha" hidden><button class="pri" id="btnVoltaApp">← Voltar ao meu ponto</button></div>
 </main>

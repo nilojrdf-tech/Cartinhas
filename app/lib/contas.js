@@ -15,6 +15,8 @@ const { emTransacao, anota } = require('./banco');
 const VAGAS = 10;
 const CONVITE_VALE = 48 * 60 * 60 * 1000;   // 48 horas
 const SENHA_LINK_VALE = 20 * 60 * 1000;     // 20 minutos
+const SENHA_LINK_ADMIN_VALE = 60 * 60 * 1000;   // 1 hora: o administrador ainda vai mandar pelo WhatsApp
+const PEDIDOS_POR_HORA = 3;                 // links de senha por conta
 const SESSAO_VALE = 30 * 24 * 60 * 60 * 1000;
 const SENHA_MIN = 8;
 
@@ -93,6 +95,23 @@ function varreVencidos(db) {
   return n;
 }
 
+/* O SQLite reaproveita o numero da ultima linha apagada. Conta nova nunca pode herdar o numero de uma
+   conta apagada, senao algo que ainda estivesse a caminho da antiga cairia na nova. */
+function proximoId(db) {
+  const maior = db.prepare('SELECT COALESCE(MAX(id), 0) n FROM contas').get().n;
+  const guardado = Number(leAjuste(db, 'ultima_conta')) || 0;
+  return Math.max(maior, guardado) + 1;
+}
+
+function leAjuste(db, chave) {
+  const r = db.prepare('SELECT valor FROM ajustes WHERE chave = ?').get(chave);
+  return r ? r.valor : null;
+}
+function poeAjuste(db, chave, valor) {
+  if (valor == null || valor === '') db.prepare('DELETE FROM ajustes WHERE chave = ?').run(chave);
+  else db.prepare('INSERT OR REPLACE INTO ajustes (chave, valor) VALUES (?,?)').run(chave, String(valor));
+}
+
 /* ---------- conta inicial (administrador) ---------- */
 
 /* Habilita a conta do administrador. Sem senha ainda: ele define a dele pelo mesmo caminho de
@@ -104,8 +123,8 @@ function criaAdmin(db, matricula, email) {
     const ja = db.prepare('SELECT id FROM contas WHERE matricula = ?').get(matricula);
     if (ja) throw new Recusa('existe', 'Essa matricula ja tem conta.');
     const info = db.prepare(
-      'INSERT INTO contas (matricula, email, admin, ativa, criada_em) VALUES (?,?,1,1,?)'
-    ).run(matricula, email.trim(), agora());
+      'INSERT INTO contas (id, matricula, email, admin, ativa, criada_em) VALUES (?,?,?,1,1,?)'
+    ).run(proximoId(db), matricula, email.trim(), agora());
     const id = Number(info.lastInsertRowid);
     anota(db, id, 'admin.criado', matricula);
     return { id, matricula, email: email.trim(), admin: true };
@@ -312,8 +331,8 @@ async function ativa(db, tokenMail, senha, matricula) {
         throw new Recusa('sem_vaga', 'As vagas acabaram enquanto o convite estava aberto.');
       }
       const info = db.prepare(
-        'INSERT INTO contas (matricula, email, senha_hash, senha_sal, admin, ativa, criada_em, senha_em) VALUES (?,?,?,?,?,1,?,?)'
-      ).run(c.matricula, c.email, hash, sal, c.admin ? 1 : 0, t, t);
+        'INSERT INTO contas (id, matricula, email, senha_hash, senha_sal, admin, ativa, criada_em, senha_em) VALUES (?,?,?,?,?,?,1,?,?)'
+      ).run(proximoId(db), c.matricula, c.email, hash, sal, c.admin ? 1 : 0, t, t);
       conta = { id: Number(info.lastInsertRowid), matricula: c.matricula, email: c.email, admin: c.admin ? 1 : 0 };
     } else {
       db.prepare('UPDATE contas SET senha_hash = ?, senha_sal = ?, email = ?, ativa = 1, senha_em = ? WHERE id = ?')
@@ -388,20 +407,59 @@ function sai(db, token) {
 
 /* ---------- esqueci minha senha ---------- */
 
-/* A resposta e sempre a mesma, exista a conta ou nao. */
-function pedeNovaSenha(db, matricula, deOnde) {
-  freia(db, 'recup:' + (deOnde || '?'), 10, 60 * 60 * 1000);
-  if (!matriculaOk(matricula)) return null;
-  const c = db.prepare('SELECT * FROM contas WHERE matricula = ? AND ativa = 1').get(matricula);
-  if (!c) return null;
-  freia(db, 'recup-m:' + matricula, 5, 60 * 60 * 1000);
+/* Link novo para uma conta; os anteriores, ainda nao usados, deixam de valer. */
+function novoLinkSenha(db, c, vale) {
   const token = geraToken();
   const t = agora();
   db.prepare('UPDATE senha_links SET usado_em = ? WHERE conta_id = ? AND usado_em IS NULL').run(t, c.id);
   db.prepare('INSERT INTO senha_links (conta_id, tok_hash, criado_em, expira_em) VALUES (?,?,?,?)')
-    .run(c.id, hashToken(token), t, t + SENHA_LINK_VALE);
-  anota(db, c.id, 'senha.link_pedido', null);
-  return { conta: { id: c.id, matricula: c.matricula, email: c.email }, token, expira_em: t + SENHA_LINK_VALE };
+    .run(c.id, hashToken(token), t, t + vale);
+  return { conta: { id: c.id, matricula: c.matricula, email: c.email }, token, expira_em: t + vale };
+}
+
+/* Aceita a matricula ou o e-mail cadastrado. O mesmo e-mail pode estar em mais de uma conta: sai um link
+   para cada. A resposta da tela e sempre a mesma, exista a conta ou nao; por isso, passar do limite da
+   CONTA nao pode virar erro (isso contaria que ela existe): so nao sai e-mail novo, e o ultimo link que
+   chegou continua valendo. */
+function pedeNovaSenha(db, quem, deOnde) {
+  freia(db, 'recup:' + (deOnde || '?'), 10, 60 * 60 * 1000);
+  const q = typeof quem === 'string' ? quem.trim() : '';
+  const contas = matriculaOk(q) ? db.prepare('SELECT * FROM contas WHERE matricula = ? AND ativa = 1').all(q)
+    : emailOk(q) ? db.prepare('SELECT * FROM contas WHERE lower(email) = lower(?) AND ativa = 1').all(q) : [];
+  const saem = [];
+  for (const c of contas) {
+    try { freia(db, 'recup-m:' + c.matricula, PEDIDOS_POR_HORA, 60 * 60 * 1000); }
+    catch (e) { if (e instanceof Recusa) continue; throw e; }
+    saem.push(novoLinkSenha(db, c, SENHA_LINK_VALE));
+    anota(db, c.id, 'senha.link_pedido', null);
+  }
+  return saem;
+}
+
+/* Saida de emergencia: quem perdeu o acesso ao e-mail fala com o administrador, que gera o link e manda
+   pelo WhatsApp. O administrador nunca ve nem escolhe a senha de ninguem. */
+function linkSenhaDoAdmin(db, quem, id) {
+  if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador pode gerar o link.', 403);
+  const c = db.prepare('SELECT * FROM contas WHERE id = ? AND ativa = 1').get(id);
+  if (!c) throw new Recusa('nao_achei', 'Conta nao encontrada.', 404);
+  const r = novoLinkSenha(db, c, SENHA_LINK_ADMIN_VALE);
+  anota(db, quem.id, 'senha.link_do_admin', c.matricula);
+  return r;
+}
+
+/* ---------- WhatsApp de ajuda ---------- */
+
+const suporte = (db) => leAjuste(db, 'suporte_whatsapp');
+
+/* Guarda so algarismos, com o 55 na frente, que e o formato do wa.me. Vazio tira o numero. */
+function poeSuporte(db, quem, numero) {
+  if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador muda o WhatsApp de ajuda.', 403);
+  let n = String(numero == null ? '' : numero).replace(/\D/g, '');
+  if (n.length === 10 || n.length === 11) n = '55' + n;
+  if (n && !/^55[1-9]\d{9,10}$/.test(n)) throw new Recusa('numero', 'Informe o numero com o DDD, por exemplo 61 99999-0000.');
+  poeAjuste(db, 'suporte_whatsapp', n);
+  anota(db, quem.id, n ? 'suporte.mudou' : 'suporte.tirou', null);
+  return n || null;
 }
 
 function achaLinkSenha(db, token) {
@@ -434,6 +492,61 @@ async function trocaSenha(db, token, senha) {
   });
 }
 
+/* ---------- a propria conta: levar os dados e apagar ---------- */
+
+const lido = (t) => { if (t == null) return null; try { return JSON.parse(t); } catch (_) { return t; } };
+
+/* Tudo o que a pessoa guardou, em um arquivo so. Senha, sessoes e links ficam de fora. */
+function meusDados(db, conta) {
+  const c = db.prepare('SELECT matricula, email, nome, criada_em FROM contas WHERE id = ?').get(conta.id);
+  const linhas = (sql) => db.prepare(sql).all(conta.id).map(({ conta_id, ...x }) => x);
+  return {
+    app: 'cAirtinhas', arquivo: 'meus-dados', gerado_em: new Date().toISOString(),
+    conta: { matricula: c.matricula, email: c.email, nome: c.nome, criada_em: new Date(c.criada_em).toISOString() },
+    dias: linhas('SELECT * FROM dias WHERE conta_id = ? ORDER BY data').map((x) => ({ ...x, srp: lido(x.srp), extra: lido(x.extra) })),
+    meses: linhas('SELECT * FROM meses WHERE conta_id = ? ORDER BY ym').map((x) => ({ ...x, meta: lido(x.meta) })),
+    documentos: linhas('SELECT * FROM documentos WHERE conta_id = ? ORDER BY chave').map((x) => ({ ...x, valor: lido(x.valor) })),
+    lembretes: linhas('SELECT conta_id, dispara_em, estado, criado_em FROM lembretes WHERE conta_id = ? ORDER BY criado_em'),
+  };
+}
+
+/* Confere tudo antes de apagar: senha certa, a palavra escrita e nao ser o administrador. */
+async function confereApagar(db, conta, senha, confirma) {
+  if (conta.admin) throw new Recusa('admin', 'A conta do administrador nao pode ser apagada por aqui: sem ela, ninguem convida nem ajuda os outros.', 403);
+  if (String(confirma || '').trim().toUpperCase() !== 'EXCLUIR') throw new Recusa('confirma', 'Escreva EXCLUIR para confirmar.');
+  freia(db, 'apagar:' + conta.id, 5, 10 * 60 * 1000);
+  const c = db.prepare('SELECT senha_sal, senha_hash FROM contas WHERE id = ?').get(conta.id);
+  if (!c || typeof senha !== 'string' || !(await confereSenha(senha, c.senha_sal, c.senha_hash))) {
+    throw new Recusa('credenciais', 'Senha incorreta. Nada foi apagado.', 403);
+  }
+}
+
+/* Apaga a conta e tudo o que e dela, de uma vez: ou sai tudo, ou nao sai nada.
+   As tabelas sao procuradas no proprio banco (as que tem conta_id), para uma tabela criada amanha nao
+   ficar esquecida. Do gasto com a IA fica so o valor, sem dono: ele conta no limite do mes de todos. */
+function apagaConta(db, id) {
+  return emTransacao(db, () => {
+    const c = db.prepare('SELECT * FROM contas WHERE id = ?').get(id);
+    if (!c) throw new Recusa('nao_achei', 'Conta nao encontrada.', 404);
+    if (c.admin) throw new Recusa('admin', 'A conta do administrador nao pode ser apagada por aqui.', 403);
+    db.prepare('UPDATE assistente_reservas SET conta_id = 0 WHERE conta_id = ?').run(id);
+    const tabelas = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => t.name)
+      .filter((t) => db.prepare(`PRAGMA table_info("${t}")`).all().some((k) => k.name === 'conta_id'));
+    for (const t of tabelas) db.prepare(`DELETE FROM "${t}" WHERE conta_id = ?`).run(id);
+    // convites antigos com a matricula, ou so com o e-mail, desta pessoa
+    db.prepare(`DELETE FROM convites WHERE matricula = ? OR (matricula = '' AND lower(email) = lower(?) AND estado IN ('usado','cancelado'))`)
+      .run(c.matricula, c.email);
+    // o registro do que aconteceu fica, sem dizer de quem era
+    db.prepare('DELETE FROM registro WHERE quem = ?').run(id);
+    db.prepare('UPDATE registro SET detalhe = NULL WHERE detalhe = ? OR lower(detalhe) = lower(?)').run(c.matricula, c.email);
+    for (const k of ['login-m:' + c.matricula, 'recup-m:' + c.matricula, 'apagar:' + id]) liberaFreio(db, k);
+    poeAjuste(db, 'ultima_conta', Math.max(id, proximoId(db) - 1));
+    db.prepare('DELETE FROM contas WHERE id = ?').run(id);
+    anota(db, null, 'conta.apagada', null);
+    return true;
+  });
+}
+
 function listaContas(db, quem) {
   if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador ve os usuarios.', 403);
   const contas = db.prepare(
@@ -443,10 +556,11 @@ function listaContas(db, quem) {
 }
 
 module.exports = {
-  VAGAS, CONVITE_VALE, SENHA_LINK_VALE, SESSAO_VALE, SENHA_MIN, Recusa,
+  VAGAS, CONVITE_VALE, SENHA_LINK_VALE, SENHA_LINK_ADMIN_VALE, PEDIDOS_POR_HORA, SESSAO_VALE, SENHA_MIN, Recusa,
   matriculaOk, emailOk, geraToken, hashToken, guardaSenha, confereSenha,
   contaVagas, varreVencidos, criaAdmin,
   convida, renova, cancela, listaConvites, achaConvite, pedeConfirmacao, achaConfirmacao, ativa,
   entra, deSessao, sai, pedeNovaSenha, achaLinkSenha, trocaSenha, listaContas,
+  linkSenhaDoAdmin, suporte, poeSuporte, meusDados, confereApagar, apagaConta,
   freia, liberaFreio,
 };

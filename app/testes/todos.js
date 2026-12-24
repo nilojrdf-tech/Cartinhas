@@ -17,6 +17,7 @@ const SUITES = [
   { nome: 'Regras iguais nos dois', cwd: APP, arquivo: 'testes/regras.test.js' },
   { nome: 'Calculadora igual nos dois', cwd: APP, arquivo: 'testes/calculadora.test.js' },
   { nome: 'Fase 1 — contas, convites e gravação', cwd: APP, arquivo: 'testes/fase1.test.js' },
+  { nome: 'Senha esquecida e apagar a conta', cwd: APP, arquivo: 'testes/conta.test.js' },
   { nome: 'Fase 2 — tela do celular', cwd: APP, arquivo: 'testes/fase2.test.js' },
   { nome: 'Link de convite no Supabase', cwd: APP, arquivo: 'testes/convite.test.js' },
   { nome: 'Tema claro e escuro', cwd: APP, arquivo: 'testes/tema.test.js' },

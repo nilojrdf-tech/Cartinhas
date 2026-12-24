@@ -21,7 +21,7 @@ if (DIRETO) document.documentElement.classList.add('direto');   // sem e-mail: v
    esta tela é a do celular. Vale para tela grande com mouse (conta a tela do aparelho, não a janela, que no
    aplicativo instalado pode ser estreita); celular e tablet ficam aqui. Quem quiser
    esta tela no computador abre /?celular. Os atalhos do ícone (?atalho=) e as outras rotas
-   (/usuarios, /senha-nova, /convite) não mudam. Só no servidor próprio: nas Pages não há /computador. */
+   (/usuarios, /conta, /esqueci, /senha-nova, /convite) não mudam. Só no servidor próprio: nas Pages não há /computador. */
 const EH_COMPUTADOR = !DIRETO && !/[?&](celular|atalho)\b/.test(location.search) &&
   ehComputador({ matchMedia: typeof matchMedia === 'function' ? matchMedia : null, screen });
 const NO_COMPUTADOR = EH_COMPUTADOR && ROTA() === '/';
@@ -31,7 +31,7 @@ if (NO_COMPUTADOR) location.replace(BASE + '/computador');
 
 const $ = (id) => document.getElementById(id);
 const esc = R.esc;
-const TELAS = ['telaCarrega', 'telaErro', 'telaEntrar', 'telaConvite', 'telaSenha', 'telaUsuarios', 'telaApp'];
+const TELAS = ['telaCarrega', 'telaErro', 'telaEntrar', 'telaConvite', 'telaSenha', 'telaEsqueci', 'telaUsuarios', 'telaConta', 'telaApp'];
 
 let eu = null;              // conta aberta nesta sessao
 let cur = null;             // mes na tela (AAAA-MM)
@@ -168,16 +168,17 @@ function poeDia(ym, d) {
 
 function mostra(qual) {
   for (const t of TELAS) $(t).hidden = t !== qual;
-  $('topo').hidden = !['telaApp', 'telaUsuarios'].includes(qual);
-  document.title = qual === 'telaApp' ? 'cAirtinhas' : 'cAirtinhas · ' + ({ telaUsuarios: 'Usuários', telaEntrar: 'Entrar', telaConvite: 'Convite', telaSenha: 'Senha', telaErro: 'Sem conexão' }[qual] || 'abrindo');
+  $('topo').hidden = !['telaApp', 'telaUsuarios', 'telaConta'].includes(qual);
+  document.title = qual === 'telaApp' ? 'cAirtinhas' : 'cAirtinhas · ' + ({ telaUsuarios: 'Usuários', telaEntrar: 'Entrar', telaConvite: 'Convite', telaSenha: 'Senha', telaEsqueci: 'Esqueci minha senha', telaConta: 'Minha conta', telaErro: 'Sem conexão' }[qual] || 'abrindo');
   const m = $(qual); if (m) m.removeAttribute('aria-busy');
   $('rodape').hidden = false;
   $('btnUsuarios').hidden = true;                       // virou a aba "Usuários", ao lado de Ponto e Férias
+  $('btnConta').hidden = DIRETO || qual === 'telaConta';
   $('areas').hidden = $('topo').hidden;
   if (qual === 'telaApp' && eu) atualizaLembrete().catch(() => {});
-  const naU = qual === 'telaUsuarios';
+  const naU = qual === 'telaUsuarios', naC = qual === 'telaConta';
   $('abaUsuarios').hidden = !(eu && eu.admin);
-  for (const [id, on] of [['abaPonto', !naU], ['abaUsuarios', naU]]) {
+  for (const [id, on] of [['abaPonto', !naU && !naC], ['abaUsuarios', naU]]) {
     $(id).className = on ? 'pri' : 'leve'; $(id).setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 }
@@ -204,13 +205,97 @@ $('formEntrar').addEventListener('submit', async (e) => {
   await comeca();
 });
 
-$('btnEsqueci').addEventListener('click', async () => {
-  const m = $('mat').value.trim();
-  if (!/^[0-9]{8}$/.test(m)) return avisa('avisoEntrar', 'Digite a sua matrícula (oito algarismos) e toque de novo em “Esqueci minha senha”.', 'ruim');
-  await api('POST', '/api/recuperar', { matricula: m });
+$('btnEsqueci').addEventListener('click', () => {
   if (DIRETO) return avisa('avisoEntrar', 'Peça ao administrador um link de senha nova. Ele gera o link no cAirtinhas e manda para você pelo WhatsApp.', 'bom');
-  avisa('avisoEntrar', 'Se essa matrícula tiver conta aqui, o link para criar uma senha nova chega no e-mail cadastrado. Ele vale 20 minutos.', 'bom');
+  $('quemEsqueci').value = $('mat').value.trim();
+  history.pushState({}, '', BASE + '/esqueci'); rota();
 });
+
+/* ---------- esqueci minha senha ---------- */
+
+$('formEsqueci').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = $('quemEsqueci').value.trim();
+  if (!/^[0-9]{8}$/.test(q) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q)) {
+    return avisa('avisoEsqueci', 'Digite a matrícula, com oito algarismos, ou o e-mail completo.', 'ruim');
+  }
+  $('btnMandaLink').disabled = true;
+  const r = await api('POST', '/api/recuperar', { quem: q });
+  $('btnMandaLink').disabled = false;
+  if (!r.ok) return avisa('avisoEsqueci', esc(recado(r)), 'ruim');
+  // a mesma frase exista a conta ou não: a tela não conta quem usa o cAirtinhas
+  avisa('avisoEsqueci', 'Se esses dados estiverem cadastrados, o link chega no seu e-mail em alguns minutos. Ele vale 20 minutos. Olhe também a caixa de spam. São até 3 links por hora.', 'bom');
+});
+$('btnVoltaEntrar').addEventListener('click', () => {
+  if (EH_COMPUTADOR) { location.href = BASE + '/computador'; return; }
+  history.pushState({}, '', BASE + '/'); rota();
+});
+async function pintaAjuda() {
+  const r = await api('GET', '/api/suporte');
+  const n = r.ok && r.dado.whatsapp;
+  $('ajudaZap').hidden = !n;
+  if (!n) return;
+  $('ajudaTexto').textContent = 'Fale com o administrador pelo WhatsApp: ele gera um link de senha nova para você.';
+  $('ajudaZap').href = `https://wa.me/${n}?text=` + encodeURIComponent('Oi! Esqueci a senha do cAirtinhas e estou sem acesso ao e-mail cadastrado. Pode me mandar um link de senha nova? Minha matrícula é ');
+}
+
+/* ---------- minha conta ---------- */
+
+$('btnConta').addEventListener('click', () => { history.pushState({}, '', BASE + '/conta'); rota(); });
+$('btnVoltaConta').addEventListener('click', () => $('btnVoltaApp').click());
+
+function pintaConta() {
+  $('contaQuem').textContent = `Matrícula ${eu.matricula}${eu.nome ? ' · ' + eu.nome : ''}`;
+  $('contaEmail').textContent = `E-mail: ${eu.email}. É para ele que vai o link se você esquecer a senha.`;
+  $('formApagar').hidden = !!eu.admin;
+  $('apagarAdmin').hidden = !eu.admin;
+  $('apagarSenha').value = $('apagarConfirma').value = '';
+  $('btnApagar').disabled = true;
+  avisa('avisoApagar', ''); avisa('avisoBaixar', '');
+}
+$('btnBaixar').addEventListener('click', async () => {
+  $('btnBaixar').disabled = true;
+  const r = await api('GET', '/api/conta/dados');
+  $('btnBaixar').disabled = false;
+  if (r.status === 401) return paraEntrar();
+  if (!r.ok) return avisa('avisoBaixar', esc(recado(r)), 'ruim');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(r.dado, null, 2)], { type: 'application/json' }));
+  a.download = 'cairtinhas-meus-dados.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  avisa('avisoBaixar', `Arquivo gerado com ${r.dado.dias.length} dia(s) de ponto. Procure em Downloads.` +
+    (fila.conta() ? ` ${fila.conta()} dia(s) que você editou ainda não foram enviados e não estão no arquivo.` : ''), 'bom');
+});
+const podeApagar = () => { $('btnApagar').disabled = !($('apagarSenha').value && $('apagarConfirma').value.trim().toUpperCase() === 'EXCLUIR'); };
+$('apagarSenha').addEventListener('input', podeApagar);
+$('apagarConfirma').addEventListener('input', podeApagar);
+$('formApagar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('btnApagar').disabled = true;
+  const r = await api('POST', '/api/conta/apagar', { senha: $('apagarSenha').value, confirma: $('apagarConfirma').value });
+  $('apagarSenha').value = '';
+  if (r.status === 401) return paraEntrar();
+  if (!r.ok) return avisa('avisoApagar', esc(recado(r)), 'ruim');
+  limpaAparelho(eu.matricula);
+  months = {}; dias = []; cur = null; conflitos = [];
+  history.replaceState({}, '', BASE + '/');
+  paraEntrar();
+  $('mat').value = '';
+  avisa('avisoEntrar', 'Sua conta e seus dados foram removidos.', 'bom');
+});
+
+/* Apagada a conta, sai também o que este aparelho guardava dela: edições não enviadas, a calculadora e a
+   cópia do cAirtinhas do computador (esta só se for da mesma matrícula). O tema fica. */
+function limpaAparelho(matricula) {
+  try {
+    localStorage.removeItem('cartinhas.app.fila.' + matricula);
+    localStorage.removeItem('cartinhas.app.calc');
+    let dono = null;
+    try { dono = (JSON.parse(localStorage.getItem('cartinhas.v4.servidor')) || {}).conta; } catch (_) {}
+    if (dono === matricula) for (const k of Object.keys(localStorage)) if (/^cartinhas\.v[34]/.test(k) && !k.endsWith('.tema')) localStorage.removeItem(k);
+  } catch (_) {}
+}
 
 $('btnSair').addEventListener('click', async () => {
   if (fila.conta() && !confirm(`Você tem ${fila.conta()} dia(s) ainda não enviados. Eles ficam guardados neste aparelho e voltam quando você entrar de novo. Sair assim mesmo?`)) return;
@@ -221,7 +306,7 @@ $('btnSair').addEventListener('click', async () => {
 /* Férias: a programação de férias fica no cAirtinhas completo, que abre direto nessa área. Só no servidor próprio. */
 $('btnFerias').hidden = DIRETO;
 /* Abas no alto: Ponto | Férias | Usuários (esta só para o administrador). */
-$('abaPonto').addEventListener('click', () => { if (!$('telaUsuarios').hidden) $('btnVoltaApp').click(); });
+$('abaPonto').addEventListener('click', () => { if ($('telaApp').hidden) $('btnVoltaApp').click(); });
 $('abaUsuarios').addEventListener('click', () => { if ($('telaUsuarios').hidden) $('btnUsuarios').click(); });
 $('btnFerias').addEventListener('click', () => { location.href = BASE + '/computador?ferias#ferias'; });
 $('btnUsuarios').addEventListener('click', () => { history.pushState({}, '', BASE + '/usuarios'); rota(); });
@@ -316,6 +401,7 @@ $('formConvidar').addEventListener('submit', async (e) => {
 
 async function carregaUsuarios() {
   if (!DIRETO && !EH_COMPUTADOR) atualizaDeploy();   // botão de publicar: só no celular
+  if (!DIRETO) pintaSuporte();
   const [c, u] = await Promise.all([api('GET', '/api/convites'), api('GET', '/api/usuarios')]);
   if (c.status === 401 || u.status === 401) return paraEntrar();
   if (c.status === 403) { $('listaConvites').innerHTML = '<p class="mut">Só o administrador vê os convites.</p>'; return; }
@@ -359,7 +445,7 @@ async function carregaUsuarios() {
         <span class="sem">${esc(x.email)}</span>
         <span class="vale">${x.admin ? 'administrador' : ''}</span></div>
       <div class="nota">${x.ativa ? 'ativa' : 'ainda não ativada'} desde ${esc(new Date(x.criada_em).toLocaleDateString('pt-BR'))}</div>
-      ${DIRETO ? `<div class="linha" style="margin-top:8px"><button type="button" class="leve" data-senha="${esc(x.id)}">Gerar link de senha nova</button></div>` : ''}
+      ${DIRETO || (x.ativa && !x.admin) ? `<div class="linha" style="margin-top:8px"><button type="button" class="leve" data-senha="${esc(x.id)}">Gerar link de senha nova</button></div>` : ''}
     </div>`).join('');
   for (const b of $('listaContas').querySelectorAll('[data-senha]')) {
     b.onclick = async () => {
@@ -374,6 +460,22 @@ async function carregaUsuarios() {
     };
   }
 }
+
+/* WhatsApp de ajuda: o número que aparece em "Esqueci minha senha" */
+const numeroLegivel = (n) => String(n || '').replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '$1 $2-$3');
+async function pintaSuporte() {
+  const r = await api('GET', '/api/suporte');
+  if (!r.ok) return;
+  $('cartaoSuporte').hidden = false;
+  if (document.activeElement !== $('suporteNumero')) $('suporteNumero').value = numeroLegivel(r.dado.whatsapp);
+}
+$('formSuporte').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = await api('POST', '/api/suporte', { whatsapp: $('suporteNumero').value });
+  if (!r.ok) return avisa('avisoSuporte', esc(recado(r)), 'ruim');
+  $('suporteNumero').value = numeroLegivel(r.dado.whatsapp);
+  avisa('avisoSuporte', r.dado.whatsapp ? 'Número salvo. Ele já aparece em “Esqueci minha senha”.' : 'Sem número: a tela pede para falar com quem convidou.', 'bom');
+});
 
 let timerDeploy;
 async function atualizaDeploy() {
@@ -820,7 +922,9 @@ async function rota() {
     mostra('telaSenha');
     return;
   }
+  if (p === '/esqueci' && !DIRETO) { avisa('avisoEsqueci', ''); mostra('telaEsqueci'); await pintaAjuda(); return; }
   if (!eu) { const abriu = await comeca(true); if (!abriu) return; }
+  if (p === '/conta' && !DIRETO) { pintaConta(); mostra('telaConta'); return; }
   if (p === '/usuarios' && eu.admin) { mostra('telaUsuarios'); await carregaUsuarios(); return; }
   mostra('telaApp');
 }

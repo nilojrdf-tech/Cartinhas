@@ -193,10 +193,10 @@ Se voce nao esperava este convite, ignore esta mensagem: sem abrir o link, nada 
 
 cAirtinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
   }),
-  recuperacao: (endereco, token, minutos) => ({
+  recuperacao: (endereco, token, minutos, matricula) => ({
     assunto: 'cAirtinhas: link para redefinir sua senha',
     corpo:
-`Alguem pediu uma nova senha para a sua conta no cAirtinhas.
+`Alguem pediu uma nova senha para a sua conta no cAirtinhas${matricula ? ` (matricula ${matricula})` : ''}.
 
 Para escolher outra senha, abra este link:
 
@@ -206,6 +206,17 @@ O link vale ${minutos} minutos e so pode ser usado uma vez. Ao trocar a senha, a
 abertas em outros aparelhos pedem login de novo.
 
 Se nao foi voce quem pediu, ignore esta mensagem: a senha atual continua valendo.
+
+cAirtinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
+  }),
+  linkDoAdmin: (endereco) => ({
+    assunto: 'cAirtinhas: link de senha nova gerado pelo administrador',
+    corpo:
+`O administrador do cAirtinhas gerou um link para voce criar uma senha nova, que ele manda
+pelo WhatsApp. O link vale 1 hora e so pode ser usado uma vez.
+
+Se nao foi voce quem pediu ajuda, abra ${endereco}/esqueci e peca um link novo pelo
+seu e-mail: o link anterior deixa de valer na hora.
 
 cAirtinhas - ferramenta de apoio, nao oficial. O registro que vale e o do SRP.`,
   }),

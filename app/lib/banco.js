@@ -105,6 +105,12 @@ CREATE TABLE IF NOT EXISTS tentativas (
   ate    INTEGER NOT NULL
 );
 
+/* ajustes do servidor (chave e valor): chaves dos avisos, WhatsApp de ajuda, ultimo numero de conta usado */
+CREATE TABLE IF NOT EXISTS ajustes (
+  chave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS registro (
   id     INTEGER PRIMARY KEY,
   quando INTEGER NOT NULL,
