@@ -54,7 +54,7 @@ CARTINHAS_ADMIN_MATRICULA=12345678 CARTINHAS_ADMIN_EMAIL=voce@exemplo.test node 
 Abra `http://localhost:8080`. Com `CARTINHAS_EMAIL_MODO=arquivo` (o padrão), nenhum e-mail
 é enviado: as mensagens são gravadas em `dados/mensagens/`. O primeiro acesso é assim:
 
-1. Na tela de entrada, digite a matrícula e toque em **Esqueci minha senha**.
+1. Na tela de entrada, toque em **Esqueci minha senha**, digite a matrícula e peça o link.
 2. Abra o arquivo mais novo de `dados/mensagens/` e copie o link.
 3. Abra o link, escolha a senha, e entre.
 
@@ -117,3 +117,7 @@ e-mail de recuperação.
 SRP, que nunca é pedida. O service worker nunca guarda chamada de `/api/`, então nenhum
 saldo fica em cache no aparelho de outra pessoa. Os registros (`registro`) guardam o que
 aconteceu — convite criado, conta ativada, senha trocada — e nunca senha, token ou link.
+
+**Apagar a conta** (tela "Minha conta") tira tudo o que é da pessoa, em toda tabela com `conta_id`. Do gasto com a
+IA fica só o valor, sem dono, porque ele conta no limite do mês. As cópias de `backup.cjs` ainda guardam os dados
+até vencer a retenção de 30 dias; quem restaurar uma cópia antiga precisa apagar de novo as contas apagadas depois dela.

@@ -204,7 +204,7 @@ function cria(op = {}) {
     // o cAirtinhas completo, o mesmo do computador, gravando nesta conta (montar-computador.cjs)
     if (rel.replace(/\/+$/, '') === 'computador') rel = 'computador.html';
     // telas do aplicativo: todas abrem a mesma pagina
-    if (['entrar', 'senha-nova', 'convite', 'usuarios', 'mes'].includes(rel.split('/')[0])) rel = 'index.html';
+    if (['entrar', 'senha-nova', 'convite', 'usuarios', 'mes', 'esqueci', 'conta'].includes(rel.split('/')[0])) rel = 'index.html';
     const alvo = path.join(WEB, rel);
     if (!alvo.startsWith(WEB + path.sep) && alvo !== path.join(WEB, 'index.html')) {
       return responde(res, 403, { erro: 'caminho' });
@@ -315,14 +315,42 @@ function cria(op = {}) {
     if (p === '/api/recuperar' && m === 'POST') {
       exigeCabecalho(req);
       const b = await corpoJson(req);
-      const r = contas.pedeNovaSenha(db, b.matricula, deOnde(req));
-      if (r) {
-        const t = correio.textos.recuperacao(base(), r.token, Math.round(contas.SENHA_LINK_VALE / 60000));
-        try { await postal.envia({ para: r.conta.email, assunto: t.assunto, corpo: t.corpo }); }
-        catch (e) { console.error('Falha ao enviar recuperacao:', e.message); }
+      // sem esperar o envio: a demora do e-mail tambem contaria que a conta existe
+      for (const r of contas.pedeNovaSenha(db, b.quem || b.matricula, deOnde(req))) {
+        const t = correio.textos.recuperacao(base(), r.token, Math.round(contas.SENHA_LINK_VALE / 60000), r.conta.matricula);
+        postal.envia({ para: r.conta.email, assunto: t.assunto, corpo: t.corpo })
+          .catch((e) => console.error('Falha ao enviar recuperacao:', e.message));
       }
       // a resposta e igual exista a conta ou nao
       return responde(res, 200, { pedido: true });
+    }
+
+    /* WhatsApp de ajuda: aparece na tela "Esqueci minha senha", para quem perdeu o acesso ao e-mail */
+    if (p === '/api/suporte' && GET) return responde(res, 200, { whatsapp: contas.suporte(db) });
+    if (p === '/api/suporte' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const b = await corpoJson(req, 1024);
+      return responde(res, 200, { whatsapp: contas.poeSuporte(db, eu, b.whatsapp) });
+    }
+
+    /* ----- a propria conta ----- */
+
+    if (p === '/api/conta/dados' && GET) {
+      const eu = exigeConta(req);
+      return responde(res, 200, contas.meusDados(db, eu), { 'content-disposition': 'attachment; filename="cairtinhas-meus-dados.json"' });
+    }
+
+    if (p === '/api/conta/apagar' && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const b = await corpoJson(req, 4096);
+      await contas.confereApagar(db, eu, b.senha, b.confirma);
+      assistente.fechaConta(eu.id, 'conta_apagada');   // antes: ao fechar, a conversa ainda grava o gasto dela
+      contas.apagaConta(db, eu.id);
+      testes.delete(eu.id);
+      tiraSessao(res);
+      return responde(res, 200, { apagada: true });
     }
 
     if (p.startsWith('/api/link/') && GET) {
@@ -380,7 +408,21 @@ function cria(op = {}) {
       });
     }
 
-    let mm = /^\/api\/convites\/(\d+)\/(renovar|cancelar)$/.exec(p);
+    let mm = /^\/api\/contas\/(\d+)\/link-senha$/.exec(p);
+    if (mm && m === 'POST') {
+      exigeCabecalho(req);
+      const eu = exigeConta(req);
+      const r = contas.linkSenhaDoAdmin(db, eu, Number(mm[1]));
+      const link = `${base()}/senha-nova#${r.token}`;
+      const t = correio.textos.linkDoAdmin(base());
+      postal.envia({ para: r.conta.email, assunto: t.assunto, corpo: t.corpo })
+        .catch((e) => console.error('Falha ao avisar do link de senha:', e.message));
+      return responde(res, 200, { matricula: r.conta.matricula, link, expiraEm: r.expira_em,
+        whatsapp: 'https://wa.me/?text=' + encodeURIComponent('Oi! Este e o link para voce criar uma senha nova no cAirtinhas: ' +
+          link + '\n\nEle vale 1 hora e so funciona uma vez. Nao repasse para ninguem.') });
+    }
+
+    mm = /^\/api\/convites\/(\d+)\/(renovar|cancelar)$/.exec(p);
     if (mm && m === 'POST') {
       exigeCabecalho(req);
       const eu = exigeConta(req);

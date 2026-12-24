@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.4.4 · 23/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.5.0 · 24/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,14 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.5.0 — 24/12/2026
+
+Só na versão com conta no servidor. As contas do ponto e das férias não mudam.
+
+- **"Esqueci minha senha" aceita a matrícula ou o e-mail**, numa tela própria, a mesma no celular e no computador. O link vale 20 minutos e saem até 3 por hora para cada conta. A resposta é sempre a mesma, exista a conta ou não.
+- **Saída pelo WhatsApp para quem perdeu o acesso ao e-mail.** O administrador cadastra o número de ajuda e gera, em Usuários, um link de senha nova que vale 1 hora. Ele nunca vê a senha, e a pessoa é avisada por e-mail.
+- **Tela "Minha conta"**, com **Baixar meus dados** e **Apagar a minha conta**. Apagar pede a senha e a palavra EXCLUIR, e tira do servidor tudo o que é da pessoa. A conta do administrador não pode ser apagada por ali.
 
 ### 3.4.4 — 23/12/2026
 

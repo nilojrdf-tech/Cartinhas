@@ -6,6 +6,15 @@
 
 export const MUDANCAS = [
   {
+    data: '2026-12-24',
+    soAdmin: true,
+    itens: ['Na aba Usuários, você pode gerar um link de senha nova para quem perdeu o acesso ao e-mail e mandar pelo WhatsApp.', 'Também em Usuários, você cadastra o WhatsApp de ajuda que aparece na tela "Esqueci minha senha".'],
+  },
+  {
+    data: '2026-12-24',
+    itens: ['Esqueceu a senha? Agora dá para pedir o link com a matrícula ou com o e-mail.', 'Nova tela "Minha conta": você pode baixar os seus dados ou apagar a sua conta.'],
+  },
+  {
     data: '2026-12-23',
     itens: ['Os dias que ainda vão chegar com abono do dia inteiro não contam mais nos dias úteis que faltam. Assim, a previsão de quanto fazer por dia fica certa. O saldo não muda.'],
   },

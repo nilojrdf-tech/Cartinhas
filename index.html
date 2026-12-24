@@ -1058,7 +1058,7 @@ const FERIAS_REGRAS={FERIAS_PARAM,FERIAS_DIREITOS,fSoma,fDias,fDur,fAniv,fCiclo,
    ===================================================================================== */
 /* versão do programa: muda a cada publicação e está descrita em VERSOES.md. Aparece no rodapé; o
    atualizar.bat lê o número desta linha. Não confundir com VERSAO_ARQ, que é o formato do arquivo de dados. */
-const VERSAO='3.4.4',VERSAO_DATA='2026-12-23';
+const VERSAO='3.5.0',VERSAO_DATA='2026-12-24';
 {const t='cAirtinhas '+VERSAO+' · '+VERSAO_DATA.split('-').reverse().join('/');$('versaoTxt').textContent=t+' · ferramenta de apoio, não oficial'}
 /* aberto em janela própria (atalho com --app), o cAirtinhas ocupa a tela toda. O navegador ignora o pedido de abrir
    maximizado quando já está aberto, então a página pede o tamanho, uma vez por janela. Numa aba comum nada acontece. */
@@ -3035,8 +3035,8 @@ async function srvImporta(o){const orig=copiaJ(o);status('Enviando os seus dados
   if(difs.length)status('Enviei, mas a conferência achou diferença em: '+esc(difs.slice(0,8).join(', '))+(difs.length>8?' e mais '+(difs.length-8):'')+'. Guarde o arquivo de dados e me avise antes de seguir.',true);
   else status('Pronto: '+esc(resumoDados(orig.months))+(orig.ferias?' e o plano de férias':'')+' estão na sua conta, conferidos dia a dia e no saldo de cada mês.')}
 function srvConta(){let c=$('srvConta');if(!c){c=document.createElement('div');c.id='srvConta';c.className='srv-conta';document.body.prepend(c)}
-  c.innerHTML='<span class="srv-quem">Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+'</span> <button id="srvAtu" type="button">Procurar atualização</button><span id="srvAtuMsg" role="status"></span> <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvSair" type="button">Sair</button>';
-  $('srvSair').onclick=srvSair;$('srvAtu').onclick=srvAtualiza;if(srv.eu.admin&&!$('srvUsu')){const u=document.createElement('button');u.type='button';u.className='tema';u.id='srvUsu';u.textContent='Usuários';u.setAttribute('aria-pressed','false');u.onclick=()=>{location.href='/usuarios'};$('btnFerias').after(u)}srvInstPinta()}
+  c.innerHTML='<span class="srv-quem">Conta '+esc(srv.eu.matricula)+(srv.eu.nome?' · '+esc(srv.eu.nome):'')+'</span> <button id="srvAtu" type="button">Procurar atualização</button><span id="srvAtuMsg" role="status"></span> <button id="srvInst" type="button" hidden>Instalar no computador</button> <button id="srvMinha" type="button">Minha conta</button> <button id="srvSair" type="button">Sair</button>';
+  $('srvSair').onclick=srvSair;$('srvMinha').onclick=()=>{location.href='/conta'};$('srvAtu').onclick=srvAtualiza;if(srv.eu.admin&&!$('srvUsu')){const u=document.createElement('button');u.type='button';u.className='tema';u.id='srvUsu';u.textContent='Usuários';u.setAttribute('aria-pressed','false');u.onclick=()=>{location.href='/usuarios'};$('btnFerias').after(u)}srvInstPinta()}
 /* Procurar atualização: a página guarda a versão com que abriu e compara com a do servidor. O que foi digitado
    já está guardado neste navegador e na conta, então recarregar não perde nada. */
 let srvVer=null;
@@ -3075,9 +3075,7 @@ function srvEntrar(msg){let c=$('srvEntrar');
       const r=await srvApi('POST','/api/entrar',{matricula:m,senha:$('srvSenha').value});
       if(!r.ok){$('srvAviso').textContent=r.status===0?'Sem conexão com o servidor.':(r.dado.recado||'Matrícula ou senha não conferem.');return}
       $('srvSenha').value='';c.remove();const eu=await srvApi('GET','/api/eu');if(eu.ok&&eu.dado.entrou)srvComeca(eu.dado.conta);else srvEntrar('Não consegui abrir a sua conta. Tente de novo.')};
-    $('srvEsqueci').onclick=async()=>{const m=$('srvMat').value.trim();
-      if(!/^[0-9]{8}$/.test(m)){$('srvAviso').textContent='Digite a sua matrícula (oito algarismos) e clique de novo em Esqueci minha senha.';return}
-      await srvApi('POST','/api/recuperar',{matricula:m});$('srvAviso').textContent='Se essa matrícula tiver conta aqui, o link para criar uma senha nova chega no e-mail cadastrado.'}}
+    $('srvEsqueci').onclick=()=>{location.href='/esqueci'}}
   $('srvAviso').textContent=msg||'';$('srvMat').focus()}
 async function srvComeca(eu){const g=srvLido();srv.eu=eu;srv.cru='';
   if(g&&g.conta===eu.matricula&&g.base){srv.base=g.base;srv.revs=g.revs||{};srv.revF=g.revF||0}else{srv.base=null;srv.revs={};srv.revF=0}
