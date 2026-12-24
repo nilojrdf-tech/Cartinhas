@@ -400,9 +400,9 @@ function cria(op = {}) {
       exigeCabecalho(req);
       const eu = exigeConta(req);
       const b = await corpoJson(req);
-      const c = contas.convida(db, eu, b.matricula, b.email, b.canal);
+      const c = contas.convida(db, eu, b.matricula, b.email, b.canal, b.nome);
       return responde(res, 201, {
-        id: c.id, matricula: c.matricula, email: c.email, expiraEm: c.expira_em, enviado: await mandaConvite(c),
+        id: c.id, matricula: c.matricula, email: c.email, nome: c.nome, trocados: c.trocados, expiraEm: c.expira_em, enviado: await mandaConvite(c),
         link: `${base()}/convite#${c.token}`,
         whatsapp: linkWhatsapp(base(), c.token, !c.email),
       });

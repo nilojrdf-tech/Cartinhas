@@ -219,6 +219,29 @@ const dia = (d) => ({ d, rev: 0, marcas: '08:00 12:00 13:00 17:00', srpMarcas: '
       obs: `${r.dado.dias.length} dia, ${r.dado.documentos.length} documento, sem entrar ${fora.status}` };
   });
 
+  await caso('Convidar de novo a mesma pessoa troca o convite, sem empilhar nem ocupar outra vaga', async (c) => {
+    const a = await adm(c), manda = (nome) => a.post('/api/convites', { canal: 'whatsapp', nome });
+    const r1 = await manda('José Inventado'); await manda('Outra Pessoa');
+    const r2 = await manda('  josé   INVENTADO ');
+    const l = (await a.get('/api/convites')).dado, abre = async (r) => (await c.aparelho().get('/api/convite/' + r.dado.link.split('#')[1])).status;
+    const velho = await abre(r1), novo = await abre(r2);
+    await manda(''); await manda('');
+    const semNome = (await a.get('/api/convites')).dado.convites.length;
+    return { ok: r2.dado.trocados === 1 && l.convites.length === 2 && l.vagas.reservadas === 2 && velho === 410 && novo === 200 && semNome === 4,
+      obs: `${l.convites.length} na lista, link velho ${velho}, novo ${novo}; sem nome não troca (${semNome})` };
+  });
+
+  await caso('Quando a pessoa cria a conta, os outros convites dela somem da lista; os de outros ficam', async (c) => {
+    const a = await adm(c), manda = (nome) => a.post('/api/convites', { canal: 'whatsapp', nome });
+    const abre = (r, p) => c.aparelho().post('/api/convite/abrir', { token: r.dado.link.split('#')[1], matricula: p.matricula, email: p.email });
+    await a.post('/api/convites', { email: ANA.email });
+    const r = await manda('Ana'); await abre(r, ANA); await abre(await manda('Bia'), BIA);
+    const antes = (await a.get('/api/convites')).dado.convites.length;
+    const at = await c.aparelho().post('/api/senha-nova', { token: c.link(ANA.email), senha: ANA.senha });
+    const l = (await a.get('/api/convites')).dado.convites;
+    return { ok: antes === 3 && at.status === 200 && l.length === 1 && l[0].nome === 'Bia', obs: `${antes} → ${l.length}, ficou ${l.map((x) => x.nome)}` };
+  });
+
   console.log(FORA.join('\n'));
   console.log(`\nTotal: ${id} · passou ${id - ruins} · falhou ${ruins}`);
   process.exit(ruins ? 1 : 0);

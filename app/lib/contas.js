@@ -133,7 +133,13 @@ function criaAdmin(db, matricula, email) {
 
 /* ---------- convites ---------- */
 
-function convida(db, quem, matricula, email, canal) {
+/* Cancela convites ainda abertos, por uma condicao. Devolve quantos eram. */
+function fechaAbertos(db, onde, ...valores) {
+  return db.prepare(`UPDATE convites SET estado = 'cancelado', conv_hash = 'cancelado:' || id, mail_hash = NULL
+    WHERE estado IN ('pendente','confirmando') AND ${onde}`).run(...valores).changes;
+}
+
+function convida(db, quem, matricula, email, canal, nome) {
   if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador pode convidar.', 403);
   /* Convite so com o e-mail: a matricula fica em branco e a propria pessoa informa ao criar a senha.
      O link ja vai pelo e-mail (quem abre prova que o e-mail e dela), sem a etapa do WhatsApp. */
@@ -145,9 +151,16 @@ function convida(db, quem, matricula, email, canal) {
   if (zap && (email === undefined || email === null || String(email).trim() === '')) email = '';
   else if (!emailOk(email)) throw new Recusa('email', 'Informe o e-mail individual de quem vai receber o convite.');
   if (semMat) matricula = '';
+  nome = typeof nome === 'string' ? nome.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
 
   return emTransacao(db, () => {
     varreVencidos(db);
+    /* mandar de novo para a mesma pessoa troca o convite, em vez de empilhar outro e segurar mais uma vaga */
+    const igual = nome.toLocaleLowerCase('pt-BR');
+    let trocados = 0;
+    if (igual) for (const c of db.prepare("SELECT id, nome FROM convites WHERE nome IS NOT NULL AND estado IN ('pendente','confirmando')").all()) {
+      if (c.nome.toLocaleLowerCase('pt-BR') === igual) trocados += fechaAbertos(db, 'id = ?', c.id);
+    }
     if (semMat && !email.trim()) {
       // convite pelo WhatsApp sem matricula nem e-mail: nada a repetir, cada link ocupa a sua vaga
     } else if (semMat) {
@@ -171,12 +184,12 @@ function convida(db, quem, matricula, email, canal) {
     const tokenMail = semMat && !zap ? geraToken() : null;
     const t = agora();
     const info = db.prepare(
-      `INSERT INTO convites (matricula, email, conv_hash, mail_hash, estado, criado_em, expira_em, confirmado_em, canal)
-       VALUES (?,?,?,?,?,?,?,?,?)`
+      `INSERT INTO convites (matricula, email, conv_hash, mail_hash, estado, criado_em, expira_em, confirmado_em, canal, nome)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`
     ).run(matricula, email.trim(), hashToken(token), tokenMail ? hashToken(tokenMail) : null,
-      tokenMail ? 'confirmando' : 'pendente', t, t + CONVITE_VALE, tokenMail ? t : null, zap ? 'whatsapp' : 'email');
+      tokenMail ? 'confirmando' : 'pendente', t, t + CONVITE_VALE, tokenMail ? t : null, zap ? 'whatsapp' : 'email', nome || null);
     anota(db, quem.id, 'convite.criado', matricula || email.trim());
-    return { id: Number(info.lastInsertRowid), matricula, email: email.trim(), token, tokenMail, expira_em: t + CONVITE_VALE };
+    return { id: Number(info.lastInsertRowid), matricula, email: email.trim(), nome, trocados, token, tokenMail, expira_em: t + CONVITE_VALE };
   });
 }
 
@@ -235,7 +248,7 @@ function listaConvites(db, quem) {
   if (!quem || !quem.admin) throw new Recusa('sem_permissao', 'Somente o administrador ve os convites.', 403);
   varreVencidos(db);
   const linhas = db.prepare(
-    `SELECT id, matricula, email, estado, canal, criado_em, expira_em, confirmado_em FROM convites
+    `SELECT id, matricula, email, nome, estado, canal, criado_em, expira_em, confirmado_em FROM convites
       WHERE estado IN ('pendente','confirmando') ORDER BY criado_em DESC`
   ).all();
   return { convites: linhas, vagas: contaVagas(db) };
@@ -341,6 +354,8 @@ async function ativa(db, tokenMail, senha, matricula) {
     db.prepare(
       `UPDATE convites SET estado = 'usado', usado_em = ?, conta_id = ?, conv_hash = ?, mail_hash = NULL WHERE id = ?`
     ).run(t, conta.id, 'usado:' + c.id, c.id);
+    // a pessoa ja entrou: outro convite aberto para ela so ocuparia vaga e a lista
+    fechaAbertos(db, '(matricula = ? OR lower(email) = lower(?))', c.matricula, c.email);
     anota(db, conta.id, 'conta.ativada', c.matricula);
     return { id: conta.id, matricula: conta.matricula, admin: !!conta.admin };
   });

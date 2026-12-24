@@ -8,6 +8,11 @@ export const MUDANCAS = [
   {
     data: '2026-12-24',
     soAdmin: true,
+    itens: ['Na aba Usuários, o convite leva o nome da pessoa. Se você mandar outro com o mesmo nome, o anterior é cancelado sozinho.', 'Os convites pendentes ficam recolhidos, com a quantidade ao lado, e há um botão para cancelar todos.'],
+  },
+  {
+    data: '2026-12-24',
+    soAdmin: true,
     itens: ['Na aba Usuários, você pode gerar um link de senha nova para quem perdeu o acesso ao e-mail e mandar pelo WhatsApp.', 'Também em Usuários, você cadastra o WhatsApp de ajuda que aparece na tela "Esqueci minha senha".'],
   },
   {

@@ -329,6 +329,8 @@ button[disabled]{opacity:.55;cursor:default}
     <form id="formConvidar" class="grade2">
       <div class="so-direto"><label for="convMat">Matrícula</label>
         <input id="convMat" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"></div>
+      <div class="so-email" style="grid-column:1/-1"><label for="convNome">Para quem é (nome ou apelido, para você se achar na lista)</label>
+        <input id="convNome" maxlength="40" autocomplete="off"></div>
       <div class="so-email" style="grid-column:1/-1"><label for="convEmail">E-mail de quem vai receber o convite (para mandar por e-mail)</label>
         <input id="convEmail" type="email"></div>
       <button class="pri so-direto" type="submit" style="grid-column:1/-1">Criar convite</button>
@@ -341,8 +343,12 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="aviso" id="avisoConvidar"></div>
   </section>
   <section class="cartao">
-    <h3>Convites pendentes</h3>
-    <div id="listaConvites" class="dias"></div>
+    <details id="caixaConvites">
+      <summary style="cursor:pointer;min-height:44px;font-weight:700;line-height:44px">Convites pendentes <span id="nConvites"></span></summary>
+      <p class="mut">Cada convite segura uma vaga. O que não for usado sai daqui sozinho em 48 horas.</p>
+      <div id="listaConvites" class="dias"></div>
+      <button class="leve" type="button" id="btnCancelaTodos" style="width:100%;margin-top:10px" hidden>Cancelar todos</button>
+    </details>
   </section>
   <section class="cartao">
     <h3>Contas</h3>
