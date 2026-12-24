@@ -161,6 +161,8 @@ function abre(arquivo) {
   /* por onde o convite foi: email (o link vai pelo e-mail) ou whatsapp (o administrador manda o link) */
   const colsC = db.prepare('PRAGMA table_info(convites)').all().map((c) => c.name);
   if (!colsC.includes('canal')) db.exec("ALTER TABLE convites ADD COLUMN canal TEXT NOT NULL DEFAULT 'email'");
+  /* para quem e o convite, como o administrador escreveu: so para ele se achar na lista */
+  if (!colsC.includes('nome')) db.exec('ALTER TABLE convites ADD COLUMN nome TEXT');
   return db;
 }
 

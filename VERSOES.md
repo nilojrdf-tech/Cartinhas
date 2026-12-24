@@ -1,7 +1,7 @@
 # Versões do Cartinhas
 
 A versão em uso aparece no rodapé da página, por exemplo
-`Cartinhas 3.5.0 · 24/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
+`Cartinhas 3.6.0 · 24/12/2026`. O `atualizar.bat` também mostra a versão que ficou instalada.
 
 ## Como o número funciona
 
@@ -17,6 +17,13 @@ A versão do programa não é a versão do arquivo de dados. O `cartinhas-dados.
 formato próprio, que só muda quando o arquivo passa a guardar algo novo.
 
 ## Histórico
+
+### 3.6.0 — 24/12/2026
+
+Só na versão com conta no servidor, na aba Usuários do administrador.
+
+- **Os convites pendentes não se acumulam mais.** O convite leva o nome de quem vai receber, e mandar de novo para o mesmo nome cancela o anterior. Quando a pessoa cria a conta, os outros convites para o mesmo e-mail ou matrícula são cancelados.
+- **A lista fica recolhida**, só com a quantidade, e tem o botão **Cancelar todos**.
 
 ### 3.5.0 — 24/12/2026
 

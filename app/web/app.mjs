@@ -375,17 +375,18 @@ $('formConvidar').addEventListener('submit', async (e) => {
     return avisa('avisoConvidar', DIRETO ? 'Informe a matrícula, com oito algarismos.'
       : 'Informe o e-mail de quem vai receber o convite.', 'ruim');
   }
-  const r = await api('POST', '/api/convites', { matricula: cMat || undefined, email: DIRETO ? undefined : cEmail, canal: DIRETO ? undefined : canal });
+  const r = await api('POST', '/api/convites', { matricula: cMat || undefined, email: DIRETO ? undefined : cEmail, canal: DIRETO ? undefined : canal, nome: DIRETO ? undefined : $('convNome').value.trim() });
   if (!r.ok) return avisa('avisoConvidar', esc(recado(r)), 'ruim');
-  $('convMat').value = ''; $('convEmail').value = '';
+  $('convMat').value = ''; $('convEmail').value = ''; $('convNome').value = '';
+  const trocou = r.dado.trocados ? ` O convite anterior para ${esc(r.dado.nome)} foi cancelado: só este vale.` : '';
   if (r.dado.enviado) {
-    avisa('avisoConvidar', `Convite enviado para <b>${esc(r.dado.email)}</b>. A pessoa abre o e-mail, toca no link, informa a matrícula e cria a senha. O convite vale 48 horas.`, 'bom');
+    avisa('avisoConvidar', `Convite enviado para <b>${esc(r.dado.email)}</b>. A pessoa abre o e-mail, toca no link, informa a matrícula e cria a senha. O convite vale 48 horas.` + trocou, 'bom');
     await carregaUsuarios();
     return;
   }
   avisa('avisoConvidar',
     (canal === 'email' && !r.dado.matricula ? 'Não consegui enviar o e-mail agora. ' : '') +
-    `Convite criado${r.dado.matricula || r.dado.email ? ' para ' + esc(r.dado.matricula || r.dado.email) : ''}. Agora é só mandar para a pessoa:` +
+    `Convite criado${r.dado.nome || r.dado.matricula || r.dado.email ? ' para ' + esc(r.dado.nome || r.dado.matricula || r.dado.email) : ''}.${trocou} Agora é só mandar para a pessoa:` +
     `<div class="linha" style="margin-top:8px">` +
     `<a class="icone" style="line-height:40px;text-decoration:none" href="${esc(r.dado.whatsapp)}" target="_blank" rel="noopener">Compartilhar pelo WhatsApp</a>` +
     `<button type="button" class="leve" id="btnCopia">Copiar link</button></div>` +
@@ -408,12 +409,23 @@ async function carregaUsuarios() {
   const v = c.dado.vagas || {};
   $('vagas').textContent = `${v.ativas} conta(s) ativa(s) e ${v.reservadas} convite(s) aberto(s), de ${v.total} vagas. Livres: ${v.livres}.`;
   const conv = c.dado.convites || [];
+  $('nConvites').textContent = `(${conv.length})`;
+  $('btnCancelaTodos').hidden = conv.length < 2;
+  $('btnCancelaTodos').onclick = async () => {
+    if (!confirm(`Cancelar os ${conv.length} convites? Os links deixam de valer e as vagas voltam a ficar livres. As contas já criadas não mudam.`)) return;
+    $('btnCancelaTodos').disabled = true;
+    let falhou = 0;
+    for (const x of conv) if (!(await api('POST', `/api/convites/${x.id}/cancelar`)).ok) falhou++;
+    $('btnCancelaTodos').disabled = false;
+    avisa('avisoConvidar', falhou ? `Não consegui cancelar ${falhou} convite(s). Tente de novo.` : 'Convites cancelados. As vagas estão livres.', falhou ? 'ruim' : 'bom');
+    await carregaUsuarios();
+  };
   $('listaConvites').innerHTML = conv.length ? conv.map((x) => `
     <div class="dia">
-      <div class="cab"><span class="data">${esc(x.matricula || 'sem matrícula')}</span>
-        <span class="sem">${esc(x.email || 'e-mail: a pessoa informa')}</span></div>
+      <div class="cab"><span class="data">${esc(x.nome || x.matricula || x.email || 'sem nome')}</span>
+        <span class="sem">${esc([x.nome && x.matricula, (x.nome || x.matricula) && x.email].filter(Boolean).join(' · '))}</span></div>
       <div class="nota">${DIRETO ? 'esperando a pessoa abrir o link' : x.estado === 'pendente' ? 'link mandado pelo WhatsApp · esperando a pessoa abrir' : !x.matricula ? 'convite enviado por e-mail' : 'e-mail de confirmação enviado'} ·
-        vale até ${esc(new Date(x.expira_em).toLocaleString('pt-BR'))}</div>
+        vale até ${esc(new Date(x.expira_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>
       <div class="linha" style="margin-top:8px">
         <button type="button" class="leve" data-ren="${x.id}">Renovar</button>
         <button type="button" class="leve" data-can="${x.id}">Cancelar</button>
